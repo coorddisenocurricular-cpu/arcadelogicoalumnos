@@ -1,0 +1,207 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Agentes de la Lógica</title>
+<style>
+:root{--bg:#0f2a5c;--trace:#5eead4;--card:#f6f1ff;--ink:#241a45;--amber:#ffb84d;--bad:#ff6b81;--ok:#34d399;color-scheme:dark;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{background:var(--bg);color:#fff;font-family:ui-rounded,"Trebuchet MS","Segoe UI",sans-serif;min-height:100vh;background-image:radial-gradient(circle at 20% 0,#1f4ba3 0,transparent 55%)}
+main{max-width:640px;margin:0 auto;padding:16px}
+h1{font-size:1.5rem;margin:6px 0 2px}
+h2{font-size:1.15rem;margin:0 0 6px}
+.sub{opacity:.8;margin:0 0 12px}
+.bar{display:flex;justify-content:space-between;align-items:center;margin-bottom:6px}
+.hp{font-size:1.2rem;letter-spacing:2px}
+#trackwrap{position:relative;margin:34px 10px 14px;height:58px}
+#line{position:absolute;left:0;right:0;top:34px;height:4px;background:var(--trace);border-radius:2px;box-shadow:0 0 10px var(--trace)}
+.node{position:absolute;top:20px;width:32px;height:32px;margin-left:-16px;border-radius:8px;background:var(--bg);border:3px solid var(--trace);display:grid;place-items:center;font-size:16px}
+.node.done{background:var(--trace)}
+#hero{position:absolute;top:-4px;font-size:34px;margin-left:-19px;transition:left 1s ease-in-out;line-height:1}
+#hero.run{animation:run .25s infinite alternate}
+@keyframes run{to{transform:translateY(-6px) rotate(6deg)}}
+.card{background:var(--card);color:var(--ink);border-radius:20px;padding:18px;box-shadow:0 8px 0 #0006}
+.guard{font-size:44px;float:right;margin:0 0 4px 8px}
+.rule{background:#e4daff;border-radius:12px;padding:8px 12px;margin:8px 0}
+table{border-collapse:collapse;margin:8px 0}
+th,td{border:2px solid var(--ink);padding:4px 12px;text-align:center;font-family:ui-monospace,Menlo,Consolas,monospace;font-weight:700}
+th{background:var(--ink);color:#fff}
+.sym{font:700 1.5rem ui-monospace,Menlo,Consolas,monospace;background:var(--ink);color:var(--amber);border-radius:12px;padding:10px;text-align:center;margin:10px 0}
+.opts{display:flex;gap:10px;flex-wrap:wrap}
+button{font:inherit;font-weight:800;border:0;border-radius:14px;padding:12px 18px;cursor:pointer;background:var(--amber);color:var(--ink);box-shadow:0 4px 0 #b9792a;min-height:48px}
+button:active{transform:translateY(3px);box-shadow:0 1px 0 #b9792a}
+button:focus-visible{outline:3px solid #fff;outline-offset:2px}
+.opts button{flex:1;font-size:1.2rem;font-family:ui-monospace,Menlo,Consolas,monospace}
+.cell{min-width:56px;min-height:40px;padding:4px 10px;box-shadow:none;background:#fff;border:2px dashed var(--ink)}
+.msg{margin-top:12px;padding:10px 12px;border-radius:12px;font-weight:700}
+.msg.ok{background:#c9f7e3;color:#064e3b}.msg.no{background:#ffd9e0;color:#7f1d2e}
+.pick{display:flex;gap:12px;font-size:46px;justify-content:center;margin:14px 0}
+.pick button{font-size:46px;padding:8px 14px;background:#fff}
+.bag{display:flex;gap:6px;flex-wrap:wrap;min-height:30px;margin-bottom:8px}
+.bag span{background:var(--trace);color:var(--ink);border-radius:999px;padding:2px 10px;font:700 .85rem ui-monospace,Menlo,monospace}
+.brief{background:var(--ink);color:#fff;border-radius:12px;padding:8px 12px;margin:8px 0;font-weight:700}
+.how{margin:6px 0;font-size:.95rem}
+.cake{font-size:96px;line-height:1.1;animation:pop 1.2s ease-in-out infinite alternate}
+@keyframes pop{to{transform:scale(1.12) rotate(-4deg)}}
+.conf{font-size:34px;letter-spacing:6px}
+.cred{border:3px dashed var(--ink);border-radius:16px;padding:14px;margin:12px 0;background:#fff;line-height:1.6}
+.cred b{letter-spacing:2px}
+.safe{text-align:center;font:700 1.1rem ui-monospace,Menlo,Consolas,monospace;letter-spacing:3px;margin:0 0 12px;color:var(--amber)}
+@media (prefers-reduced-motion:reduce){.cake{animation:none}}
+@media (prefers-reduced-motion:reduce){#hero.run{animation:none}#hero{transition:none}}
+</style>
+</head>
+<body>
+<main>
+<h1>Agentes de la Lógica</h1>
+<p class="sub">Cruza el circuito, resuelve cada adivinanza y arma la tabla de verdad maestra.</p>
+<div id="app"></div>
+</main>
+<script>
+const PETS=['🐹','🐻','🐷','🐰'];
+const ICONS=['🔦','🔐','🚪','🍪','🔑','⚖️','💣'];
+const VF=['V','F'];
+const L=[
+{t:'NO (negación)',g:'🐧',rule:'La negación invierte: lo verdadero pasa a falso y lo falso a verdadero.',h:['P','¬P'],r:[['V','F'],['F','V']],q:'El pingüino guardia dice: “NO es cierto que la alarma esté encendida”. Pero la alarma SÍ está encendida (P = V).',sym:'P = V   →   ¬P = ?',o:VF,a:'F',why:'¬V = F. Negar algo verdadero lo vuelve falso.',tag:'¬'},
+{t:'Y (conjunción)',g:'🦫',rule:'Y solo es V cuando AMBOS son V. Dos verdaderos dan verdadero; cualquier F lo arruina.',h:['P','Q','P∧Q'],r:[['V','V','V'],['V','F','F'],['F','V','F'],['F','F','F']],q:'La bóveda pide la llave Y el código. Tienes la llave (V) pero perdiste el código (F). ¿Se abre la bóveda?',sym:'V ∧ F = ?',o:VF,a:'F',why:'Con un solo F, la conjunción es falsa.',tag:'∧'},
+{t:'O (disyunción)',g:'🦦',rule:'O es V cuando AL MENOS UNO es V. Solo es F si ambos son F.',h:['P','Q','P∨Q'],r:[['V','V','V'],['V','F','V'],['F','V','V'],['F','F','F']],q:'Puedes entrar por la ventana O por la puerta. La ventana está bloqueada (F), pero la puerta está abierta (V). ¿Puedes entrar?',sym:'F ∨ V = ?',o:VF,a:'V',why:'Basta un V para que la disyunción sea verdadera.',tag:'∨'},
+{t:'SI… ENTONCES (implicación)',g:'🐘',rule:'P→Q solo es F cuando la promesa se rompe: P es V y Q es F. Si P es F, la promesa nunca se rompe.',h:['P','Q','P→Q'],r:[['V','V','V'],['V','F','F'],['F','V','V'],['F','F','V']],q:'Promesa del jefe: “Si hay misión, te doy galletas”. Hoy NO hay misión (F), pero igual te dio galletas (V). ¿La promesa se cumplió (fue verdadera)?',sym:'F → V = ?',o:VF,a:'V',why:'Sin misión no se puede romper la promesa. F→cualquier cosa es V.',tag:'→'},
+{t:'SI Y SOLO SI (bicondicional)',g:'🦔',rule:'P↔Q es V cuando ambos valen LO MISMO (V y V, o F y F).',h:['P','Q','P↔Q'],r:[['V','V','V'],['V','F','F'],['F','V','F'],['F','F','V']],q:'La puerta secreta se abre si y solo si tu clave coincide con la del guardia. Tu clave es incorrecta (F) y la del guardia también es incorrecta (F). ¿Se abre?',sym:'F ↔ F = ?',o:VF,a:'V',why:'Coinciden (ambos F), así que el bicondicional es V.',tag:'↔'},
+{t:'Ley de De Morgan',g:'🦉',rule:'Negar una conjunción equivale a negar cada parte y cambiar Y por O. (Y viceversa).',h:['Ley','Equivale a'],r:[['¬(P∧Q)','¬P ∨ ¬Q'],['¬(P∨Q)','¬P ∧ ¬Q']],q:'El búho sabio pregunta: “No es cierto que tengas la llave Y el código”. ¿Qué dice eso, en otras palabras?',sym:'¬(P ∧ Q) ≡ ?',o:['¬P ∧ ¬Q','¬P ∨ ¬Q','P ∨ Q'],a:'¬P ∨ ¬Q',why:'Falta al menos una de las dos cosas: ¬P ∨ ¬Q. Se niega cada parte y la Y se vuelve O.',tag:'¬()'},
+{t:'MISIÓN FINAL: desactiva la bomba',g:'🐼',fill:true,rule:'Completa la columna final de ¬P ∨ Q usando todo lo aprendido: primero ¬P, luego la O.',h:['P','Q','¬P','¬P∨Q'],r:[['V','V','F'],['V','F','F'],['F','V','V'],['F','F','V']],ans:['V','F','V','V'],q:'Toca cada casilla vacía para elegir V o F.',sym:'¬P ∨ Q',why:'Revisa: ¬P ∨ Q solo es F cuando ¬P es F y Q es F. ¡Es igual a P→Q!',tag:'🏆'}
+];
+const CODE='4719382'.split('');
+const R=l=>rd?l.x[rd-1]:l;
+L[0].x=[{q:'Ahora el guardia dice: “NO es cierto que el láser esté apagado”. El láser SÍ está apagado (P = F).',sym:'P = F   →   ¬P = ?',a:'V',why:'¬F = V. Negar algo falso lo vuelve verdadero.'}];
+L[1].x=[{q:'Para cruzar el pasillo necesitas la linterna Y las botas. Tienes ambas (V y V). ¿Puedes cruzar?',sym:'V ∧ V = ?',a:'V',why:'Dos verdaderos dan verdadero.'}];
+L[2].x=[{q:'Para escapar necesitas el helicóptero O la moto. No tienes ninguno (F y F). ¿Puedes escapar?',sym:'F ∨ F = ?',a:'F',why:'La O solo es falsa cuando ambos son F.'}];
+L[3].x=[{q:'Promesa del jefe: “Si hay misión, te doy galletas”. Hay misión (V) pero NO te dio galletas (F). ¿La promesa fue verdadera?',sym:'V → F = ?',a:'F',why:'La promesa se rompió: V→F es el único caso falso.'}];
+L[4].x=[{q:'La puerta se abre si y solo si tu código coincide con el del guardia. El tuyo es correcto (V) pero el del guardia es otro (F). ¿Se abre?',sym:'V ↔ F = ?',a:'F',why:'No coinciden (V y F), así que el bicondicional es F.'}];
+const PROF='<svg width="56" height="64" viewBox="0 0 56 64" style="float:right;margin:0 0 4px 8px" role="img" aria-label="Profesor"><circle cx="28" cy="9" r="6" fill="#3b2a1a"/><circle cx="28" cy="24" r="14" fill="#f2c9a0"/><path d="M14 22a14 12 0 0 1 28 0z" fill="#3b2a1a"/><circle cx="22" cy="26" r="4.5" fill="none" stroke="#111" stroke-width="2"/><circle cx="34" cy="26" r="4.5" fill="none" stroke="#111" stroke-width="2"/><path d="M26.5 26h3" stroke="#111" stroke-width="2"/><path d="M24 33q4 3 8 0" stroke="#7a3b2e" stroke-width="2" fill="none"/><path d="M4 64c0-14 10-24 24-24s24 10 24 24z" fill="#111"/><path d="M24 40l4 6 4-6z" fill="#fff"/><path d="M27 46l-2 12 3 3 3-3-2-12z" fill="#c0392b"/></svg>';
+const BRIEF=['Central: “Esta misión es importante. Empezamos suave: lee con calma y piensa bien.”','Central: “Buen trabajo. Este guardia es más astuto. Piensa bien antes de responder.”','Central: “Vas muy bien, agente. No te confíes: fíjate en cada V y cada F.”','Central: “Este es el truco favorito de los villanos. Piensa bien, ¡la misión depende de ti!”','Central: “Casi llegas. Recuerda: aquí importa si los dos valores coinciden.”','Central: “El búho sabio guarda un secreto. Piensa bien: es una ley que sirve siempre.”','Central: “¡La bomba está a punto de explotar! Usa todo lo aprendido. Esta es la misión más importante.”'];const HOW={0:'Cómo leer la tabla: cada fila es un caso. Si P vale V (primera fila), mira la columna ¬P y verás el resultado.',1:'Ahora hay dos datos, P y Q, así que hay 4 casos posibles (una fila por cada combinación). Lee cada fila de izquierda a derecha.'};let me=PETS[0],lv=0,hp=3,bag=[],fill=[],lock=false;
+const $=s=>document.querySelector(s);
+const app=$('#app');
+
+function start(){
+  app.innerHTML=`<div class="card"><h2>Elige a tu agente</h2><div class="pick">${PETS.map(p=>`<button data-p="${p}" aria-label="Agente ${p}">${p}</button>`).join('')}</div><p class="rule">📨 <b>Mensaje de la Central:</b> “Agente, un villano escondió una bomba en la ciudad. Tienes que cruzar el circuito y resolver las adivinanzas de sus guardias. Esta misión es importante: lee con calma y piensa bien cada respuesta.”</p><p class="rule">🧠 <b>No necesitas saber nada.</b> En lógica todo es <b>V</b> (verdadero) o <b>F</b> (falso). Una <i>tabla de verdad</i> es solo una lista de todos los casos posibles y el resultado de cada uno. Si fallas pierdes un 🛡️, pero te explicamos por qué.</p></div>`;
+  app.querySelectorAll('[data-p]').forEach(b=>b.onclick=()=>{me=b.dataset.p;academy();});
+}
+function buildGame(){
+  app.innerHTML=`<div class="bar"><div id="bag" class="bag"></div><div class="hp" id="hp"></div></div><div id="trackwrap"><div id="line"></div>${L.map((_,i)=>`<div class="node" id="n${i}" style="left:${i/(L.length-1)*100}%">${ICONS[i]}</div>`).join('')}<div id="hero">${me}</div></div><div id="safe" class="safe"></div><div id="card"></div>`;
+  place();showLevel();
+}
+function place(){
+  $('#hero').style.left=(lv/(L.length-1)*100)+'%';
+  for(let i=0;i<L.length;i++)$('#n'+i).classList.toggle('done',i<lv);
+  $('#safe').textContent='🔒 Caja fuerte: '+CODE.map((d,i)=>i<lv?d:'_').join(' ');$('#hp').textContent='🛡️'.repeat(hp)+'🖤'.repeat(3-hp);
+  $('#bag').innerHTML=bag.map(b=>`<span>${b}</span>`).join('');
+}
+function tbl(l,blank){
+  return `<table><tr>${l.h.map(x=>`<th>${x}</th>`).join('')}</tr>${l.r.map((row,ri)=>`<tr>${row.map(c=>`<td>${c}</td>`).join('')}${blank?`<td><button class="cell" data-i="${ri}" aria-label="Fila ${ri+1}"> ? </button></td>`:''}</tr>`).join('')}</table>`;
+}
+function showLevel(){
+  lock=false;const l=L[lv];
+  fill=l.fill?[null,null,null,null]:[];
+  let body=`<span class="guard">${l.g}</span><h2>Nivel ${lv+1}: ${l.t}</h2>${l.x?`<p>Ronda ${rd+1} de ${l.x.length+1}</p>`:''}<p class="brief">🕶️ ${BRIEF[lv]}</p><div class="rule">${l.rule}</div>${HOW[lv]?`<p class="how">📖 ${HOW[lv]}</p>`:''}`;
+  if(l.fill){
+    body+=`<p>${l.q}</p><div class="sym">${l.sym}</div>${tbl(l,true)}<button id="chk">Desactivar bomba</button>`;
+  }else{
+    body+=`${tbl(l)}<p>${R(l).q}</p><div class="sym">${R(l).sym}</div><div class="opts">${l.o.map(o=>`<button data-o="${o}">${o}</button>`).join('')}</div>`;
+  }
+  body+=`<p><button id='hint'>💡 Pista</button></p><div id="msg" aria-live="polite"></div>`;
+  $('#card').innerHTML=`<div class="card">${body}</div>`;
+  if(l.fill){
+    document.querySelectorAll('.cell').forEach(b=>b.onclick=()=>{const i=+b.dataset.i;fill[i]=fill[i]==='V'?'F':'V';b.textContent=' '+fill[i]+' ';});
+    $('#chk').onclick=checkFill;
+  }else document.querySelectorAll('[data-o]').forEach(b=>b.onclick=()=>answer(b.dataset.o));
+  const H=l.fill?'Primero calcula ¬P (invierte cada P). Luego la O: solo es F cuando ¬P y Q son ambos F.':l.tag==='¬()'?'Piensa: si NO tienes las dos cosas, ¿qué le pasa a por lo menos una de ellas?':'Busca en la tabla de arriba la fila con los mismos valores del enunciado. El resultado está en la última columna.';
+  $('#hint').onclick=()=>{$('#msg').innerHTML=`<div class='msg ok'>💡 ${H}</div>`;};
+}
+function say(ok,t){$('#msg').innerHTML=`<div class="msg ${ok?'ok':'no'}">${t}</div>`;}
+function hit(){
+  hp--;place();
+  if(hp<=0){lock=true;$('#msg').innerHTML+=`<p><button id="re">Reintentar el nivel</button></p>`;$('#re').onclick=()=>{hp=3;place();showLevel();};}
+  else lock=false;
+}
+function answer(o){
+  if(lock)return;lock=true;const l=L[lv];
+  const r=R(l);
+  if(o===r.a){say(true,'¡Correcto! '+r.why);if(l.x&&rd<l.x.length){$('#msg').innerHTML+=`<p><button id='nr'>Siguiente ronda →</button></p>`;$('#nr').onclick=()=>{rd++;showLevel();};}else win(l);}
+  else{say(false,'Casi. '+r.why);hit();}
+}
+function checkFill(){
+  if(lock)return;const l=L[lv];
+  if(fill.includes(null)){say(false,'Faltan casillas por completar.');return;}
+  lock=true;
+  if(fill.join()===l.ans.join()){say(true,'¡Bomba desactivada! '+l.why);win(l);}
+  else{say(false,'Alguna fila está mal. '+l.why);hit();}
+}
+function win(l){
+  if(!bag.includes(l.tag))bag.push(l.tag);
+  const h=$('#hero');h.classList.add('run');
+  setTimeout(()=>{lv++;rd=0;place();setTimeout(()=>{h.classList.remove('run');lv>=L.length?end():showLevel();},1100);},1400);
+}
+function end(){
+  place();
+  $('#card').innerHTML=`<div class="card" style="text-align:center"><div class="conf">🎉✨🎊✨🎉</div><p class="rule">🔓 Código: ${CODE.join(' ')}. ¡La caja fuerte se abre!</p><div class="cake">🎂</div><div style="font-size:46px">${me}🏅</div><h2>¡Misión cumplida, agente!</h2><p class="rule">🕶️ <b>Mensaje de la Central:</b> “Bomba desactivada. Gracias a tu cabeza fría, la ciudad se salvó. Tu recompensa: ¡un pastel entero!”</p><p>Ahora sabes usar ¬, ∧, ∨, →, ↔ y las leyes de De Morgan, y armaste la tabla de verdad de ¬P ∨ Q.</p><button id="bn">🌟 Reto extra: 3 letras</button> <button id="again">Jugar otra vez</button></div>`;
+  $('#again').onclick=start;$('#bn').onclick=bonus;
+}
+const LESS=[
+{t:'¿Qué es una proposición?',b:'Es una frase que solo puede ser <b>verdadera (V)</b> o <b>falsa (F)</b>, nunca las dos.<br>✅ “El cielo es azul” (V)<br>✅ “Un gato tiene 5 patas” (F)<br>❌ “¿Tienes hambre?” (una pregunta no es V ni F)'},
+{t:'Letras para abreviar',b:'Para no escribir frases largas usamos letras: <b>P</b> = “Tengo la llave”, <b>Q</b> = “Sé el código”.<br>Cada letra vale <b>V</b> (es cierto) o <b>F</b> (no es cierto).'},
+{t:'¿Qué es una tabla de verdad?',b:'Es una lista de <b>todos los casos posibles</b> y del resultado de cada uno. Con 2 letras hay <b>4 casos</b> (4 filas):<table><tr><th>P</th><th>Q</th></tr><tr><td>V</td><td>V</td></tr><tr><td>V</td><td>F</td></tr><tr><td>F</td><td>V</td></tr><tr><td>F</td><td>F</td></tr></table>'},
+{t:'Los símbolos del agente',b:'<table><tr><th>Símbolo</th><th>Se lee</th></tr><tr><td>¬</td><td>NO</td></tr><tr><td>∧</td><td>Y</td></tr><tr><td>∨</td><td>O</td></tr><tr><td>→</td><td>si… entonces</td></tr><tr><td>↔</td><td>si y solo si</td></tr></table>En el circuito aprenderás qué resultado da cada uno.'},
+{t:'El truco del agente',b:'Cuando dudes: <b>1)</b> mira cuánto vale cada letra, <b>2)</b> busca la regla del símbolo, <b>3)</b> responde. Esta misión es importante: piensa bien y sin prisa.'}
+];
+const QZ=[
+{q:'¿Cuál de estas frases es una proposición?',o:['¿Qué hora es?','2 + 2 = 4','¡Corre rápido!'],a:'2 + 2 = 4'},
+{q:'Con 2 letras (P y Q), ¿cuántas filas tiene la tabla de verdad?',o:['2','4','8'],a:'4'},
+{q:'¿Cómo se lee el símbolo ∧ ?',o:['Y','O','NO'],a:'Y'}
+];
+let ac=0,qi=0,sc=0,rd=0;
+function academy(){ac=0;lock=false;lesson();}
+function lesson(){
+  const s=LESS[ac],last=ac===LESS.length-1;
+  app.innerHTML=`<div class="card">${PROF}<h2>🎓 Academia · Nivel 0</h2><p>Lección ${ac+1} de ${LESS.length}</p><p class="brief">${s.t}</p><div>${s.b}</div><div class="opts" style="margin-top:14px">${ac?'<button id="bk">← Atrás</button>':''}<button id="nx">${last?'Ir al examen 📝':'Siguiente →'}</button></div></div>`;
+  if(ac)$('#bk').onclick=()=>{ac--;lesson();};
+  $('#nx').onclick=()=>{if(last){qi=0;sc=0;quiz();}else{ac++;lesson();}};
+}
+function quiz(){
+  const q=QZ[qi];lock=false;
+  app.innerHTML=`<div class="card">${PROF}<h2>📝 Examen de ingreso</h2><p>Pregunta ${qi+1} de ${QZ.length} · necesitas 2 aciertos</p><p><b>${q.q}</b></p><div class="opts">${q.o.map(o=>`<button data-o="${o}">${o}</button>`).join('')}</div><div id="msg" aria-live="polite"></div></div>`;
+  app.querySelectorAll('[data-o]').forEach(b=>b.onclick=()=>{
+    if(lock)return;lock=true;
+    const ok=b.dataset.o===q.a;if(ok)sc++;
+    say(ok,ok?'¡Correcto!':'Casi. La respuesta era: '+q.a);
+    $('#msg').innerHTML+=`<p><button id="q2">Continuar</button></p>`;
+    $('#q2').onclick=()=>{qi++;if(qi<QZ.length)quiz();else result();};
+  });
+}
+function result(){
+  if(sc>=2){cred();return;}
+  app.innerHTML=`<div class="card">${PROF}<h2>Casi, agente</h2><p>Acertaste ${sc} de ${QZ.length}. Repasa las lecciones y vuelve a intentarlo: ¡tú puedes!</p><button id="rv">Repasar lecciones</button></div>`;
+  $('#rv').onclick=academy;
+}
+function bonus(){
+  const rows=[];for(const a of 'VF')for(const b of 'VF')for(const c of 'VF')rows.push([a,b,c]);
+  const ans=rows.map(([a,b,c])=>(a==='V'&&b==='V')?c:'V');const f=rows.map(()=>null);lock=false;
+  app.innerHTML=`<div class='card'>${PROF}<h2>🌟 Reto extra · 3 letras</h2><p class='brief'>🕶️ Central: “Solo para agentes élite. Con 3 letras hay 2×2×2 = <b>8 casos</b>. Esta misión es importante: piensa bien.”</p><div class='sym'>(P ∧ Q) → R</div><div style='overflow-x:auto'><table><tr><th>P</th><th>Q</th><th>R</th><th>P∧Q</th><th>(P∧Q)→R</th></tr>${rows.map(([a,b,c],i)=>`<tr><td>${a}</td><td>${b}</td><td>${c}</td><td>${a==='V'&&b==='V'?'V':'F'}</td><td><button class='cell' data-i='${i}'> ? </button></td></tr>`).join('')}</table></div><p><button id='hint'>💡 Pista</button> <button id='chk'>Revisar</button></p><div id='msg' aria-live='polite'></div></div>`;
+  document.querySelectorAll('.cell').forEach(b=>b.onclick=()=>{const i=+b.dataset.i;f[i]=f[i]==='V'?'F':'V';b.textContent=' '+f[i]+' ';});
+  $('#hint').onclick=()=>say(true,'💡 Primero mira P∧Q (solo es V si ambos son V). Después aplica →: solo es F cuando lo de la izquierda es V y R es F.');
+  $('#chk').onclick=()=>{
+    if(f.includes(null)){say(false,'Faltan casillas por completar.');return;}
+    if(f.join()===ans.join()){say(true,'🏆 ¡Rango Agente Élite! Dominas las tablas de 3 letras.');$('#msg').innerHTML+=`<p><button id='ag2'>Jugar otra vez</button></p>`;$('#ag2').onclick=start;}
+    else say(false,'Alguna fila está mal. Recuerda: un → solo es F cuando lo de la izquierda es V y la derecha es F.');
+  };
+}
+function cred(){
+  const id='AG-'+Math.floor(1000+Math.random()*9000);
+  app.innerHTML=`<div class="card" style="text-align:center"><div class="conf">🎖️✨🎖️</div><h2>¡Aprobaste la Academia!</h2><div class="cred"><div style="font-size:54px">🪪${me}</div><b>CREDENCIAL OFICIAL</b><br>Mini Agente de la Lógica<br>Rango: Cadete 🛡️<br>ID: ${id}</div><p class="rule">🕶️ Central: “Ya eres un agente de verdad. Ahora, al circuito. Esta misión es importante: ¡piensa bien!”</p><button id="go">Entrar al circuito</button></div>`;
+  $('#go').onclick=()=>{lv=0;hp=3;bag=['🪪 Mini Agente'];buildGame();};
+}
+start();
+</script>
+</body>
+</html>

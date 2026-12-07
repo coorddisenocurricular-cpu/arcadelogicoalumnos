@@ -1,0 +1,2792 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="description" content="Elemental Discovery: explora nueve regiones de Aetheria, captura criaturas elementales resolviendo lógica proposicional, fusiona rarezas y completa El Legado Elemental.">
+<meta name="theme-color" content="#070b1c">
+<meta name="theme-color" content="#070a18">
+<title>Elemental Discovery · El Legado Elemental</title>
+<style>
+/* ============================================================
+   ELEMENTAL DISCOVERY v2 — SISTEMA VISUAL
+   Todo el arte es SVG/CSS local. Sin dependencias externas.
+   ============================================================ */
+:root{
+  --bg0:#060815;--bg1:#0b1027;--bg2:#101936;
+  --panel:#121a38;--panel2:#182148;--panel3:#0e1530;
+  --line:#ffffff1c;--line2:#8f9cff33;
+  --text:#f6f3ff;--muted:#a7b0d4;--dim:#737da8;
+  --gold:#ffd166;--gold2:#ff9f1c;--cyan:#6ee7ff;--violet:#9d7bff;
+  --rose:#ff8fb8;--green:#7bdc9d;
+  --shadow:0 20px 60px #0009;
+  --radius:22px;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{
+  margin:0;min-height:100vh;color:var(--text);
+  font-family:"Segoe UI",system-ui,-apple-system,Verdana,sans-serif;
+  background:
+    radial-gradient(900px 520px at 12% -8%,#38247f66,transparent 65%),
+    radial-gradient(800px 460px at 92% 2%,#08566b55,transparent 62%),
+    radial-gradient(900px 700px at 60% 100%,#1b23554d,transparent 70%),
+    linear-gradient(180deg,#070a18 0%,#0a0f25 48%,#060815 100%);
+  background-attachment:fixed;
+  overflow-x:hidden;
+}
+body::before{
+  content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;opacity:.5;
+  background-image:
+    radial-gradient(1px 1px at 8% 14%,#fff9,transparent 60%),
+    radial-gradient(1px 1px at 22% 44%,#bde9ff99,transparent 60%),
+    radial-gradient(1.5px 1.5px at 37% 9%,#fff8,transparent 60%),
+    radial-gradient(1px 1px at 53% 31%,#e3d4ff99,transparent 60%),
+    radial-gradient(1px 1px at 68% 18%,#fff8,transparent 60%),
+    radial-gradient(1.5px 1.5px at 82% 52%,#b9e6ff88,transparent 60%),
+    radial-gradient(1px 1px at 94% 26%,#fff8,transparent 60%),
+    radial-gradient(1px 1px at 12% 76%,#d9c9ff88,transparent 60%),
+    radial-gradient(1.5px 1.5px at 45% 88%,#fff7,transparent 60%),
+    radial-gradient(1px 1px at 72% 72%,#a9e8ff88,transparent 60%);
+}
+body.modal-open{overflow:hidden}
+button{font:inherit}
+button:focus-visible,a:focus-visible,[tabindex]:focus-visible{outline:2px solid var(--cyan);outline-offset:3px}
+::-webkit-scrollbar{width:11px;height:11px}
+::-webkit-scrollbar-track{background:#080c1c}
+::-webkit-scrollbar-thumb{background:#39447a;border-radius:10px;border:2px solid #080c1c}
+::-webkit-scrollbar-thumb:hover{background:#5361a5}
+.sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
+
+/* ---------- CABECERA ---------- */
+.topbar{
+  position:sticky;top:0;z-index:40;
+  background:linear-gradient(180deg,#080b1ee8,#0a0f27d9 70%,#0a0f2700);
+  backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);
+  border-bottom:1px solid #ffffff12;
+}
+.topbar-inner{
+  max-width:1220px;margin:auto;padding:11px 18px;
+  display:flex;align-items:center;gap:14px;flex-wrap:wrap;
+}
+.brand{display:flex;align-items:center;gap:12px;min-width:230px;flex:1 1 260px}
+.crest{
+  width:52px;height:52px;flex:none;display:grid;place-items:center;position:relative;
+  background:conic-gradient(from 45deg,#ffd166,#ff9f1c,#9d7bff,#6ee7ff,#ffd166);
+  clip-path:polygon(50% 0,100% 25%,100% 75%,50% 100%,0 75%,0 25%);
+  box-shadow:0 0 28px #ffd16655;animation:crestBreath 4.8s ease-in-out infinite;
+}
+.crest::before{
+  content:"";position:absolute;inset:4px;
+  background:radial-gradient(circle at 35% 25%,#1e2555,#090d20 72%);
+  clip-path:polygon(50% 0,100% 25%,100% 75%,50% 100%,0 75%,0 25%);
+}
+.crest span{position:relative;z-index:1;font-size:26px;color:#ffe6a0;text-shadow:0 0 18px #ffd166}
+.brand h1{
+  margin:0;font-family:Georgia,"Times New Roman",serif;font-weight:700;
+  font-size:clamp(19px,2.1vw,27px);letter-spacing:.4px;line-height:1.05;
+}
+.brand h1 em{font-style:normal;color:var(--gold);text-shadow:0 0 20px #ffd16644}
+.brand p{margin:3px 0 0;color:var(--muted);font-size:11.5px;letter-spacing:1.8px;text-transform:uppercase}
+.title-badge{
+  display:inline-flex;align-items:center;gap:5px;margin-top:4px;padding:2px 8px;
+  border:1px solid #ffd16666;border-radius:999px;background:#ffd16618;
+  color:#ffe6a0;font-size:10.5px;letter-spacing:.5px;cursor:pointer;
+}
+.title-badge:hover{background:#ffd1662e}
+.stats{display:flex;align-items:center;gap:9px;flex-wrap:wrap;margin-left:auto}
+.stat{
+  display:flex;align-items:center;gap:9px;padding:7px 11px;border-radius:14px;
+  background:#0b102775;border:1px solid var(--line);box-shadow:inset 0 1px 0 #ffffff0d;
+}
+.stat small{display:block;color:var(--dim);font-size:9.5px;letter-spacing:1px;text-transform:uppercase;line-height:1}
+.stat b{display:block;font-size:14px;line-height:1.25;margin-top:2px}
+.lv-orb{
+  width:40px;height:40px;flex:none;border-radius:50%;display:grid;place-items:center;
+  background:radial-gradient(circle at 35% 28%,#fff4bd,#ffc43d 58%,#b36b00);
+  color:#382000;font-weight:900;font-size:17px;border:2px solid #fff8;
+  box-shadow:0 0 22px #ffc74766,inset 0 -5px 10px #9a5b0066;
+}
+.xp-wrap{min-width:190px;flex:1 1 190px;max-width:320px}
+.xp-top{display:flex;justify-content:space-between;gap:8px;font-size:10.5px;color:var(--muted);margin-bottom:4px;letter-spacing:.4px}
+.xp-bar{height:10px;border-radius:999px;background:#03050f;border:1px solid #ffffff14;overflow:hidden;position:relative}
+.xp-bar i{
+  display:block;height:100%;width:0;border-radius:999px;
+  background:linear-gradient(90deg,#6ee7ff,#9d7bff 55%,#ffd166);
+  box-shadow:0 0 14px #9d7bffcc;transition:width .6s cubic-bezier(.2,.8,.2,1);
+  position:relative;
+}
+.xp-bar i::after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,transparent,#ffffff66,transparent);animation:shimmer 2.4s linear infinite}
+.coin-btn{
+  width:34px;height:34px;border-radius:50%;display:grid;place-items:center;flex:none;
+  background:radial-gradient(circle at 35% 30%,#fff7b0,#ffc400 58%,#a96b00);
+  border:2px solid #fff6;color:#7a4a00;font-weight:900;cursor:pointer;
+  box-shadow:0 0 18px #ffc74755,inset 0 -4px 7px #8a550055;
+  animation:coinSpin 5s linear infinite;user-select:none;
+}
+.coin-btn:hover{filter:brightness(1.15)}
+.gold-stat b{color:#ffe09a}
+.best-stat b{color:#b9c8ff}
+.legacy-stat b{color:#d8b4ff}
+
+/* ---------- NAVEGACIÓN ---------- */
+.nav-wrap{
+  position:sticky;top:76px;z-index:35;
+  background:linear-gradient(180deg,#080c1ee6,#080c1ecc 70%,#080c1e00);
+  backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);
+}
+nav{
+  max-width:1220px;margin:auto;padding:7px 14px 10px;display:flex;gap:7px;
+  overflow-x:auto;scrollbar-width:none;justify-content:center;
+}
+nav::-webkit-scrollbar{display:none}
+nav button{
+  flex:none;border:1px solid #ffffff12;border-radius:13px;padding:8px 14px;
+  color:#c6cdf2;background:#111838b8;cursor:pointer;font-size:13px;font-weight:600;
+  display:inline-flex;align-items:center;gap:6px;transition:.2s ease;white-space:nowrap;
+}
+nav button:hover{background:#1b2452;color:#fff;transform:translateY(-1px)}
+nav button.on{
+  color:#312000;background:linear-gradient(180deg,#ffe29a,#ffc247);
+  border-color:#ffe9ad;box-shadow:0 0 20px #ffc74744,inset 0 -3px 0 #c58a00;
+}
+main{max-width:1220px;margin:auto;padding:20px 18px 60px;min-height:60vh}
+.view{animation:viewIn .42s cubic-bezier(.2,.8,.2,1)}
+
+/* ---------- HERO / SECCIONES ---------- */
+.hero{
+  position:relative;overflow:hidden;border-radius:28px;padding:clamp(22px,4vw,42px);
+  border:1px solid #ffffff1c;margin-bottom:20px;
+  background:
+    radial-gradient(650px 300px at 85% 10%,#7346c755,transparent 66%),
+    radial-gradient(500px 280px at 10% 90%,#0e7d8c44,transparent 68%),
+    linear-gradient(135deg,#161b45,#0c1130 62%,#12183e);
+  box-shadow:var(--shadow);
+}
+.hero::before{
+  content:"";position:absolute;inset:0;pointer-events:none;opacity:.55;
+  background-image:
+    radial-gradient(1px 1px at 20% 30%,#fff8,transparent 60%),
+    radial-gradient(1.5px 1.5px at 64% 18%,#fff8,transparent 60%),
+    radial-gradient(1px 1px at 82% 67%,#c6eaff88,transparent 60%),
+    radial-gradient(1px 1px at 42% 82%,#e5d6ff88,transparent 60%);
+}
+.hero::after{
+  content:"";position:absolute;width:280px;height:280px;right:-60px;top:-80px;border-radius:50%;
+  background:conic-gradient(from 0deg,transparent,#6ee7ff22,transparent 30%,#ffd16622,transparent 60%,#9d7bff22,transparent);
+  animation:slowSpin 26s linear infinite;pointer-events:none;
+}
+.hero-content{position:relative;z-index:1;display:flex;align-items:flex-end;gap:24px;flex-wrap:wrap}
+.hero-copy{flex:1 1 430px}
+.kicker{margin:0 0 8px;color:var(--cyan);font-size:11px;letter-spacing:3px;text-transform:uppercase;font-weight:700}
+.hero h2{
+  margin:0 0 8px;font-family:Georgia,"Times New Roman",serif;font-size:clamp(28px,5vw,52px);
+  line-height:1.02;letter-spacing:-.5px;
+}
+.hero h2 span{background:linear-gradient(90deg,#ffe29a,#ffb347 45%,#ff8fb8);-webkit-background-clip:text;background-clip:text;color:transparent}
+.hero p.lead{max-width:660px;margin:9px 0 0;color:#c6cdf0;font-size:14.5px;line-height:1.65}
+.hero-actions{display:flex;gap:9px;flex-wrap:wrap;margin-top:16px}
+.hero-stats{display:grid;grid-template-columns:repeat(2,minmax(120px,1fr));gap:9px;flex:0 1 330px}
+.hero-stat{
+  padding:13px 15px;border-radius:16px;border:1px solid #ffffff17;
+  background:#080d235c;backdrop-filter:blur(8px);
+}
+.hero-stat small{display:block;color:var(--dim);font-size:9.5px;letter-spacing:1.5px;text-transform:uppercase}
+.hero-stat b{font-family:Georgia,serif;font-size:24px;color:#ffe6a0;line-height:1.2}
+.hero-stat span{display:block;color:var(--muted);font-size:11px}
+
+.section-head{display:flex;align-items:flex-end;gap:14px;flex-wrap:wrap;margin:4px 2px 14px}
+.section-head h2{margin:0;font-family:Georgia,serif;font-size:clamp(22px,3.4vw,32px);letter-spacing:-.3px}
+.section-head p{margin:2px 0 0;color:var(--muted);font-size:13px}
+.section-head .rule{flex:1;height:1px;background:linear-gradient(90deg,var(--line2),transparent);min-width:40px}
+.panel{
+  border-radius:var(--radius);border:1px solid var(--line);
+  background:linear-gradient(180deg,#121a3bd9,#0d1430d9);box-shadow:0 16px 40px #0007;
+  padding:18px;
+}
+.panel + .panel{margin-top:16px}
+.panel-title{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:12px}
+.panel-title h3{margin:0;font-family:Georgia,serif;font-size:20px}
+.muted{color:var(--muted)}
+.small{font-size:12px}
+.tiny{font-size:10.5px}
+.row{display:flex;gap:9px;flex-wrap:wrap;align-items:center}
+
+/* ---------- BOTONES / ETIQUETAS ---------- */
+.btn{
+  border:1px solid #ffffff21;border-radius:13px;padding:10px 16px;color:#fff;cursor:pointer;
+  background:linear-gradient(180deg,#7766ff,#5743db);font-weight:700;font-size:13px;
+  box-shadow:0 5px 0 #2d238a,0 8px 20px #4d3ccc44;transition:transform .15s,filter .15s,box-shadow .15s;
+  display:inline-flex;align-items:center;justify-content:center;gap:7px;
+}
+.btn:hover{filter:brightness(1.1);transform:translateY(-1px)}
+.btn:active{transform:translateY(3px);box-shadow:0 2px 0 #2d238a}
+.btn.gold{background:linear-gradient(180deg,#ffe29a,#ffbc33);color:#3a2400;box-shadow:0 5px 0 #9c6800,0 8px 20px #ffbf4433;border-color:#ffe9ad}
+.btn.ghost{background:#ffffff0b;color:#d7dcf7;box-shadow:none;border-color:#ffffff24}
+.btn.ghost:hover{background:#ffffff16}
+.btn.danger{background:linear-gradient(180deg,#ff718d,#d92d55);box-shadow:0 5px 0 #7a1029}
+.btn.sm{padding:7px 11px;font-size:11.5px;border-radius:11px;box-shadow:0 3px 0 #2d238a}
+.btn.gold.sm{box-shadow:0 3px 0 #9c6800}
+.btn.wide{width:100%}
+.btn:disabled{opacity:.42;cursor:not-allowed;transform:none;filter:grayscale(.35);box-shadow:none}
+.tag{
+  display:inline-flex;align-items:center;gap:4px;padding:2px 9px;border-radius:999px;
+  font-size:10.5px;font-weight:800;color:#101124;letter-spacing:.2px;white-space:nowrap;
+}
+.tag.dark{background:#ffffff12;color:#c9d1f4;border:1px solid #ffffff1f}
+.chip{
+  display:inline-flex;align-items:center;gap:5px;padding:4px 9px;border-radius:999px;
+  background:#ffffff0d;border:1px solid #ffffff18;color:#cfd5f7;font-size:11px;
+}
+.chip.good{background:#6ee7ff13;border-color:#6ee7ff44;color:#b9f0ff}
+.chip.warn{background:#ffb34713;border-color:#ffb3474d;color:#ffe0a6}
+.chip.bad{background:#ff5c7a13;border-color:#ff5c7a44;color:#ffc2cf}
+</style>
+<style>
+/* ---------- MAPA / LOCALIZACIONES ---------- */
+.map-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
+.location{
+  position:relative;overflow:hidden;border-radius:22px;border:1px solid #ffffff1a;
+  background:linear-gradient(180deg,#131b3a,#0b1128);box-shadow:0 14px 36px #0007;
+  transition:transform .28s cubic-bezier(.2,.8,.2,1),border-color .28s,box-shadow .28s;
+  display:flex;flex-direction:column;min-width:0;
+}
+.location:hover{transform:translateY(-5px);border-color:#9d7bff66;box-shadow:0 22px 48px #000a,0 0 0 1px #9d7bff22}
+.location.ready:hover{box-shadow:0 22px 48px #000a,0 0 34px #6ee7ff17}
+.loc-art{position:relative;height:150px;overflow:hidden;background:#050814}
+.loc-art::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,transparent 35%,#0b1128f2 100%),linear-gradient(90deg,#05081444,transparent 30%,transparent 70%,#05081444)}
+.loc-art .scene{position:absolute;inset:0}
+.loc-num{
+  position:absolute;left:11px;top:10px;z-index:2;width:27px;height:27px;border-radius:9px;
+  display:grid;place-items:center;font-size:11px;font-weight:900;color:#ffe6a0;
+  background:#070b1cc9;border:1px solid #ffd16655;backdrop-filter:blur(6px);
+}
+.loc-state{position:absolute;right:10px;top:10px;z-index:2}
+.loc-state .tag{box-shadow:0 4px 12px #0008;backdrop-filter:blur(6px)}
+.loc-body{padding:13px 14px 14px;display:flex;flex-direction:column;gap:7px;flex:1;position:relative;z-index:2;margin-top:-26px}
+.loc-head{display:flex;align-items:flex-start;justify-content:space-between;gap:8px}
+.loc-head h3{margin:0;font-family:Georgia,serif;font-size:17px;line-height:1.2;text-shadow:0 2px 8px #000}
+.loc-region{font-size:9px;letter-spacing:1.7px;text-transform:uppercase;color:#9aa5d0;margin-top:2px}
+.loc-desc{color:#aab3d7;font-size:11.5px;line-height:1.45;margin:0;min-height:32px}
+.loc-meta{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;padding-top:7px;border-top:1px solid #ffffff0e}
+.loc-timer{font-size:11.5px;color:#c7cef2;display:inline-flex;align-items:center;gap:5px}
+.loc-timer b{color:#ffe0a6;font-variant-numeric:tabular-nums}
+.cycle-dots{display:flex;gap:3px}
+.cycle-dots i{width:6px;height:6px;border-radius:50%;background:#ffffff1e;display:block}
+.cycle-dots i.used{background:#ff8fb8;box-shadow:0 0 7px #ff8fb8aa}
+.cycle-dots i.done{background:#7bdc9d;box-shadow:0 0 7px #7bdc9daa}
+.loc-actions{display:flex;gap:7px;margin-top:auto;padding-top:2px}
+.loc-actions .btn{flex:1;padding:9px 10px;font-size:12px}
+.cost-note{font-size:10px;color:#8d97c3;line-height:1.4}
+
+/* ---------- ESCENAS SVG ---------- */
+.scene{position:relative;overflow:hidden;background:#050814}
+.scene svg{display:block;width:100%;height:100%;overflow:hidden}
+.scene::after{content:"";position:absolute;inset:0;pointer-events:none;box-shadow:inset 0 0 50px #0007}
+.scene .sway{transform-box:fill-box;transform-origin:bottom center;animation:sway 6s ease-in-out infinite}
+.scene .sway2{transform-box:fill-box;transform-origin:bottom center;animation:sway 8.5s ease-in-out infinite reverse}
+.scene .drift{animation:drift 9s ease-in-out infinite}
+.scene .drift2{animation:drift 13s ease-in-out infinite reverse}
+.scene .rise{animation:rise 5.5s linear infinite}
+.scene .fall{animation:fall 7s linear infinite}
+.scene .twinkle{animation:twinkle 3.2s ease-in-out infinite}
+.scene .flow{stroke-dasharray:10 9;animation:flow 2.8s linear infinite}
+.scene .flow2{stroke-dasharray:5 7;animation:flow 3.8s linear infinite reverse}
+.scene .pulse{animation:pulseGlow 3.6s ease-in-out infinite}
+.scene .pulse2{animation:pulseGlow 5.2s ease-in-out infinite reverse}
+.scene .aurora{animation:aurora 12s ease-in-out infinite}
+.scene .orbit{transform-box:fill-box;transform-origin:center;animation:slowSpin 18s linear infinite}
+.scene .flicker{animation:flicker 2.6s ease-in-out infinite}
+.loc-art .scene svg{transform:scale(1.035);transition:transform .7s ease}
+.location:hover .loc-art .scene svg{transform:scale(1.09)}
+
+/* Portal de ubicación (vista interior) */
+.loc-hero{position:relative;border-radius:26px;overflow:hidden;border:1px solid #ffffff1e;box-shadow:var(--shadow);margin-bottom:16px}
+.loc-hero .scene{height:clamp(230px,34vw,370px)}
+.loc-hero-overlay{
+  position:absolute;inset:0;z-index:2;display:flex;flex-direction:column;justify-content:flex-end;
+  padding:clamp(18px,3.5vw,34px);pointer-events:none;
+  background:linear-gradient(180deg,#04071422 30%,#040714d9 100%);
+}
+.loc-hero-overlay .kicker{margin-bottom:4px;text-shadow:0 2px 10px #000}
+.loc-hero-overlay h2{margin:0;font-family:Georgia,serif;font-size:clamp(28px,5vw,50px);text-shadow:0 4px 24px #000}
+.loc-hero-overlay p{margin:6px 0 0;max-width:660px;color:#d6dcf7;font-size:13px;line-height:1.5;text-shadow:0 2px 10px #000}
+.loc-hero-top{position:absolute;left:0;right:0;top:0;z-index:3;padding:14px;display:flex;justify-content:space-between;gap:8px;pointer-events:none}
+.back-btn{pointer-events:auto;border:1px solid #ffffff30;border-radius:12px;padding:8px 12px;background:#070b1cc9;color:#fff;cursor:pointer;backdrop-filter:blur(8px);font-size:12px}
+.back-btn:hover{background:#151d42e6}
+
+/* ---------- SPOTS ---------- */
+.spot-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:13px;margin-top:12px}
+.spot{
+  position:relative;overflow:hidden;border-radius:19px;border:1px solid #ffffff1c;
+  background:linear-gradient(180deg,#151d40,#0b1128);padding:17px 14px 15px;text-align:center;
+  box-shadow:0 10px 26px #0006;transition:.22s ease;display:flex;flex-direction:column;gap:7px;
+}
+.spot:hover{border-color:#6ee7ff55;transform:translateY(-3px);box-shadow:0 16px 34px #0008}
+.spot.used{opacity:.52;filter:saturate(.5)}
+.spot.locked{opacity:.6}
+.spot-icon{
+  width:58px;height:58px;margin:0 auto;display:grid;place-items:center;font-size:30px;
+  border-radius:50%;background:radial-gradient(circle at 35% 30%,#ffffff1c,#ffffff05 65%);
+  border:1px solid #ffffff1c;box-shadow:inset 0 0 20px #ffffff0a;
+}
+.spot h4{margin:1px 0 0;font-family:Georgia,serif;font-size:15px}
+.spot p{margin:0;color:var(--muted);font-size:10.5px;line-height:1.4;min-height:28px}
+.spot .btn{width:100%;margin-top:2px;font-size:11.5px;padding:8px 8px}
+.spot .free{color:#a6ffc6;font-weight:800}
+.spot .price{color:#ffe0a6;font-weight:800}
+.spot::before{content:"";position:absolute;inset:0;background:radial-gradient(120px 80px at 50% 0,#6ee7ff0d,transparent 70%);pointer-events:none}
+
+/* ---------- CRIATURAS ---------- */
+.creature{
+  --c:#4caf50;--rc:#4caf50;--d:0s;
+  position:relative;display:inline-block;vertical-align:middle;isolation:isolate;
+  width:100px;aspect-ratio:120/132;flex:none;
+}
+.creature .crt-svg{
+  position:relative;z-index:2;display:block;width:100%;height:auto;overflow:visible;
+  animation:bob 3.6s ease-in-out infinite;animation-delay:var(--d);
+  filter:drop-shadow(0 6px 8px #0008);
+  transition:filter .3s;
+}
+.creature .aura{
+  position:absolute;inset:-9%;z-index:0;border-radius:50%;pointer-events:none;
+  background:radial-gradient(circle,var(--rc),transparent 66%);
+  opacity:.1;filter:blur(9px);animation:pulseGlow 4.2s ease-in-out infinite;
+}
+.creature.r1 .aura{opacity:.18}
+.creature.r2 .aura{opacity:.28}
+.creature.r3 .aura{opacity:.4;animation:pulseGlow 3.4s ease-in-out infinite}
+.creature.r4 .aura{
+  opacity:.6;inset:-18%;filter:blur(12px);
+  background:conic-gradient(from 0deg,#ffd166,#ff8fb8,#6ee7ff,#9d7bff,#ffd166);
+  animation:slowSpin 9s linear infinite,pulseGlow 4.2s ease-in-out infinite;
+}
+.creature.r4 .crt-svg{animation:mythicFloat 4s ease-in-out infinite,mythicGlow 3.2s ease-in-out infinite}
+.creature.r3 .crt-svg{filter:drop-shadow(0 0 9px var(--rc)) drop-shadow(0 6px 8px #0008)}
+.creature.r4 .crt-svg{filter:drop-shadow(0 0 12px #ffd166) drop-shadow(0 0 26px #9d7bff88) drop-shadow(0 6px 8px #0008)}
+.creature .eye{transform-box:fill-box;transform-origin:center;animation:blink 4.7s infinite}
+.creature .eye.e2{animation-delay:.04s}
+.creature .pupil{transform-box:fill-box;transform-origin:center;animation:lookAround 5.4s ease-in-out infinite}
+.creature:hover .crt-svg{animation:hop .56s ease-in-out}
+.creature.react .crt-svg{animation:react .68s cubic-bezier(.2,.8,.2,1)}
+.creature.quiet .crt-svg{animation:none}
+.creature.quiet .aura{animation:none}
+.creature.mythic-orbit .orbit-ring{animation:slowSpin 14s linear infinite;transform-box:fill-box;transform-origin:center}
+.creature .crt-shadow{transform-box:fill-box;transform-origin:center;animation:shadowPulse 3.6s ease-in-out infinite}
+.creature-hit{border:0;background:none;padding:0;cursor:pointer;color:inherit;line-height:0;border-radius:18px}
+.creature-hit:hover{filter:brightness(1.05)}
+.creature-wrap{display:flex;justify-content:center;align-items:center;min-height:104px;position:relative}
+
+/* ---------- COLECCIÓN / BESTIARIO ---------- */
+.stats-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin-bottom:16px}
+.mini-stat{padding:13px 14px;border-radius:16px;border:1px solid var(--line);background:#0c1330b8}
+.mini-stat small{display:block;color:var(--dim);font-size:9.5px;letter-spacing:1.3px;text-transform:uppercase}
+.mini-stat b{display:block;font-family:Georgia,serif;font-size:22px;color:#ffe6a0;line-height:1.25}
+.mini-stat span{display:block;color:var(--muted);font-size:10.5px}
+.filters{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:12px 0 14px}
+select{
+  font:inherit;font-size:12px;padding:8px 30px 8px 11px;border-radius:11px;color:#e6e9ff;
+  background:#111938;border:1px solid #ffffff24;cursor:pointer;
+}
+select:hover{border-color:#8f9cff66}
+.collection-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(195px,1fr));gap:12px}
+.crt-card{
+  position:relative;border-radius:19px;border:1px solid #ffffff18;text-align:center;
+  background:linear-gradient(180deg,#151d40,#0b1128);padding:14px 12px 13px;
+  box-shadow:0 10px 26px #0006;transition:.24s ease;overflow:hidden;
+}
+.crt-card:hover{transform:translateY(-4px);border-color:#9d7bff55;box-shadow:0 18px 36px #0009}
+.crt-card::before{content:"";position:absolute;inset:0;background:radial-gradient(150px 90px at 50% 0,#9d7bff12,transparent 70%);pointer-events:none}
+.crt-card h3{margin:2px 0 5px;font-family:Georgia,serif;font-size:16px;position:relative;z-index:1}
+.crt-card .meta{color:var(--muted);font-size:10.5px;line-height:1.55;position:relative;z-index:1}
+.crt-tags{display:flex;gap:4px;justify-content:center;flex-wrap:wrap;margin:5px 0}
+.owned-badge{position:absolute;right:8px;top:8px;font-size:10px;font-weight:800;color:#dce3ff;background:#070b1cc9;border:1px solid #ffffff20;border-radius:9px;padding:2px 7px;z-index:2}
+.silhouette{filter:brightness(0) invert(.22) drop-shadow(0 0 1px #fff2);opacity:.75}
+.empty-state{text-align:center;padding:34px 18px;color:var(--muted);border:1px dashed #ffffff22;border-radius:18px}
+
+/* Matriz del bestiario */
+.bestiary-scroll{overflow-x:auto;padding-bottom:6px}
+.bestiary-matrix{min-width:760px;display:grid;grid-template-columns:148px repeat(5,minmax(104px,1fr));gap:7px;align-items:stretch}
+.bm-head{display:flex;align-items:center;justify-content:center;color:var(--muted);font-size:10.5px;letter-spacing:1.2px;text-transform:uppercase;padding:7px 4px;font-weight:700}
+.bm-rowhead{
+  display:flex;align-items:center;gap:9px;padding:9px 10px;border-radius:13px;
+  background:#0b1128;border:1px solid #ffffff10;
+}
+.bm-rowhead b{font-family:Georgia,serif;font-size:13.5px;display:block;line-height:1.2}
+.bm-rowhead small{color:var(--dim);font-size:9.5px;display:block}
+.bm-glyph{width:29px;height:29px;flex:none;border-radius:9px;display:grid;place-items:center;font-size:15px;background:#ffffff0d;border:1px solid #ffffff18}
+.bm-cell{
+  position:relative;border-radius:13px;border:1px solid #ffffff12;background:#080d21;
+  display:flex;align-items:center;justify-content:center;min-height:90px;overflow:hidden;
+}
+.bm-cell.found{border-color:#ffffff28;background:linear-gradient(180deg,#151d40,#0b1128)}
+.bm-cell .creature{width:64px}
+.bm-cell .bm-name{position:absolute;left:0;right:0;bottom:0;padding:3px 4px;font-size:8.5px;text-align:center;background:#070b1cd9;color:#dfe4ff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;opacity:0;transition:.2s}
+.bm-cell.found:hover .bm-name{opacity:1}
+.bm-cell .bm-count{position:absolute;right:4px;top:4px;font-size:8px;font-weight:900;background:#070b1cd9;border:1px solid #ffffff20;border-radius:6px;padding:1px 4px;color:#ffe6a0}
+.bm-lock{font-size:17px;opacity:.18}
+</style>
+<style>
+/* ---------- SANTUARIO ---------- */
+.sanctuary-status{
+  display:flex;align-items:center;gap:14px;flex-wrap:wrap;padding:15px 17px;border-radius:18px;
+  background:radial-gradient(500px 120px at 20% 0,#ffd16612,transparent 70%),#0b1128;
+  border:1px solid #ffd16630;margin-bottom:14px;
+}
+.income-big{font-family:Georgia,serif;font-size:26px;color:#ffe6a0;line-height:1.1}
+.progress{height:9px;border-radius:999px;background:#03050f;border:1px solid #ffffff12;overflow:hidden}
+.progress i{display:block;height:100%;border-radius:999px;background:linear-gradient(90deg,#6ee7ff,#9d7bff);transition:width .5s}
+.sanctuary-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:11px}
+.slot{
+  position:relative;min-height:184px;border-radius:18px;border:1px solid #ffffff17;
+  background:linear-gradient(180deg,#131b3b,#0a1026);padding:12px 10px;text-align:center;
+  display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;
+}
+.slot.filled{border-color:#ffd16633;box-shadow:inset 0 0 32px #ffd16609}
+.slot.locked{opacity:.55;background:repeating-linear-gradient(135deg,#0c122b,#0c122b 8px,#0e1530 8px,#0e1530 16px)}
+.slot h4{margin:1px 0;font-family:Georgia,serif;font-size:13.5px}
+.slot .sm2{color:var(--muted);font-size:10px}
+.slot .btn{width:100%;margin-top:3px}
+.slot .creature{width:76px}
+.slot-level{font-size:10px;color:var(--dim);letter-spacing:.5px}
+
+/* ---------- ALTAR ---------- */
+.altar-banner{
+  position:relative;overflow:hidden;border-radius:22px;border:1px solid #9d7bff33;padding:22px;
+  background:
+    radial-gradient(420px 180px at 50% 0,#9d7bff33,transparent 70%),
+    radial-gradient(300px 180px at 20% 100%,#6ee7ff18,transparent 70%),
+    linear-gradient(180deg,#1a1640,#0c1128);
+  text-align:center;margin-bottom:16px;
+}
+.altar-banner .rune{
+  width:90px;height:90px;margin:0 auto 10px;position:relative;display:grid;place-items:center;
+  border-radius:50%;font-size:42px;color:#ffe6a0;
+  background:radial-gradient(circle,#ffd16633,transparent 66%);
+  border:1px solid #ffd16655;box-shadow:0 0 50px #9d7bff55,inset 0 0 30px #ffd16622;
+  animation:crestBreath 5s ease-in-out infinite;
+}
+.altar-banner .rune::before,.altar-banner .rune::after{
+  content:"";position:absolute;inset:-12px;border-radius:50%;border:1px dashed #ffd16655;animation:slowSpin 22s linear infinite;
+}
+.altar-banner .rune::after{inset:-25px;border-color:#9d7bff44;animation-duration:34s;animation-direction:reverse}
+.altar-banner h2{margin:0;font-family:Georgia,serif;font-size:clamp(24px,4vw,36px)}
+.altar-banner p{margin:6px auto 0;max-width:620px;color:#c3c9ed;font-size:12.5px;line-height:1.6}
+.fusion-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(205px,1fr));gap:12px}
+.fusion-card{
+  border-radius:18px;border:1px solid #ffffff17;background:linear-gradient(180deg,#151d40,#0b1128);
+  padding:14px;text-align:center;transition:.2s;display:flex;flex-direction:column;gap:5px;align-items:center;
+}
+.fusion-card:hover{border-color:#9d7bff55;transform:translateY(-3px)}
+.fusion-card h4{margin:0;font-family:Georgia,serif;font-size:15px}
+.fusion-card .needs{font-size:10.5px;color:var(--muted)}
+.fusion-card .btn{width:100%}
+.fusion-orbs{display:flex;gap:3px;justify-content:center}
+.fusion-orbs i{width:8px;height:8px;border-radius:50%;background:#ffffff1c;border:1px solid #ffffff22}
+.fusion-orbs i.on{background:var(--c,#ffd166);box-shadow:0 0 8px var(--c,#ffd166)}
+
+/* ---------- PERFIL / LEGADO ---------- */
+.profile-hero{
+  display:flex;align-items:center;gap:18px;flex-wrap:wrap;padding:22px;border-radius:22px;
+  border:1px solid #ffffff1c;
+  background:radial-gradient(500px 220px at 80% 0,#9d7bff33,transparent 70%),linear-gradient(135deg,#171d45,#0b1128);
+  margin-bottom:16px;
+}
+.profile-orb{
+  width:82px;height:82px;border-radius:50%;display:grid;place-items:center;flex:none;
+  font-family:Georgia,serif;font-size:31px;font-weight:700;color:#3a2300;
+  background:radial-gradient(circle at 35% 28%,#fff4bd,#ffc43d 58%,#b36b00);
+  border:3px solid #fff8;box-shadow:0 0 42px #ffc74755,inset 0 -8px 14px #9a5b0066;
+}
+.profile-hero h2{margin:0;font-family:Georgia,serif;font-size:clamp(24px,4vw,34px)}
+.profile-hero p{margin:4px 0 0;color:var(--muted);font-size:12px}
+.profile-stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:9px;margin:14px 0}
+.stat-line{display:flex;justify-content:space-between;gap:12px;padding:8px 0;border-bottom:1px solid #ffffff0d;font-size:12.5px}
+.stat-line:last-child{border-bottom:0}
+.stat-line span{color:var(--muted)}
+.stat-line b{color:#f3f0ff}
+.legacy-section{
+  position:relative;overflow:hidden;border-radius:24px;border:1px solid #ffd16633;padding:clamp(16px,3vw,26px);
+  background:
+    radial-gradient(600px 240px at 50% 0,#ffd16616,transparent 68%),
+    radial-gradient(400px 260px at 100% 100%,#9d7bff1d,transparent 70%),
+    linear-gradient(180deg,#161a3c,#0a1026);
+  margin-top:16px;scroll-margin-top:110px;
+}
+.legacy-section::before{
+  content:"✦";position:absolute;right:22px;top:5px;font-size:120px;color:#ffd1660d;pointer-events:none;
+}
+.legacy-head{display:flex;align-items:flex-start;gap:14px;flex-wrap:wrap;margin-bottom:14px}
+.legacy-head h2{margin:0;font-family:Georgia,serif;font-size:clamp(24px,4vw,36px);letter-spacing:.4px}
+.legacy-head h2 span{color:var(--gold)}
+.legacy-progress-ring{
+  width:68px;height:68px;flex:none;border-radius:50%;display:grid;place-items:center;
+  font-family:Georgia,serif;font-size:18px;color:#ffe6a0;font-weight:700;
+  background:conic-gradient(var(--gold) calc(var(--p,0)*1%),#ffffff12 0);
+  position:relative;margin-left:auto;
+}
+.legacy-progress-ring::before{content:"";position:absolute;inset:5px;border-radius:50%;background:#0c1128}
+.legacy-progress-ring span{position:relative;z-index:1}
+.legacy-grid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:8px}
+.legacy-slot{
+  position:relative;overflow:hidden;border-radius:16px;border:1px solid #ffffff17;
+  background:linear-gradient(180deg,#111936,#090e22);padding:9px 7px 10px;text-align:center;
+  min-height:186px;display:flex;flex-direction:column;align-items:center;gap:2px;
+}
+.legacy-slot.done{border-color:#ffd16655;box-shadow:inset 0 0 30px #ffd1660d}
+.legacy-slot .legacy-glyph{
+  width:28px;height:28px;display:grid;place-items:center;border-radius:9px;
+  background:#ffffff0d;border:1px solid #ffffff18;color:#e7e9ff;font-size:14px;
+}
+.legacy-slot h4{margin:2px 0 0;font-size:11px;letter-spacing:.5px;color:#dfe4ff}
+.legacy-slot .legacy-creature{height:86px;display:flex;align-items:center;justify-content:center;margin-top:1px}
+.legacy-slot .legacy-creature .creature{width:72px}
+.legacy-slot .legacy-name{font-size:9px;color:#c3c9ed;line-height:1.35;min-height:24px;padding:0 2px}
+.legacy-slot .pending{font-size:9.5px;color:#7e88b4;letter-spacing:.6px;text-transform:uppercase;margin-top:auto;padding-bottom:3px}
+.legacy-slot .mini-pips{display:flex;gap:2px;margin-top:auto}
+.legacy-slot .mini-pips i{width:5px;height:5px;border-radius:50%;background:#ffffff1e}
+.legacy-slot .mini-pips i.on{background:var(--gold);box-shadow:0 0 5px #ffd166aa}
+.legacy-rare-strip{display:flex;gap:6px;flex-wrap:wrap;margin-top:11px}
+.rare-pill{
+  display:flex;align-items:center;gap:6px;padding:5px 9px;border-radius:999px;
+  border:1px solid #ffffff17;background:#0a1026;font-size:10px;color:#b9c2e6;
+}
+.rare-pill.ok{border-color:#ffd16644;color:#ffe6a0;background:#ffd1660d}
+.rare-pill i{width:7px;height:7px;border-radius:50%;background:#ffffff22}
+.rare-pill.ok i{background:var(--gold);box-shadow:0 0 7px #ffd166aa}
+.legacy-note{color:#9aa4cb;font-size:11px;line-height:1.55;margin:12px 0 0}
+.sealed-banner{
+  display:flex;align-items:center;gap:10px;padding:10px 14px;border-radius:14px;
+  background:linear-gradient(90deg,#ffd16618,#ff8fb810);border:1px solid #ffd16655;
+  color:#ffe6a0;font-size:12px;font-weight:700;margin-bottom:12px;
+}
+.ach-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:8px}
+.ach{display:flex;gap:9px;align-items:center;padding:9px 11px;border-radius:13px;border:1px solid #ffffff12;background:#0a1026}
+.ach.locked{opacity:.45;filter:grayscale(.6)}
+.ach .ico{width:30px;height:30px;border-radius:9px;display:grid;place-items:center;background:#ffffff0d;border:1px solid #ffffff17;flex:none;font-size:14px}
+.ach b{display:block;font-size:11.5px}
+.ach small{display:block;color:var(--muted);font-size:9.5px;margin-top:1px}
+.danger-zone{margin-top:18px;padding-top:14px;border-top:1px solid #ffffff0e}
+
+/* ---------- MODAL ---------- */
+.modal-layer{
+  position:fixed;inset:0;z-index:80;display:none;place-items:center;padding:16px;
+  background:#02040dcc;backdrop-filter:blur(9px);-webkit-backdrop-filter:blur(9px);
+}
+.modal-layer.open{display:grid;animation:fadeIn .18s}
+.modal-card{
+  position:relative;width:100%;max-width:560px;max-height:92vh;overflow:auto;text-align:center;
+  border-radius:24px;border:1px solid #ffffff24;padding:clamp(18px,3vw,28px);
+  background:
+    radial-gradient(500px 220px at 50% 0,#9d7bff22,transparent 70%),
+    linear-gradient(180deg,#171e45,#0b1128);
+  box-shadow:0 30px 80px #000c,inset 0 1px 0 #ffffff18;
+  animation:modalIn .3s cubic-bezier(.2,.9,.2,1);
+}
+.modal-card.wide{max-width:760px}
+.modal-card h2,.modal-card h3{margin:4px 0 8px;font-family:Georgia,serif;line-height:1.15}
+.modal-card h2{font-size:clamp(24px,4vw,34px)}
+.modal-card h3{font-size:clamp(20px,3.4vw,28px)}
+.modal-card p{color:#c6cdf0;font-size:13px;line-height:1.6}
+.modal-close{
+  position:absolute;right:10px;top:10px;width:32px;height:32px;border-radius:10px;border:1px solid #ffffff1e;
+  background:#ffffff0b;color:#c9d0ed;cursor:pointer;font-size:17px;display:grid;place-items:center;z-index:4;
+}
+.modal-close:hover{background:#ffffff18;color:#fff}
+.modal-actions{display:flex;gap:8px;flex-wrap:wrap;justify-content:center;margin-top:14px}
+.modal-actions .btn{min-width:120px}
+.wild-stage{position:relative;padding:10px 0 2px}
+.wild-stage .creature{width:148px}
+.wild-rings{position:absolute;left:50%;top:47%;width:220px;height:220px;transform:translate(-50%,-50%);border-radius:50%;border:1px dashed #9d7bff55;animation:slowSpin 14s linear infinite;pointer-events:none}
+.wild-rings::before{content:"";position:absolute;inset:18px;border-radius:50%;border:1px solid #6ee7ff2e}
+.result-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:7px;margin:12px 0}
+.result-cell{padding:9px 6px;border-radius:12px;background:#0a1026;border:1px solid #ffffff12}
+.result-cell small{display:block;color:var(--dim);font-size:9px;text-transform:uppercase;letter-spacing:1px}
+.result-cell b{display:block;font-family:Georgia,serif;font-size:19px;color:#ffe6a0;margin-top:2px}
+.prob-big{font-family:Georgia,serif;font-size:44px;color:#ffe6a0;line-height:1;margin:10px 0 2px;text-shadow:0 0 28px #ffd16644}
+.prob-bar{height:12px;border-radius:999px;background:#03050f;border:1px solid #ffffff12;overflow:hidden;margin:8px 0 4px}
+.prob-bar i{display:block;height:100%;background:linear-gradient(90deg,#ff718d,#ffd166 45%,#7bdc9d);border-radius:999px;transition:width .8s}
+.quiz-top{display:flex;justify-content:space-between;gap:10px;align-items:center;color:var(--muted);font-size:11px;margin-bottom:8px}
+.quiz-dots{display:flex;gap:4px}
+.quiz-dots i{width:24px;height:5px;border-radius:99px;background:#ffffff1c}
+.quiz-dots i.on{background:linear-gradient(90deg,#6ee7ff,#9d7bff);box-shadow:0 0 8px #9d7bff88}
+.quiz-q{font-size:15.5px;line-height:1.65;color:#eeeaff;margin:10px 0 14px}
+.quiz-q b{color:#ffe6a0}
+.opts{display:grid;gap:8px;margin:12px 0 4px;text-align:left}
+.opts button{
+  border:1px solid #ffffff1d;border-radius:13px;padding:11px 13px;background:#111938;color:#e8ebff;
+  cursor:pointer;font-size:13px;transition:.16s;text-align:left;
+}
+.opts button:hover{background:#1b2550;border-color:#9d7bff66;transform:translateX(2px)}
+.opts button:disabled{opacity:.48;cursor:not-allowed}
+.feedback{margin-top:12px;padding:11px 13px;border-radius:13px;font-size:12.5px;line-height:1.55;text-align:left}
+.feedback.ok{background:#7bdc9d13;border:1px solid #7bdc9d44;color:#c7ffdb}
+.feedback.bad{background:#ff718d12;border:1px solid #ff718d44;color:#ffd0da}
+.feedback b{color:#fff}
+.feedback code,.quiz-q code{font-family:Consolas,monospace;color:#ffe6a0;background:#ffffff0a;padding:1px 4px;border-radius:5px}
+.throw-stage{font-size:74px;line-height:1;margin:8px 0 14px}
+.shake{animation:shake .28s 6}
+.spin{animation:slowSpin 1.2s linear infinite}
+
+/* ---------- VICTORIA ---------- */
+.victory-layer{
+  position:fixed;inset:0;z-index:100;display:none;place-items:center;padding:16px;overflow:hidden;
+  background:radial-gradient(circle at 50% 45%,#2c1e6ee6,#03050fe8 65%);
+  backdrop-filter:blur(10px);
+}
+.victory-layer.open{display:grid}
+.victory-card{
+  position:relative;z-index:2;width:100%;max-width:620px;text-align:center;
+  border-radius:30px;border:1px solid #ffd16677;padding:clamp(24px,5vw,44px);
+  background:
+    radial-gradient(420px 220px at 50% 0,#ffd1662e,transparent 70%),
+    radial-gradient(420px 300px at 50% 100%,#9d7bff33,transparent 70%),
+    linear-gradient(180deg,#1a1b45,#0a0f26);
+  box-shadow:0 40px 120px #000d,0 0 60px #ffd16622;
+  animation:victoryIn .8s cubic-bezier(.2,.9,.2,1);
+}
+.victory-rays{
+  position:absolute;left:50%;top:50%;width:900px;height:900px;transform:translate(-50%,-50%);
+  background:conic-gradient(from 0deg,transparent 0 8deg,#ffd16618 8deg 9deg,transparent 9deg 20deg);
+  animation:slowSpin 40s linear infinite;pointer-events:none;z-index:-1;
+}
+.victory-crest{
+  width:112px;height:112px;margin:0 auto 14px;display:grid;place-items:center;font-size:54px;color:#ffe6a0;
+  clip-path:polygon(50% 0,100% 25%,100% 75%,50% 100%,0 75%,0 25%);
+  background:conic-gradient(from 45deg,#ffd166,#ff8fb8,#9d7bff,#6ee7ff,#ffd166);
+  box-shadow:0 0 60px #ffd16677;animation:crestBreath 2.6s ease-in-out infinite;position:relative;
+}
+.victory-crest::before{content:"";position:absolute;inset:5px;background:#0c1128;clip-path:polygon(50% 0,100% 25%,100% 75%,50% 100%,0 75%,0 25%)}
+.victory-crest span{position:relative;z-index:1}
+.victory-card h2{
+  margin:0;font-family:Georgia,serif;font-size:clamp(32px,6vw,58px);line-height:1;
+  background:linear-gradient(90deg,#ffe29a,#ffb347 45%,#ff8fb8 75%,#c9a7ff);
+  -webkit-background-clip:text;background-clip:text;color:transparent;
+  filter:drop-shadow(0 0 22px #ffd16655);
+}
+.victory-card .vsub{color:#d9defa;font-size:13.5px;line-height:1.65;max-width:460px;margin:12px auto 0}
+.victory-reward{
+  display:inline-flex;gap:14px;flex-wrap:wrap;justify-content:center;margin:18px auto 0;padding:12px 18px;
+  border-radius:16px;border:1px solid #ffd16655;background:#ffd16612;color:#ffe6a0;font-weight:800;font-size:14px;
+}
+.victory-title{
+  display:inline-block;margin-top:14px;padding:6px 16px;border-radius:999px;border:1px solid #ffd16688;
+  background:#ffd1661a;color:#ffe6a0;font-size:11px;letter-spacing:2px;text-transform:uppercase;font-weight:800;
+}
+.confetti{position:absolute;top:-20px;width:8px;height:14px;border-radius:2px;opacity:.9;animation:confettiFall linear forwards;pointer-events:none;z-index:1}
+
+/* ---------- TOASTS / FX ---------- */
+.toasts{position:fixed;right:16px;bottom:16px;z-index:120;display:grid;gap:7px;max-width:min(360px,calc(100vw - 32px));pointer-events:none}
+.toast{
+  padding:9px 13px;border-radius:13px;border:1px solid #ffd16655;background:#070b1cf2;color:#f1edff;
+  box-shadow:0 12px 30px #000a;font-size:12px;line-height:1.45;animation:toastIn .28s cubic-bezier(.2,.9,.2,1);
+  display:flex;gap:8px;align-items:flex-start;
+}
+.toast.leaving{animation:toastOut .3s forwards}
+.fx{position:fixed;inset:0;z-index:110;pointer-events:none;overflow:hidden}
+.float-text{
+  position:fixed;z-index:111;pointer-events:none;font-weight:900;color:var(--gold);
+  text-shadow:0 2px 6px #000,0 0 12px #ffd16688;font-size:15px;
+  animation:floatUp 1.2s ease-out forwards;
+}
+.fx-spark{position:fixed;z-index:110;width:6px;height:6px;border-radius:50%;pointer-events:none;animation:sparkFly .8s ease-out forwards}
+.help-table{width:100%;border-collapse:collapse;font-size:11.5px;margin:10px 0}
+.help-table th,.help-table td{padding:6px 8px;border-bottom:1px solid #ffffff12;text-align:left}
+.help-table th{color:#9aa4cb;font-size:9.5px;letter-spacing:1px;text-transform:uppercase}
+.help-table td:last-child{text-align:right;color:#ffe6a0;font-weight:700}
+.help-cols{display:grid;grid-template-columns:1fr 1fr;gap:14px;text-align:left}
+.help-cols h4{margin:2px 0 6px;font-family:Georgia,serif;font-size:14px;color:#e5e1ff}
+
+/* ---------- ANIMACIONES ---------- */
+@keyframes viewIn{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+@keyframes fadeIn{from{opacity:0}to{opacity:1}}
+@keyframes modalIn{from{opacity:0;transform:translateY(14px) scale(.96)}to{opacity:1;transform:none}}
+@keyframes victoryIn{from{opacity:0;transform:scale(.8) translateY(20px)}to{opacity:1;transform:none}}
+@keyframes bob{0%,100%{transform:translateY(0) rotate(-.5deg)}50%{transform:translateY(-7px) rotate(.7deg)}}
+@keyframes mythicFloat{0%,100%{transform:translateY(0) rotate(-1.4deg)}50%{transform:translateY(-9px) rotate(1.4deg)}}
+@keyframes mythicGlow{0%,100%{filter:drop-shadow(0 0 10px #ffd166) drop-shadow(0 0 22px #9d7bff88) drop-shadow(0 6px 8px #0008)}50%{filter:drop-shadow(0 0 18px #fff0b0) drop-shadow(0 0 38px #ff8fb899) drop-shadow(0 6px 8px #0008)}}
+@keyframes hop{0%,100%{transform:translateY(0) scale(1)}35%{transform:translateY(-16px) scale(1.05,.96)}65%{transform:translateY(0) scale(.97,1.03)}80%{transform:translateY(-6px)}}
+@keyframes react{0%,100%{transform:scale(1) rotate(0)}25%{transform:scale(1.14) rotate(-7deg)}55%{transform:scale(1.1) rotate(6deg)}78%{transform:scale(1.04) rotate(-2deg)}}
+@keyframes blink{0%,43%,47%,100%{transform:scaleY(1)}45%{transform:scaleY(.09)}}
+@keyframes lookAround{0%,20%,100%{transform:translate(0,0)}28%,44%{transform:translate(2.2px,0)}52%,68%{transform:translate(-2px,.7px)}76%,88%{transform:translate(1.2px,-.7px)}}
+@keyframes shadowPulse{0%,100%{transform:scaleX(1);opacity:.28}50%{transform:scaleX(.86);opacity:.18}}
+@keyframes pulseGlow{0%,100%{opacity:.28;transform:scale(.98)}50%{opacity:.62;transform:scale(1.06)}}
+@keyframes sway{0%,100%{transform:rotate(-1.6deg)}50%{transform:rotate(1.8deg)}}
+@keyframes drift{0%,100%{transform:translateX(-7px)}50%{transform:translateX(9px)}}
+@keyframes rise{0%{transform:translateY(0);opacity:0}12%{opacity:1}100%{transform:translateY(-75px);opacity:0}}
+@keyframes fall{0%{transform:translate(0,-10px) rotate(0);opacity:0}10%{opacity:.9}100%{transform:translate(18px,120px) rotate(160deg);opacity:0}}
+@keyframes twinkle{0%,100%{opacity:.18}50%{opacity:1}}
+@keyframes flow{to{stroke-dashoffset:-38}}
+@keyframes flicker{0%,100%{opacity:.65}30%{opacity:1}55%{opacity:.48}75%{opacity:.9}}
+@keyframes aurora{0%,100%{transform:translateX(-10px) scaleY(1);opacity:.45}50%{transform:translateX(12px) scaleY(1.12);opacity:.72}}
+@keyframes slowSpin{to{transform:rotate(360deg)}}
+@keyframes coinSpin{0%,84%,100%{transform:rotateY(0)}90%{transform:rotateY(180deg)}}
+@keyframes crestBreath{0%,100%{filter:brightness(1);transform:scale(1)}50%{filter:brightness(1.2);transform:scale(1.035)}}
+@keyframes shimmer{0%{transform:translateX(-100%)}100%{transform:translateX(100%)}}
+@keyframes shake{0%,100%{transform:translateX(0) rotate(0)}25%{transform:translateX(-8px) rotate(-4deg)}75%{transform:translateX(8px) rotate(4deg)}}
+@keyframes toastIn{from{opacity:0;transform:translateY(10px) scale(.96)}to{opacity:1;transform:none}}
+@keyframes toastOut{to{opacity:0;transform:translateY(8px) scale(.97)}}
+@keyframes floatUp{0%{opacity:1;transform:translate(var(--dx,0),0) scale(1)}100%{opacity:0;transform:translate(var(--dx,0),var(--dy,-76px)) scale(1.2)}}
+@keyframes sparkFly{0%{opacity:1;transform:translate(0,0) scale(1)}100%{opacity:0;transform:translate(var(--dx,0),var(--dy,-40px)) scale(.1)}}
+@keyframes confettiFall{to{transform:translate(var(--drift,40px),105vh) rotate(720deg);opacity:.85}}
+
+/* ---------- RESPONSIVE ---------- */
+@media(max-width:980px){
+  .map-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .legacy-grid{grid-template-columns:repeat(4,minmax(0,1fr))}
+  .stats-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+@media(max-width:720px){
+  .topbar-inner{padding:9px 12px;gap:9px}
+  .brand{min-width:0;flex:1 1 100%}
+  .brand h1{font-size:20px}
+  .stats{width:100%;margin-left:0;gap:6px}
+  .stat{padding:6px 8px}
+  .stat small{font-size:8.5px}
+  .stat b{font-size:12.5px}
+  .xp-wrap{order:5;flex:1 1 100%;max-width:none}
+  .nav-wrap{top:128px}
+  nav{justify-content:flex-start;padding-left:12px;padding-right:12px}
+  main{padding:14px 12px 46px}
+  .map-grid{grid-template-columns:1fr}
+  .spot-grid{grid-template-columns:1fr;gap:9px}
+  .legacy-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .help-cols{grid-template-columns:1fr}
+  .result-grid{grid-template-columns:1fr 1fr 1fr}
+  .hero-stats{grid-template-columns:1fr 1fr;flex-basis:100%}
+  .loc-hero .scene{height:250px}
+  .toasts{left:12px;right:12px;bottom:12px;max-width:none}
+  .bm-head{font-size:9px}
+}
+@media(max-width:480px){
+  .crest{width:44px;height:44px}
+  .crest span{font-size:21px}
+  .brand p{font-size:9px;letter-spacing:1.3px}
+  .legacy-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .legacy-slot{min-height:170px}
+  .legacy-slot .legacy-creature{height:74px}
+  .legacy-slot .legacy-creature .creature{width:62px}
+  .mini-stat b{font-size:19px}
+  .modal-card{padding:18px 14px}
+  .wild-stage .creature{width:124px}
+  .victory-card{padding:24px 16px}
+}
+@media(prefers-reduced-motion:reduce){
+  *,*::before,*::after{animation-duration:.001ms!important;animation-iteration-count:1!important;scroll-behavior:auto!important;transition-duration:.001ms!important}
+}
+</style>
+</head>
+<body>
+<header class="topbar">
+  <div class="topbar-inner">
+    <div class="brand">
+      <div class="crest" aria-hidden="true"><span>✦</span></div>
+      <div>
+        <h1>Elemental <em>Discovery</em></h1>
+        <p>Aetheria · Crónicas del Legado</p>
+        <button class="title-badge" id="titleBadge" onclick="goLegacy()" title="Ver El Legado Elemental">✦ Aprendiz elemental</button>
+      </div>
+    </div>
+    <div class="stats">
+      <div class="stat" title="Nivel y experiencia">
+        <div class="lv-orb" id="hl">1</div>
+        <div class="xp-wrap">
+          <div class="xp-top"><span>Nivel <b id="hlv2">1</b></span><span id="ht">0 / 100 XP</span></div>
+          <div class="xp-bar"><i id="hx"></i></div>
+        </div>
+      </div>
+      <div class="stat gold-stat" title="Oro">
+        <button class="coin-btn" id="coin" aria-label="Moneda elemental (secreto)">$</button>
+        <div><small>Oro</small><b id="hg">50</b></div>
+      </div>
+      <button class="stat best-stat" onclick="setTab('best')" title="Abrir bestiario" style="cursor:pointer">
+        <div><small>Bestiario</small><b id="hd">0 / 35</b></div>
+      </button>
+      <button class="stat legacy-stat" onclick="goLegacy()" title="Ver progreso del Legado Elemental" style="cursor:pointer">
+        <div><small>Legado</small><b id="hlg">0 / 12</b></div>
+      </button>
+    </div>
+  </div>
+</header>
+<div class="nav-wrap"><nav id="nav" aria-label="Secciones del juego"></nav></div>
+<main id="main"></main>
+<div class="modal-layer" id="m" role="dialog" aria-modal="true" aria-label="Diálogo del juego" aria-hidden="true"></div>
+<div class="victory-layer" id="victory" role="dialog" aria-modal="true" aria-label="El Legado Elemental" aria-hidden="true"></div>
+<div class="toasts" id="ts" aria-live="polite"></div>
+<div class="fx" id="fx" aria-hidden="true"></div>
+<script>
+"use strict";
+/* ============================================================
+   ELEMENTAL DISCOVERY v2
+   Base funcional preservada de v1 + balance y presentación nuevos.
+   ============================================================ */
+const SAVE_KEY="elemental_discovery_v2";
+const LEGACY_KEY="elemental_discovery_v1";
+const LEGACY_BACKUP="elemental_discovery_v1_backup";
+const VERSION=2;
+const MAXS=7;
+
+const E=["Planta","Tierra","Agua","Hielo","Fuego","Aire","Estelar"];
+const EC=["#4fbe63","#b47a4a","#3b9cff","#7fe0f0","#ff6438","#b9c9d9","#9a72ff"];
+const EGLYPH=["❧","⛰","≈","❆","✹","☁","✦"];
+const ELORE=[
+  "Brota donde la luz se posa y deja vida a su paso.",
+  "Duerme sobre piedras tibias y guarda la memoria del suelo.",
+  "Adora chapotear y escucha los secretos de cada corriente.",
+  "Estornuda copos de nieve y dibuja escarcha al caminar.",
+  "Su sonrisa calienta; su enfado enciende el horizonte.",
+  "Flota sin rumbo, ligero como un suspiro entre las nubes.",
+  "Nació de una estrella fugaz y lleva constelaciones en la mirada."
+];
+const R=["Común","Raro","Épico","Legendario","Mítico"];
+const RC=["#5fd37a","#3fa9ff","#b06cff","#ff9f1c","#ffd166"];
+const RGLYPH=["•","◆","✦","▲","★"];
+const DESC=ELORE;
+
+/* ------------------------------------------------------------
+   ÚNICO SISTEMA DE BALANCE
+   Cambia aquí las probabilidades, tiempos, costes y captura.
+   ------------------------------------------------------------ */
+const BALANCE={
+  version:VERSION,
+  /* [ninguna, común, raro, épico, legendario, mítico] = 100 */
+  appearance:[45,30,15,7,2.5,0.5],
+  /* segundos exactos de restock, en el orden de LOC */
+  restock:[300,900,1800,3600,7200,14400,28800,43200,86400],
+  /* coste de referencia al 100% de restock y coste mínimo */
+  unlockRef:[50,125,250,500,1000,2000,4000,7500,12000],
+  unlockMin:[5,10,20,40,80,160,320,600,900],
+  /* coste de los spots por orden de intento en la visita */
+  spotBase:[0,30,75],
+  /* multiplicador por ubicación (avanzadas cuestan más) */
+  spotMult:[1,1.5,2.2,3,4.2,6,8.5,12,16],
+  captureBase:[92,85,76,65,55],
+  capture:{fast:8,normal:4,slow:-5,wrong:-10,min:15,max:95},
+  speed:{fastAt:0.6,normalAt:1},
+  xp:[10,25,60,150,400],
+  par:[30,45,70,100,120],
+  legacyReward:{gold:6000,xp:3000},
+  maxSlots:MAXS
+};
+
+const LOC=[
+  {id:"bosque",name:"Bosque Esmeralda",icon:"🌲",region:"Bosque Primigenio",tint:"#2e7d32",
+   desc:"Árboles milenarios, luciérnagas y un silencio que respira."},
+  {id:"rio",name:"Río Cristalino",icon:"🏞️",region:"Aguas del Alba",tint:"#1b7fbf",
+   desc:"Corrientes tan claras que reflejan recuerdos ajenos."},
+  {id:"desierto",name:"Desierto Antiguo",icon:"🏜️",region:"Ruinas del Sol",tint:"#b8862f",
+   desc:"Dunas que cubren columnas de una civilización olvidada."},
+  {id:"cumbres",name:"Cumbres Heladas",icon:"🏔️",region:"Cumbres Boreales",tint:"#4a7fa8",
+   desc:"Picos nevados donde el viento canta nombres antiguos."},
+  {id:"volcan",name:"Volcán Carmesí",icon:"🌋",region:"Corazón Ígneo",tint:"#b3321c",
+   desc:"Lava viva, rocas ardientes y criaturas de fuego."},
+  {id:"cuevas",name:"Cuevas Abisales",icon:"🕳️",region:"Abismo de Cristal",tint:"#6a5acd",
+   desc:"Oscuridad profunda iluminada por cristales que laten."},
+  {id:"jardin",name:"Jardín Celestial",icon:"🌸",region:"Paraíso Suspendido",tint:"#c0589a",
+   desc:"Islas flotantes y flores que beben de nubes de plata."},
+  {id:"espiritus",name:"Bosque de los Espíritus",icon:"👻",region:"Umbral Ancestral",tint:"#2a6b6b",
+   desc:"Aquí susurran los antiguos entre niebla y fuegos fatuos."},
+  {id:"estelar",name:"Dimensión Estelar",icon:"🌌",region:"Vacío Estelar",tint:"#40208a",
+   desc:"Un rincón del cosmos donde nacen y mueren estrellas."}
+];
+
+/* Los tres puntos de cada ubicación (temáticos e integrados en la escena) */
+const SPOTS=[
+  [
+    {icon:"🪨",name:"Roca musgosa",desc:"Musgo húmedo sobre piedra antigua."},
+    {icon:"💧",name:"Arroyo claro",desc:"Agua que canta entre raíces."},
+    {icon:"🌿",name:"Matorral",desc:"Hojas inquietas y bayas doradas."}
+  ],
+  [
+    {icon:"🪨",name:"Orilla de guijarros",desc:"Piedras pulidas por la corriente."},
+    {icon:"🌀",name:"Remolino",desc:"El agua gira con luz propia."},
+    {icon:"🌾",name:"Juncos",desc:"Tallos que ocultan pequeños ojos."}
+  ],
+  [
+    {icon:"🏜️",name:"Duna sellada",desc:"Arena que guarda un sello antiguo."},
+    {icon:"💧",name:"Oasis",desc:"Un espejo de agua imposible."},
+    {icon:"🏛️",name:"Ruina",desc:"Columnas que aún recuerdan."}
+  ],
+  [
+    {icon:"🧊",name:"Grieta helada",desc:"Hielo azul con vetas luminosas."},
+    {icon:"❄️",name:"Ventisquero",desc:"Nieve que nunca deja de caer."},
+    {icon:"🌲",name:"Pinar",desc:"Aguardan entre sombras blancas."}
+  ],
+  [
+    {icon:"🪨",name:"Roca basáltica",desc:"Piedra negra aún tibia."},
+    {icon:"🌋",name:"Río de lava",desc:"Cristales que nadan en fuego."},
+    {icon:"💨",name:"Fumarola",desc:"Humo que dibuja siluetas."}
+  ],
+  [
+    {icon:"💎",name:"Veta de cristal",desc:"Cristales que laten en la oscuridad."},
+    {icon:"🕳️",name:"Pozo abisal",desc:"Un descenso sin fondo visible."},
+    {icon:"🍄",name:"Hongo luminoso",desc:"Luz fría entre esporas."}
+  ],
+  [
+    {icon:"🌸",name:"Pétalo flotante",desc:"Flores que navegan el cielo."},
+    {icon:"🌙",name:"Estanque lunar",desc:"Agua que refleja otra luna."},
+    {icon:"☁️",name:"Nube",desc:"Algodón vivo de luz rosada."}
+  ],
+  [
+    {icon:"🌳",name:"Árbol susurrante",desc:"Corteza con voces dormidas."},
+    {icon:"🌀",name:"Portal velado",desc:"Niebla que gira sin viento."},
+    {icon:"🔥",name:"Fuego fatuo",desc:"Una llama que no quema."}
+  ],
+  [
+    {icon:"☄️",name:"Meteorito",desc:"Piedra que aún recuerda el vacío."},
+    {icon:"🌌",name:"Nebulosa",desc:"Polvo de estrellas en suspensión."},
+    {icon:"🪐",name:"Anillo orbital",desc:"Escombros girando alrededor de nada."}
+  ]
+];
+
+const LEGACY_LOC_ORDER=[
+  "Bosque Esmeralda","Cumbres Heladas","Río Cristalino","Desierto Antiguo","Volcán Carmesí",
+  "Jardín Celestial","Cuevas Abisales","Bosque de los Espíritus","Dimensión Estelar"
+];
+
+const ACHIEVEMENTS=[
+  {id:"first",icon:"🐣",name:"Primer vínculo",desc:"Captura tu primera criatura."},
+  {id:"fusion",icon:"🔮",name:"Alquimista elemental",desc:"Completa una fusión."},
+  {id:"explorer",icon:"🧭",name:"Cartógrafo",desc:"Realiza 25 búsquedas."},
+  {id:"lvl10",icon:"🌟",name:"Vínculo mayor",desc:"Alcanza el nivel 10."},
+  {id:"legacy",icon:"👑",name:"Maestro Elemental",desc:"Completa El Legado Elemental."}
+];
+
+/* ============================================================
+   ESTADO
+   ============================================================ */
+function def(){
+  return {
+    ver:VERSION, lv:1, xp:0, gold:50, col:{}, slots:[],
+    cd:LOC.map(()=>0), pend:0, last:Date.now(), v:null, found:0,
+    cycles:LOC.map(()=>({used:[],done:false})),
+    seen:{}, ach:{}, win:false, title:"", winAt:0, started:Date.now(),
+    settings:{}
+  };
+}
+let G=def();
+let tab="map";
+let Q=null;
+let F={e:"",r:"",m:""};
+let saveWarned=false;
+
+/* ============================================================
+   UTILIDADES
+   ============================================================ */
+const $=s=>document.querySelector(s);
+const $$=s=>Array.from(document.querySelectorAll(s));
+const ri=n=>Math.floor(Math.random()*n);
+const pk=a=>a[ri(a.length)];
+const shuf=a=>[...a].sort(()=>Math.random()-.5);
+const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const clamp=(n,a,b)=>Math.max(a,Math.min(b,n));
+const isNum=n=>Number.isFinite(Number(n));
+const fmtN=n=>{
+  n=Number(n); if(!Number.isFinite(n)) n=0;
+  const a=Math.abs(n);
+  if(a>=1e9)return (n/1e9).toFixed(a>=1e10?0:1)+"B";
+  if(a>=1e6)return (n/1e6).toFixed(a>=1e7?0:1)+"M";
+  if(a>=1e4)return (n/1e3).toFixed(a>=1e5?0:1)+"k";
+  return Math.floor(n).toLocaleString("es-ES");
+};
+const fmtFull=n=>{
+  n=Number(n); if(!Number.isFinite(n)) n=0;
+  return Math.floor(n).toLocaleString("es-ES");
+};
+const fmtTime=ms=>{
+  let s=Math.max(0,Math.ceil(ms/1000));
+  const d=Math.floor(s/86400);s%=86400;
+  const h=Math.floor(s/3600);s%=3600;
+  const m=Math.floor(s/60);s%=60;
+  if(d)return `${d}d ${h}h`;
+  if(h)return `${h}h ${String(m).padStart(2,"0")}m`;
+  if(m)return `${m}m ${String(s).padStart(2,"0")}s`;
+  return `${s}s`;
+};
+const need=l=>Math.floor(100*Math.pow(l,1.5));
+const slotsN=()=>Math.min(MAXS,1+Math.floor((G.lv-1)/3));
+const rate1=k=>{const c=G.col[k];if(!c)return 0;return .2*Math.pow(3,c.r)*(1+.1*c.el)};
+const rate=()=>G.slots.reduce((a,k)=>a+(G.col[k]?rate1(k):0),0);
+const avail=k=>Math.max(0,(G.col[k]?G.col[k].n:0)-G.slots.filter(x=>x===k).length);
+const ownedKeys=()=>Object.keys(G.col).filter(k=>G.col[k]&&G.col[k].n>0);
+const ownedTotal=()=>Object.values(G.col).reduce((a,c)=>a+(c&&c.n>0?c.n:0),0);
+const seenCount=()=>Object.keys(G.seen||{}).length;
+const currentCycle=i=>{
+  if(!G.cycles[i]||typeof G.cycles[i]!=="object")G.cycles[i]={used:[],done:false};
+  if(!Array.isArray(G.cycles[i].used))G.cycles[i].used=[];
+  G.cycles[i].done=!!G.cycles[i].done;
+  return G.cycles[i];
+};
+const isModalOpen=()=>$("#m").classList.contains("open");
+const cen=()=>[innerWidth/2,innerHeight/2];
+
+/* ============================================================
+   NOTIFICACIONES / FX
+   ============================================================ */
+function toast(text){
+  const host=$("#ts"); if(!host)return;
+  const d=document.createElement("div");
+  d.className="toast";
+  d.innerHTML=text;
+  host.appendChild(d);
+  setTimeout(()=>{d.classList.add("leaving");setTimeout(()=>d.remove(),320)},3400);
+  while(host.children.length>4)host.firstElementChild.remove();
+}
+function burst(x,y,t,n=10){
+  for(let i=0;i<n;i++){
+    const d=document.createElement("div");
+    d.className="float-text";
+    d.textContent=t;
+    d.style.left=x+"px"; d.style.top=y+"px";
+    d.style.setProperty("--dx",(Math.random()*240-120)+"px");
+    d.style.setProperty("--dy",(Math.random()*-170-20)+"px");
+    document.body.appendChild(d);
+    setTimeout(()=>d.remove(),1250);
+  }
+}
+function sparkle(x,y,color="#ffd166",n=14){
+  const host=$("#fx")||document.body;
+  for(let i=0;i<n;i++){
+    const d=document.createElement("div");
+    d.className="fx-spark";
+    d.style.left=x+"px"; d.style.top=y+"px";
+    d.style.background=color;
+    d.style.boxShadow=`0 0 10px ${color}`;
+    d.style.setProperty("--dx",(Math.random()*180-90)+"px");
+    d.style.setProperty("--dy",(Math.random()*-110-10)+"px");
+    host.appendChild(d);
+    setTimeout(()=>d.remove(),900);
+  }
+}
+
+/* ============================================================
+   MODALES
+   ============================================================ */
+function modal(html,wide=false){
+  const m=$("#m");
+  m.innerHTML=`<div class="modal-card${wide?" wide":""}"><button class="modal-close" onclick="closeM()" aria-label="Cerrar">×</button>${html}</div>`;
+  m.classList.add("open");
+  m.setAttribute("aria-hidden","false");
+  document.body.classList.add("modal-open");
+}
+function closeM(){
+  const m=$("#m");
+  m.classList.remove("open");
+  m.setAttribute("aria-hidden","true");
+  document.body.classList.remove("modal-open");
+  if(Q&&Q.active&&!Q.done){Q.active=false;Q.done=true;}
+}
+function infoModal(html,wide=false){modal(html,wide)}
+
+/* ============================================================
+   GUARDADO / MIGRACIÓN
+   ============================================================ */
+function save(){
+  try{localStorage.setItem(SAVE_KEY,JSON.stringify(G))}
+  catch(e){if(!saveWarned){saveWarned=true;setTimeout(()=>toast("⚠️ No se pudo guardar. Revisa el almacenamiento del navegador."),300)}}
+}
+function normalize(raw){
+  raw=(raw&&typeof raw==="object")?raw:{};
+  const legacy=raw.ver!==VERSION;
+  const out=def();
+  const now=Date.now();
+
+  /* Escalares conservados */
+  out.lv=Math.max(1,Math.floor(Number(raw.lv)||1));
+  out.xp=Math.max(0,Number(raw.xp)||0);
+  out.gold=Math.max(0,Number(raw.gold)||0);
+  out.pend=Math.max(0,Number(raw.pend)||0);
+  out.found=Math.max(0,Math.floor(Number(raw.found)||0));
+  out.started=Number(raw.started)||now;
+  out.win=!!raw.win;
+  out.winAt=Number(raw.winAt)||0;
+  out.title=out.win&&typeof raw.title==="string"&&raw.title?raw.title:"Maestro Elemental";
+  if(!out.win)out.title="";
+
+  /* Colección: validar y conservar todas las criaturas */
+  const sourceCol=(raw.col&&typeof raw.col==="object")?raw.col:{};
+  for(const [k,c] of Object.entries(sourceCol)){
+    const m=/^([0-6])_([0-4])$/.exec(k);
+    if(!m||!c||typeof c!=="object")continue;
+    const el=+m[1], r=+m[2];
+    const n=Math.max(1,Math.floor(Number(c.n)||1));
+    out.col[k]={
+      el,r,
+      name:(typeof c.name==="string"&&c.name.trim())?c.name.trim().slice(0,40):genName(),
+      n,
+      t:Number(c.t)||now
+    };
+  }
+  /* Descubrimientos históricos (bestiario) */
+  if(raw.seen&&typeof raw.seen==="object"){
+    for(const [k,v] of Object.entries(raw.seen)){
+      if(/^[0-6]_[0-4]$/.test(k))out.seen[k]=Number(v)||now;
+    }
+  }
+  for(const k of Object.keys(out.col))if(!out.seen[k])out.seen[k]=out.col[k].t||now;
+
+  /* Santuario: conservar solo criaturas existentes */
+  out.slots=(Array.isArray(raw.slots)?raw.slots:[]).filter(k=>typeof k==="string"&&out.col[k]).slice(0,MAXS);
+
+  /* Cooldowns: en v1 el orden era distinto. Se migra por nombre de ubicación. */
+  const oldCd=Array.isArray(raw.cd)?raw.cd:[];
+  if(legacy){
+    out.cd=LOC.map(l=>{
+      const oi=LEGACY_LOC_ORDER.indexOf(l.name);
+      const v=oi>=0?Number(oldCd[oi]):0;
+      return Number.isFinite(v)&&v>0?v:0;
+    });
+  }else{
+    out.cd=LOC.map((_,i)=>{const v=Number(oldCd[i]);return Number.isFinite(v)&&v>0?v:0});
+  }
+
+  /* Visitas / spots usados */
+  if(legacy){
+    const oldV=(raw.v===null||raw.v===undefined)?null:Number(raw.v);
+    let newV=null;
+    if(Number.isInteger(oldV)&&oldV>=0&&oldV<LEGACY_LOC_ORDER.length){
+      const name=LEGACY_LOC_ORDER[oldV];
+      const idx=LOC.findIndex(l=>l.name===name);
+      newV=idx>=0?idx:null;
+    }
+    out.v=newV;
+    if(raw.extra&&newV!==null)out.cycles[newV]={used:[0],done:false};
+  }else{
+    const v=(raw.v===null||raw.v===undefined)?null:Number(raw.v);
+    out.v=Number.isInteger(v)&&v>=0&&v<LOC.length?v:null;
+    out.cycles=LOC.map((_,i)=>{
+      const c=raw.cycles&&raw.cycles[i]?raw.cycles[i]:null;
+      if(!c||typeof c!=="object")return {used:[],done:false};
+      const used=Array.isArray(c.used)?c.used.filter(k=>Number.isInteger(k)&&k>=0&&k<3):[];
+      return {used:[...new Set(used)].slice(0,3),done:!!c.done};
+    });
+  }
+
+  /* Logros y ajustes */
+  if(raw.ach&&typeof raw.ach==="object"){
+    for(const [k,v] of Object.entries(raw.ach))if(v)out.ach[k]=v;
+  }
+  if(raw.settings&&typeof raw.settings==="object")out.settings={...raw.settings};
+
+  out.last=Number(raw.last)||0;
+  out.ver=VERSION;
+  return out;
+}
+function load(){
+  let raw=null,fromLegacy=false;
+  try{
+    const s2=localStorage.getItem(SAVE_KEY);
+    if(s2){raw=JSON.parse(s2)}
+  }catch(e){raw=null}
+  if(!raw){
+    try{
+      const s1=localStorage.getItem(LEGACY_KEY);
+      if(s1){raw=JSON.parse(s1);fromLegacy=true}
+    }catch(e){raw=null}
+  }
+  if(raw){
+    G=normalize(raw);
+    const now=Date.now();
+    const last=G.last>0?G.last:now;
+    const dt=Math.max(0,(now-last)/1000);
+    const gain=dt*rate();
+    if(Number.isFinite(gain)&&gain>0)G.pend=Math.max(0,G.pend+gain);
+    if(!Number.isFinite(G.pend)||G.pend<0)G.pend=0;
+    G.last=now;
+    /* Solo se guarda una copia interna cuando realmente hubo migración.
+       Así una partida v1 nunca queda sepultada por guardados v2 posteriores. */
+    if(fromLegacy){try{localStorage.setItem(LEGACY_BACKUP,JSON.stringify(raw))}catch(e){}}
+    save();
+    if(fromLegacy){
+      setTimeout(()=>toast("✨ Partida anterior migrada: colección, nivel, oro y temporizadores conservados."),700);
+    }
+    if(dt>60&&gain>0){
+      setTimeout(()=>toast(`🌙 Mientras no estabas, tus criaturas produjeron ${fmtN(gain)} 🪙.`),1100);
+    }
+  }else{
+    G=def();
+    save();
+  }
+  if(G.win&&!G.ach.legacy)G.ach.legacy=G.winAt||Date.now();
+  if(!G.title&&G.win)G.title="Maestro Elemental";
+}
+
+/* ============================================================
+   SPRITES SVG — cuerpos cúbicos, ojos kawaii, detalles por elemento
+   ============================================================ */
+let CR_ID=0;
+function shade(hex,amt){
+  const h=hex.replace("#","");
+  const n=parseInt(h,16);
+  let r=(n>>16)&255,g=(n>>8)&255,b=n&255;
+  if(amt>=0){r+= (255-r)*amt;g+=(255-g)*amt;b+=(255-b)*amt}
+  else{r*=1+amt;g*=1+amt;b*=1+amt}
+  const c=v=>Math.max(0,Math.min(255,Math.round(v))).toString(16).padStart(2,"0");
+  return "#"+c(r)+c(g)+c(b);
+}
+function starPath(cx,cy,rad){
+  let d="",inner=rad*.42;
+  for(let i=0;i<10;i++){
+    const ang=-Math.PI/2+i*Math.PI/5;
+    const rr=i%2?inner:rad;
+    d+=(i?"L":"M")+(cx+Math.cos(ang)*rr).toFixed(2)+" "+(cy+Math.sin(ang)*rr).toFixed(2);
+  }
+  return d+"Z";
+}
+function creatureBack(el,id){
+  const c=EC[el];
+  switch(el){
+    case 0:return `<g class="sway" style="transform-origin:60px 42px">
+      <path d="M60 44C54 26 38 21 32 25c5 13 15 19 28 19Z" fill="#7bdc9d" stroke="#2a6b3e" stroke-width="1.5"/>
+      <path d="M60 44c6-20 22-25 29-21-6 14-17 21-29 21Z" fill="#52c978" stroke="#2a6b3e" stroke-width="1.5"/>
+      <path d="M60 44V27" stroke="#2a6b3e" stroke-width="2" stroke-linecap="round"/>
+    </g>`;
+    case 1:return `<path d="M34 44 42 25 49 41 58 20 66 41 76 27 86 44Z" fill="#8a5a39" stroke="#57351f" stroke-width="1.5" stroke-linejoin="round"/>`;
+    case 2:return `<path d="M34 45c4-18 18-24 26-8 7-20 24-13 27 8Z" fill="#76d8ff" stroke="#2478a8" stroke-width="1.5"/>
+      <circle cx="41" cy="30" r="4" fill="#d8f7ff" opacity=".7"/><circle cx="72" cy="26" r="3" fill="#d8f7ff" opacity=".6"/>`;
+    case 3:return `<g>
+      <path d="M41 44 46 18 54 35 60 7 67 35 75 19 80 44Z" fill="#c8f7ff" stroke="#58b9dc" stroke-width="1.4" stroke-linejoin="round"/>
+      <path d="M60 8v34M46 19l8 24M75 20l-8 23" stroke="#fff" stroke-width="1" opacity=".65"/>
+    </g>`;
+    case 4:return `<g class="flicker">
+      <path d="M36 45c1-14 10-17 12-28 8 10 4 16 12 5 6 10 4 15 12-7 7 14 15 17 11 30Z" fill="#ff7a2d" stroke="#a52a0b" stroke-width="1.2"/>
+      <path d="M45 45c1-8 6-10 7-17 5 7 4 10 8 2 3 7 2 9 8-1 4 8 8 9 6 16Z" fill="#ffd166" opacity=".92"/>
+    </g>`;
+    case 5:return `<g fill="#e9f4ff" opacity=".94" stroke="#9cb6cf" stroke-width="1">
+      <circle cx="41" cy="37" r="12"/><circle cx="57" cy="30" r="15"/><circle cx="74" cy="37" r="12"/>
+      <rect x="31" y="35" width="54" height="12" rx="6"/>
+    </g>`;
+    case 6:return `<g>
+      <ellipse class="orbit" cx="60" cy="80" rx="51" ry="17" fill="none" stroke="#c8adff" stroke-width="1.2" stroke-dasharray="3 7" opacity=".8"/>
+      <path d="${starPath(60,16,17)}" fill="#ffe6a0" stroke="#fff4c2" stroke-width="1"/>
+    </g>`;
+    default:return "";
+  }
+}
+function creaturePattern(el,id){
+  switch(el){
+    case 0:return `<path d="M27 68c9-10 16 9 25-1s16 9 25-2" fill="none" stroke="#1d6b39" stroke-width="1.6" opacity=".5"/>
+      <path d="M30 82c8-7 13 5 20-1" fill="none" stroke="#1d6b39" stroke-width="1.4" opacity=".4"/>
+      <circle cx="86" cy="64" r="3.2" fill="#ffd166"/><circle cx="86" cy="64" r="1.4" fill="#fff4bd"/>`;
+    case 1:return `<path d="M29 64l8-7M30 75l11-9M28 86l7-5" stroke="#5a3720" stroke-width="1.5" opacity=".55" stroke-linecap="round"/>
+      <ellipse cx="31" cy="92" rx="5" ry="3" fill="#7d5133" opacity=".8"/><ellipse cx="89" cy="88" rx="4" ry="2.4" fill="#7d5133" opacity=".8"/>
+      <path d="M68 90c4-3 8-2 10 1" stroke="#4a7a3e" stroke-width="3" opacity=".5" stroke-linecap="round"/>`;
+    case 2:return `<path d="M28 72c7-7 13 7 20 0s13 7 20 0 11 5 17-1" fill="none" stroke="#d7f7ff" stroke-width="2" opacity=".55"/>
+      <circle cx="83" cy="58" r="4" fill="#d7f7ff" opacity=".5"/><circle cx="75" cy="67" r="2.5" fill="#d7f7ff" opacity=".45"/>
+      <path d="M34 91c5-4 10-4 14 0" stroke="#1a6d99" stroke-width="1.5" opacity=".4" fill="none"/>`;
+    case 3:return `<path d="M29 62l7 8-4 8M91 62l-7 8 4 8" stroke="#e8fdff" stroke-width="1.5" fill="none" opacity=".6"/>
+      <circle cx="34" cy="88" r="1.5" fill="#fff"/><circle cx="85" cy="57" r="1.2" fill="#fff"/><circle cx="80" cy="92" r="1.7" fill="#fff" opacity=".8"/>
+      <path d="M36 78l5 3-5 3" stroke="#55aecb" stroke-width="1.4" fill="none" opacity=".5"/>`;
+    case 4:return `<path d="M30 91c7-10 12 4 19-4s13 6 21-3 12 4 17-3" fill="none" stroke="#ffb347" stroke-width="2" opacity=".75"/>
+      <ellipse cx="60" cy="82" rx="18" ry="11" fill="#ffd166" opacity=".18"/>
+      <circle cx="35" cy="57" r="1.8" fill="#ffd166" opacity=".8"/><circle cx="87" cy="70" r="1.4" fill="#ff7a2d" opacity=".8"/>`;
+    case 5:return `<path d="M30 66c7-8 12 7 20 0s12 7 20 0 10 5 18-2" fill="none" stroke="#fff" stroke-width="1.4" opacity=".36"/>
+      <path d="M37 86c5-4 10 4 15 0s10 4 15 0" fill="none" stroke="#d7e8ff" stroke-width="1.2" opacity=".28"/>
+      <path d="M33 57c4-2 7-1 9 2" stroke="#9cb6cf" stroke-width="1.2" fill="none" opacity=".5"/>`;
+    case 6:return `<g fill="#fff" opacity=".55">
+      <circle cx="36" cy="63" r="1.3"/><circle cx="47" cy="88" r="1"/><circle cx="72" cy="60" r="1.1"/><circle cx="86" cy="84" r="1.4"/>
+      </g><path d="M31 75l7-4 5 6M86 64l-5 5" stroke="#d8c8ff" stroke-width="1" fill="none" opacity=".55"/>`;
+    default:return "";
+  }
+}
+function creatureFront(el,id){
+  switch(el){
+    case 2:return `<g class="twinkle" style="animation-delay:.9s"><circle cx="91" cy="48" r="3" fill="#d7f7ff" opacity=".7"/></g>`;
+    case 4:return `<g>
+      <circle class="rise" cx="34" cy="98" r="2" fill="#ffd166" style="animation-delay:.3s"/>
+      <circle class="rise" cx="84" cy="103" r="1.6" fill="#ff7a2d" style="animation-delay:1.4s"/>
+      <circle class="rise" cx="72" cy="108" r="1.3" fill="#ffe6a0" style="animation-delay:2.2s"/>
+    </g>`;
+    case 5:return `<g class="drift"><path d="M24 96c8-4 13-2 18 1M92 92c-7-3-11-1-15 2" stroke="#dff1ff" stroke-width="1.4" fill="none" opacity=".45"/></g>`;
+    case 6:return `<g class="twinkle" style="animation-delay:1.2s">
+      <path d="${starPath(92,44,4)}" fill="#fff4c2"/><path d="${starPath(28,50,3)}" fill="#c8adff"/>
+    </g>`;
+    default:return "";
+  }
+}
+function rarityDecor(r,id){
+  if(!r)return "";
+  const spots=[[93,33],[26,40],[97,91],[20,88],[63,15],[105,63]];
+  let out="";
+  const count=[0,1,2,3,5][r];
+  for(let i=0;i<count;i++){
+    const [x,y]=spots[i%spots.length];
+    out+=`<g class="twinkle" style="animation-delay:${(i*.37).toFixed(2)}s"><path d="${starPath(x,y,r===4?4.2:3.1)}" fill="${RC[r]}" opacity=".95"/></g>`;
+  }
+  if(r===4){
+    out+=`<g class="orbit-ring">
+      <ellipse cx="60" cy="80" rx="53" ry="18" fill="none" stroke="url(#cr${id})" stroke-width="1.6" stroke-dasharray="3 7" opacity=".95"/>
+    </g>
+    <path d="${starPath(60,7,5)}" fill="#fff4c2" opacity=".9"/>
+    <circle cx="60" cy="47" r="3.2" fill="#ffd166" stroke="#fff4c2" stroke-width="1"/>`;
+  }else if(r===3){
+    out+=`<path d="M47 37 60 20 73 37 60 33Z" fill="#ffd166" stroke="#b36b00" stroke-width="1"/>`;
+  }
+  return out;
+}
+function creatureSVG(el,r,id){
+  const c=EC[el],light=shade(c,.3),dark=shade(c,-.3);
+  return `<svg class="crt-svg" viewBox="0 0 120 132" role="img" aria-label="Criatura de ${E[el]} ${R[r]}">
+    <defs>
+      <linearGradient id="cg${id}" x1="0" y1="0" x2=".75" y2="1">
+        <stop offset="0" stop-color="${light}"/><stop offset=".5" stop-color="${c}"/><stop offset="1" stop-color="${dark}"/>
+      </linearGradient>
+      <radialGradient id="ch${id}" cx=".32" cy=".2" r=".8">
+        <stop offset="0" stop-color="#fff" stop-opacity=".62"/><stop offset="1" stop-color="#fff" stop-opacity="0"/>
+      </radialGradient>
+      <linearGradient id="cr${id}" x1="0" y1="0" x2="1" y2="1">
+        <stop offset="0" stop-color="#ffd166"/><stop offset=".35" stop-color="#ff8fb8"/><stop offset=".7" stop-color="#6ee7ff"/><stop offset="1" stop-color="#9d7bff"/>
+      </linearGradient>
+      <clipPath id="cc${id}"><rect x="22" y="40" width="76" height="66" rx="25"/></clipPath>
+    </defs>
+    <ellipse class="crt-shadow" cx="60" cy="120" rx="31" ry="6.5" fill="#000" opacity=".3"/>
+    ${creatureBack(el,id)}
+    <g>
+      <rect x="30" y="103" width="17" height="11" rx="5.5" fill="${dark}" stroke="#0006" stroke-width="1.4"/>
+      <rect x="73" y="103" width="17" height="11" rx="5.5" fill="${dark}" stroke="#0006" stroke-width="1.4"/>
+      <rect x="22" y="40" width="76" height="66" rx="25" fill="url(#cg${id})" stroke="#00000066" stroke-width="1.7"/>
+      <path d="M84 43c11 8 14 21 12 34-2 15-11 24-21 27v-5c10-5 15-13 16-24 1-12-3-21-11-28Z" fill="#000" opacity=".14"/>
+      <ellipse cx="43" cy="51" rx="17" ry="7" fill="url(#ch${id})"/>
+      <ellipse cx="60" cy="94" rx="23" ry="9" fill="#fff" opacity=".1"/>
+      <g clip-path="url(#cc${id})">${creaturePattern(el,id)}</g>
+      <g>
+        <ellipse class="eye" cx="44" cy="71" rx="8.8" ry="10.6" fill="#fffdf8"/>
+        <ellipse class="eye e2" cx="76" cy="71" rx="8.8" ry="10.6" fill="#fffdf8"/>
+        <ellipse class="pupil" cx="44.8" cy="73.2" rx="4.7" ry="6" fill="#211b36"/>
+        <ellipse class="pupil" cx="76.8" cy="73.2" rx="4.7" ry="6" fill="#211b36"/>
+        <circle cx="42.8" cy="70.2" r="1.7" fill="#fff"/>
+        <circle cx="74.8" cy="70.2" r="1.7" fill="#fff"/>
+        <circle cx="47.2" cy="76.2" r="1" fill="#fff" opacity=".7"/>
+        <circle cx="79.2" cy="76.2" r="1" fill="#fff" opacity=".7"/>
+        <ellipse cx="30" cy="82" rx="5" ry="3" fill="#ff8fb0" opacity=".5"/>
+        <ellipse cx="90" cy="82" rx="5" ry="3" fill="#ff8fb0" opacity=".5"/>
+        <path d="M55 85c2.5 3.2 7.5 3.2 10 0" fill="none" stroke="#3a2340" stroke-width="2" stroke-linecap="round"/>
+      </g>
+      ${creatureFront(el,id)}
+      ${rarityDecor(r,id)}
+    </g>
+  </svg>`;
+}
+function sp(el,r,s=100,opt={}){
+  const id=++CR_ID;
+  const cls=["creature","r"+r];
+  if(r===4)cls.push("mythic-orbit");
+  if(opt.quiet)cls.push("quiet");
+  if(opt.className)cls.push(opt.className);
+  return `<div class="${cls.join(" ")}" style="--c:${EC[el]};--rc:${RC[r]};--d:${(id%9)*.24}s;width:${s}px" data-el="${el}" data-r="${r}">
+    <div class="aura"></div>${creatureSVG(el,r,id)}
+  </div>`;
+}
+
+/* ============================================================
+   ESCENAS DE LAS NUEVE UBICACIONES
+   Cada una tiene composición, paleta y ambientación propias.
+   ============================================================ */
+let SC_ID=0;
+function scene(i){
+  const u=++SC_ID;
+  const open=`<div class="scene"><svg viewBox="0 0 400 220" preserveAspectRatio="xMidYMid slice" aria-hidden="true">`;
+  const close=`</svg></div>`;
+  if(i===0)return open+`
+    <defs>
+      <linearGradient id="sk${u}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#071f27"/><stop offset=".5" stop-color="#165346"/><stop offset="1" stop-color="#7eb36a"/></linearGradient>
+      <radialGradient id="sun${u}" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="#fff8c9" stop-opacity=".9"/><stop offset="1" stop-color="#ffe6a0" stop-opacity="0"/></radialGradient>
+      <linearGradient id="gd${u}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#4a8b4c"/><stop offset="1" stop-color="#143b2d"/></linearGradient>
+    </defs>
+    <rect width="400" height="220" fill="url(#sk${u})"/>
+    <circle cx="322" cy="42" r="62" fill="url(#sun${u})"/><circle cx="322" cy="42" r="18" fill="#fff6c8" opacity=".8"/>
+    <g opacity=".22" stroke="#ffeab0" stroke-width="1"><path d="M322 42 250 220M322 42 300 220M322 42 370 220M322 42 200 180M322 42 388 150"/></g>
+    <path d="M0 138Q62 95 128 136T268 128T400 140V220H0Z" fill="#1a543f" opacity=".7"/>
+    <g fill="#0d3a2d" opacity=".72">
+      <path d="M15 152 43 76 70 152Z"/><path d="M55 152 85 90 112 152Z"/><path d="M303 152 336 66 368 152Z"/><path d="M348 152 376 96 400 152Z"/>
+    </g>
+    <g class="sway" style="transform-origin:80px 220px">
+      <path d="M45 220 54 78h14l9 142Z" fill="#3b2a1c"/><path d="M54 78 61 34l7 44Z" fill="#3b2a1c"/>
+      <circle cx="61" cy="54" r="42" fill="#1d6b3e"/><circle cx="34" cy="70" r="29" fill="#237b49"/><circle cx="88" cy="66" r="31" fill="#2a8a52"/><circle cx="61" cy="27" r="24" fill="#35a160"/>
+    </g>
+    <g class="sway2" style="transform-origin:330px 220px">
+      <path d="M323 220 330 96h13l8 124Z" fill="#352619"/><path d="M336 96 342 56l6 40Z" fill="#352619"/>
+      <circle cx="342" cy="74" r="36" fill="#1b623a"/><circle cx="316" cy="87" r="24" fill="#237b49"/><circle cx="368" cy="89" r="26" fill="#2a8a52"/>
+    </g>
+    <path d="M0 170Q85 145 170 174T400 166V220H0Z" fill="url(#gd${u})"/>
+    <g fill="#ffd166"><circle cx="118" cy="138" r="2"/><circle cx="150" cy="120" r="1.5"/><circle cx="250" cy="130" r="1.8"/></g>
+    <g class="drift" opacity=".9">
+      <circle cx="96" cy="112" r="2.4" fill="#fff0a0"/><circle cx="192" cy="92" r="1.8" fill="#dfff9a"/><circle cx="286" cy="118" r="2" fill="#fff0a0"/><circle cx="212" cy="150" r="1.5" fill="#dfff9a"/>
+    </g>
+    <g class="fall" style="animation-delay:.8s"><path d="M180 30q6-4 9 3-7 5-9-3Z" fill="#9ee86f"/></g>
+    <g class="fall" style="animation-delay:3.2s"><path d="M300 20q6-4 9 3-7 5-9-3Z" fill="#c8f08a"/></g>
+    <g fill="#8b5e3c"><ellipse cx="238" cy="190" rx="17" ry="6"/><rect x="235" y="172" width="6" height="18" rx="3"/></g>
+    <ellipse cx="238" cy="172" rx="17" ry="7" fill="#d55a4f"/><circle cx="232" cy="170" r="2" fill="#ffe6a0"/><circle cx="244" cy="172" r="1.4" fill="#ffe6a0"/>
+    <g fill="#1b4a36"><path d="M20 220q8-24 17 0Z"/><path d="M372 220q7-20 16 0Z"/></g>
+  `+close;
+  if(i===1)return open+`
+    <defs>
+      <linearGradient id="sk${u}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#072a4a"/><stop offset=".48" stop-color="#3d9bc2"/><stop offset=".7" stop-color="#aee8ef"/><stop offset="1" stop-color="#e4fbf7"/></linearGradient>
+      <linearGradient id="rv${u}" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#bff6ff"/><stop offset=".4" stop-color="#43b7e8"/><stop offset="1" stop-color="#0c5f9d"/></linearGradient>
+      <linearGradient id="bn${u}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#5e9d58"/><stop offset="1" stop-color="#20523d"/></linearGradient>
+    </defs>
+    <rect width="400" height="220" fill="url(#sk${u})"/>
+    <circle cx="78" cy="40" r="20" fill="#fff4c2" opacity=".9"/><circle cx="78" cy="40" r="41" fill="#fff4c2" opacity=".12"/>
+    <path d="M0 112 55 44 102 102 150 32 210 112 270 48 326 110 370 55 400 104V220H0Z" fill="#2d5e78" opacity=".45"/>
+    <path d="M0 120 55 54 102 110 150 42 210 120 270 58 326 118 370 65 400 112V220H0Z" fill="#3e7d94" opacity=".6"/>
+    <path d="M0 151Q54 120 110 151T230 149T400 155V220H0Z" fill="url(#bn${u})"/>
+    <path d="M138 151C174 152 190 165 208 220H292C252 172 242 134 232 99L204 99C214 136 197 160 166 151Z" fill="url(#rv${u})"/>
+    <path d="M150 154C180 157 196 173 210 220M278 220C242 172 231 138 223 100" stroke="#e9ffff" stroke-width="2" fill="none" opacity=".55"/>
+    <g class="flow" stroke="#e8fdff" stroke-width="1.6" opacity=".7" fill="none"><path d="M177 174q14 8 28 0t28 0"/><path d="M194 194q12 7 24 0t24 0"/><path d="M218 210q10 6 20 0t20 0"/></g>
+    <g class="flow2" stroke="#bdf4ff" stroke-width="1.4" opacity=".5" fill="none"><path d="M160 160q10 6 20 0t20 0"/><path d="M237 172q10 6 20 0t20 0"/></g>
+    <g fill="#8d8f80"><ellipse cx="120" cy="178" rx="16" ry="8"/><ellipse cx="150" cy="190" rx="10" ry="5"/><ellipse cx="300" cy="188" rx="19" ry="8"/></g>
+    <g class="sway" style="transform-origin:84px 184px" stroke="#2f6f42" stroke-width="2" fill="none">
+      <path d="M82 184q-2-22 5-36M88 184q3-17 12-27M76 184q-7-15-13-21"/><path d="M87 150q8-6 13-3" stroke="#7bdc9d"/>
+    </g>
+    <g class="sway2" style="transform-origin:326px 180px" stroke="#2f6f42" stroke-width="2" fill="none">
+      <path d="M326 180q0-24-6-38M332 180q5-18 13-28M320 180q-7-14-13-20"/>
+    </g>
+    <g class="twinkle"><circle cx="178" cy="170" r="1.8" fill="#fff"/><circle cx="248" cy="185" r="1.4" fill="#fff"/><circle cx="205" cy="198" r="1.2" fill="#fff"/></g>
+    <g class="drift"><path d="M244 72q4-8 11-5 7-7 13 1 8-1 7 7-1 5-7 5h-20q-7-1-4-8Z" fill="#fff" opacity=".55"/><path d="M290 92q3-6 9-4 5-5 10 1 6-1 5 5-1 4-5 4h-16q-5-1-3-6Z" fill="#fff" opacity=".38"/></g>
+    <g class="fall" style="animation-delay:1.4s"><circle cx="120" cy="20" r="1.6" fill="#eaffff"/></g><g class="fall" style="animation-delay:4.2s"><circle cx="320" cy="10" r="2" fill="#eaffff"/></g>
+  `+close;
+  if(i===2)return open+`
+    <defs>
+      <linearGradient id="sk${u}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#241436"/><stop offset=".45" stop-color="#9b5238"/><stop offset=".76" stop-color="#e2a35c"/><stop offset="1" stop-color="#f5d58f"/></linearGradient>
+      <linearGradient id="dn${u}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#d9a75e"/><stop offset="1" stop-color="#8f5a29"/></linearGradient>
+      <radialGradient id="sn${u}" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="#fff3b0"/><stop offset="1" stop-color="#ffb347" stop-opacity="0"/></radialGradient>
+    </defs>
+    <rect width="400" height="220" fill="url(#sk${u})"/>
+    <circle cx="310" cy="46" r="46" fill="url(#sn${u})"/><circle cx="310" cy="46" r="21" fill="#fff2b8" opacity=".9"/>
+    <g opacity=".18" fill="#fff3b0"><circle cx="60" cy="30" r="1"/><circle cx="120" cy="18" r="1.2"/><circle cx="210" cy="35" r="1"/><circle cx="265" cy="15" r=".9"/></g>
+    <path d="M0 132Q85 91 168 126T340 117T400 132V220H0Z" fill="#b37c3c" opacity=".75"/>
+    <path d="M0 154Q72 113 165 149T400 137V220H0Z" fill="url(#dn${u})"/>
+    <path d="M0 181Q110 144 210 177T400 162V220H0Z" fill="#c8944f" opacity=".9"/>
+    <g fill="#6d4a2b" opacity=".85">
+      <path d="M54 151h14v55H54zM58 136h6v16h-6zM49 131h24v6H49z"/>
+      <path d="M282 130h18v71h-18zM286 112h10v19h-10zM280 106h30v7h-30z"/>
+      <path d="M200 120h15v77h-15zM204 103h7v18h-7zM198 97h23v7h-23z"/>
+      <path d="M236 133h44l-6 8h-32z" opacity=".7"/>
+    </g>
+    <path d="M312 144 353 77 395 144Z" fill="#7a4b26"/><path d="M353 77 368 144h-30Z" fill="#a9743a" opacity=".55"/>
+    <g stroke="#d9b36b" stroke-width="1" opacity=".3"><path d="M0 143h400M0 164h400M0 189h400"/></g>
+    <g class="drift" fill="#f6d79b" opacity=".55">
+      <circle cx="90" cy="120" r="1.4"/><circle cx="140" cy="102" r="1"/><circle cx="210" cy="118" r="1.5"/><circle cx="250" cy="146" r="1"/><circle cx="330" cy="110" r="1.2"/>
+    </g>
+    <g class="drift2" fill="#ffe9b8" opacity=".4"><circle cx="70" cy="90" r="1"/><circle cx="180" cy="80" r="1.2"/><circle cx="280" cy="65" r="1"/></g>
+    <g fill="#7d8a4e" opacity=".8"><path d="M44 190q4-19 10 0Z"/><path d="M358 196q4-15 9 0Z"/></g>
+    <g class="flicker" stroke="#ffe3a1" stroke-width="1" fill="none" opacity=".4"><path d="M0 124q40-8 80 0t80 0 80 0 80 0 80 0"/></g>
+  `+close;
+  if(i===3)return open+`
+    <defs>
+      <linearGradient id="sk${u}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#06152e"/><stop offset=".48" stop-color="#173e68"/><stop offset=".8" stop-color="#497c9e"/><stop offset="1" stop-color="#c2e7ef"/></linearGradient>
+      <linearGradient id="mt${u}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#d9f3ff"/><stop offset=".25" stop-color="#7aa6c5"/><stop offset="1" stop-color="#274a6d"/></linearGradient>
+      <linearGradient id="au${u}" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#6ee7ff" stop-opacity="0"/><stop offset=".4" stop-color="#6ee7ff" stop-opacity=".7"/><stop offset=".7" stop-color="#9d7bff" stop-opacity=".55"/><stop offset="1" stop-color="#ff8fb8" stop-opacity="0"/></linearGradient>
+    </defs>
+    <rect width="400" height="220" fill="url(#sk${u})"/>
+    <circle cx="78" cy="38" r="17" fill="#e9f9ff" opacity=".9"/><circle cx="78" cy="38" r="32" fill="#caefff" opacity=".1"/>
+    <g class="aurora"><path d="M-40 50Q80 10 180 56T430 38" stroke="url(#au${u})" stroke-width="20" fill="none" opacity=".65"/><path d="M-30 78Q100 40 200 80T420 68" stroke="url(#au${u})" stroke-width="9" fill="none" opacity=".5"/></g>
+    <g fill="#fff" opacity=".8"><circle cx="120" cy="24" r="1"/><circle cx="162" cy="45" r="1.4"/><circle cx="228" cy="18" r="1"/><circle cx="286" cy="38" r="1.2"/><circle cx="342" cy="20" r=".9"/></g>
+    <path d="M0 164 60 74 105 129 160 53 222 137 276 80 335 146 380 95 400 124V220H0Z" fill="#294c6c"/>
+    <path d="M0 177 60 92 105 145 160 69 222 153 276 96 335 162 380 111 400 140V220H0Z" fill="url(#mt${u})"/>
+    <path d="M60 74 42 104 56 99 65 112 78 96 88 103Z" fill="#effcff" opacity=".9"/>
+    <path d="M160 53 138 90 154 83 166 100 180 80 192 90Z" fill="#effcff" opacity=".9"/>
+    <path d="M276 80 254 112 270 106 282 122 294 103 306 111Z" fill="#effcff" opacity=".72"/>
+    <path d="M0 184Q90 158 180 182T400 172V220H0Z" fill="#d7f1f7" opacity=".9"/>
+    <g fill="#123b4b" class="sway" style="transform-origin:90px 194px"><path d="M80 194 86 136h9l7 58Z"/><path d="M86 151 74 132 85 138 90 122 96 139 107 130 98 153Z"/></g>
+    <g fill="#123b4b" class="sway2" style="transform-origin:320px 198px"><path d="M312 198 318 146h8l7 52Z"/><path d="M318 160 306 143 317 149 321 134 327 150 338 142 329 163Z"/></g>
+    <g class="fall" fill="#fff"><circle cx="70" cy="10" r="1.5"/><circle cx="150" cy="-5" r="2" style="animation-delay:1.2s"/><circle cx="250" cy="4" r="1.4" style="animation-delay:2.6s"/><circle cx="340" cy="-8" r="1.8" style="animation-delay:3.7s"/></g>
+    <g class="twinkle" fill="#bff6ff"><path d="M200 115l2 5 5 2-5 2-2 5-2-5-5-2 5-2Z"/><path d="M122 74l1.5 4 4 1.5-4 1.5-1.5 4-1.5-4-4-1.5 4-1.5Z"/></g>
+  `+close;
+  if(i===4)return open+`
+    <defs>
+      <linearGradient id="sk${u}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#170817"/><stop offset=".45" stop-color="#4f151c"/><stop offset=".8" stop-color="#a8321e"/><stop offset="1" stop-color="#ff8a3d"/></linearGradient>
+      <linearGradient id="vo${u}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#3b1a22"/><stop offset=".55" stop-color="#24111a"/><stop offset="1" stop-color="#100910"/></linearGradient>
+      <linearGradient id="lv${u}" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff2a8"/><stop offset=".35" stop-color="#ff9f1c"/><stop offset="1" stop-color="#c81d25"/></linearGradient>
+      <radialGradient id="gl${u}" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="#ff9f1c" stop-opacity=".85"/><stop offset="1" stop-color="#ff3d00" stop-opacity="0"/></radialGradient>
+    </defs>
+    <rect width="400" height="220" fill="url(#sk${u})"/>
+    <circle cx="200" cy="154" r="105" fill="url(#gl${u})" opacity=".55" class="pulse"/>
+    <g opacity=".35" fill="#170b14"><circle cx="70" cy="38" r="16"/><circle cx="92" cy="30" r="22"/><circle cx="118" cy="42" r="14"/><circle cx="310" cy="30" r="18"/><circle cx="336" cy="40" r="12"/></g>
+    <path d="M0 172 80 110 138 148 204 82 276 150 340 112 400 162V220H0Z" fill="#1b0c15"/>
+    <path d="M96 220 200 82 306 220Z" fill="url(#vo${u})"/>
+    <path d="M200 82 188 118 205 111 213 132 226 113 238 121Z" fill="#ffb347"/><path d="M195 97 203 117 213 108 221 123 232 104" stroke="#ffe6a0" stroke-width="2" fill="none" class="flicker"/>
+    <path d="M200 82c-22 34-30 74-31 138h62c-3-64-11-102-31-138Z" fill="#2b121b" opacity=".55"/>
+    <path d="M168 220c9-29 21-45 34-56 6 20 2 35-2 56Z" fill="url(#lv${u})"/>
+    <path d="M230 220c4-25 1-41-8-57 14 9 27 27 36 57Z" fill="url(#lv${u})"/>
+    <path d="M174 220c7-18 14-28 23-36M239 220c4-20 2-31-4-42" stroke="#fff0a0" stroke-width="2" fill="none" opacity=".7" class="flow"/>
+    <g fill="#ff6b35"><circle class="rise" cx="160" cy="190" r="2.4"/><circle class="rise" cx="244" cy="185" r="1.8" style="animation-delay:1.2s"/><circle class="rise" cx="210" cy="176" r="1.5" style="animation-delay:2.4s"/><circle class="rise" cx="280" cy="200" r="2" style="animation-delay:3.1s"/></g>
+    <g class="rise" fill="#ffd166" style="animation-delay:.7s"><circle cx="120" cy="196" r="1.2"/><circle cx="318" cy="188" r="1.4"/></g>
+    <g fill="#ff9f1c" opacity=".7" class="pulse2"><ellipse cx="200" cy="220" rx="100" ry="20"/></g>
+    <g class="drift" fill="#2a0d16" opacity=".55"><ellipse cx="80" cy="80" rx="35" ry="13"/><ellipse cx="110" cy="72" rx="24" ry="10"/><ellipse cx="320" cy="76" rx="38" ry="14"/></g>
+    <g fill="#ffcf5c"><circle cx="56" cy="150" r="1.4"/><circle cx="340" cy="142" r="1.2"/><circle cx="290" cy="120" r="1"/><circle cx="112" cy="130" r="1"/></g>
+  `+close;
+  if(i===5)return open+`
+    <defs>
+      <linearGradient id="sk${u}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#03040f"/><stop offset=".55" stop-color="#0b1030"/><stop offset="1" stop-color="#171b45"/></linearGradient>
+      <linearGradient id="rk${u}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#201d4d"/><stop offset="1" stop-color="#090a1e"/></linearGradient>
+      <radialGradient id="crg${u}" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="#bff8ff" stop-opacity=".9"/><stop offset=".4" stop-color="#6ee7ff" stop-opacity=".55"/><stop offset="1" stop-color="#6ee7ff" stop-opacity="0"/></radialGradient>
+      <radialGradient id="crp${u}" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="#e6c8ff" stop-opacity=".9"/><stop offset=".4" stop-color="#9d7bff" stop-opacity=".55"/><stop offset="1" stop-color="#9d7bff" stop-opacity="0"/></radialGradient>
+    </defs>
+    <rect width="400" height="220" fill="url(#sk${u})"/>
+    <path d="M0 0h400v72c-24 0-26 20-48 17-36-5-25 32-60 26-32-6-29-38-60-32-36 7-31 42-70 33C123 106 119 76 86 79 56 82 48 64 0 72Z" fill="#171a42"/>
+    <path d="M0 0h400v42c-25 0-30 14-50 12-33-3-28 22-57 17-37-6-31-27-64-21-35 7-30 30-66 22C130 65 115 52 82 57 43 63 35 45 0 51Z" fill="url(#rk${u})"/>
+    <g fill="#0a0b20">
+      <path d="M58 42 66 92 70 42Z"/><path d="M104 50 109 94 114 50Z"/><path d="M154 38 162 90 166 38Z"/><path d="M236 44 243 94 248 44Z"/><path d="M296 52 303 100 307 52Z"/><path d="M344 40 350 88 354 40Z"/>
+    </g>
+    <ellipse cx="200" cy="220" rx="150" ry="28" fill="#0a0c24"/>
+    <path d="M0 177Q80 146 160 180T400 170V220H0Z" fill="#10132e"/>
+    <ellipse cx="225" cy="196" rx="82" ry="18" fill="#0b1030" stroke="#6ee7ff22"/>
+    <ellipse cx="225" cy="196" rx="50" ry="10" fill="#6ee7ff0d"/>
+    <g class="pulse">
+      <circle cx="128" cy="205" r="46" fill="url(#crg${u})"/><circle cx="302" cy="198" r="40" fill="url(#crp${u})"/>
+    </g>
+    <g stroke="#8ff4ff" stroke-width="1.5" fill="#6ee7ff33" class="pulse">
+      <path d="M118 218 124 164 132 150 140 170 145 218Z"/><path d="M132 218 140 182 146 174 151 190 154 218Z"/>
+      <path d="M290 218 296 168 305 154 313 174 318 218Z"/>
+    </g>
+    <g stroke="#c8adff" stroke-width="1.5" fill="#9d7bff33" class="pulse2">
+      <path d="M88 220 94 186 100 176 106 190 110 220Z"/><path d="M330 220 336 180 344 168 351 184 356 220Z"/>
+    </g>
+    <g class="twinkle" fill="#d8fbff"><circle cx="128" cy="158" r="2"/><circle cx="302" cy="164" r="1.6"/><circle cx="100" cy="182" r="1.2"/><circle cx="338" cy="174" r="1.3"/></g>
+    <g class="fall" fill="#9deaff" opacity=".6"><circle cx="170" cy="20" r="1.2" style="animation-delay:.4s"/><circle cx="230" cy="-5" r="1.5" style="animation-delay:2.5s"/></g>
+    <g fill="#050615" opacity=".8"><path d="M28 64 42 82 36 92 24 78Z"/><path d="M364 58 376 78 370 88 358 70Z"/></g>
+    <g stroke="#7b6cff" stroke-width="1" fill="none" opacity=".25"><path d="M20 140h360M40 158h320M60 118h280"/></g>
+  `+close;
+  if(i===6)return open+`
+    <defs>
+      <linearGradient id="sk${u}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2a1745"/><stop offset=".4" stop-color="#80548e"/><stop offset=".7" stop-color="#e8a1be"/><stop offset="1" stop-color="#ffe3c4"/></linearGradient>
+      <linearGradient id="is${u}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#7a5a8e"/><stop offset="1" stop-color="#241331"/></linearGradient>
+      <linearGradient id="wf${u}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#d9fbff"/><stop offset="1" stop-color="#6ee7ff" stop-opacity=".2"/></linearGradient>
+      <radialGradient id="hlo${u}" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="#fff4c2" stop-opacity=".8"/><stop offset="1" stop-color="#ffd166" stop-opacity="0"/></radialGradient>
+    </defs>
+    <rect width="400" height="220" fill="url(#sk${u})"/>
+    <circle cx="330" cy="44" r="25" fill="#fff4c2" opacity=".85"/><circle cx="330" cy="44" r="58" fill="url(#hlo${u})"/>
+    <g fill="#fff" opacity=".6"><circle cx="54" cy="38" r="1"/><circle cx="120" cy="25" r="1.3"/><circle cx="210" cy="44" r="1"/><circle cx="272" cy="22" r=".9"/><circle cx="376" cy="76" r="1.2"/></g>
+    <g class="drift" fill="#fff" opacity=".45">
+      <path d="M32 96q8-15 24-11 8-15 24-5 16-7 20 8 14 0 13 11-1 9-14 9H54q-26 2-22-12Z"/>
+      <path d="M268 100q7-12 20-9 7-12 20-4 13-6 16 6 11 0 10 9-1 8-11 8h-38q-20 1-17-10Z"/>
+    </g>
+    <g class="drift2"><ellipse cx="200" cy="142" rx="78" ry="27" fill="url(#is${u})"/><path d="M160 142q6 24 18 40 12-19 16-40Z" fill="url(#wf${u})" opacity=".8"/><path d="M205 144q5 18 15 28 8-14 11-30Z" fill="url(#wf${u})" opacity=".55"/></g>
+    <g class="drift"><ellipse cx="96" cy="176" rx="45" ry="15" fill="#2a1938"/><ellipse cx="310" cy="186" rx="50" ry="17" fill="#2a1938"/></g>
+    <path d="M0 198Q90 174 190 198T400 190V220H0Z" fill="#2a1839" opacity=".9"/>
+    <g class="sway" style="transform-origin:118px 160px">
+      <path d="M112 198 116 142h10l6 56Z" fill="#3b2447"/>
+      <circle cx="121" cy="128" r="29" fill="#e78fb8"/><circle cx="100" cy="140" r="18" fill="#f3a7c7"/><circle cx="143" cy="140" r="20" fill="#dc7eab"/>
+    </g>
+    <g class="sway2" style="transform-origin:290px 190px">
+      <path d="M286 204 290 160h8l6 44Z" fill="#35203f"/>
+      <circle cx="294" cy="151" r="22" fill="#c77ba7"/><circle cx="312" cy="160" r="13" fill="#e79bc0"/>
+    </g>
+    <g class="fall" fill="#ffc2d9"><path d="M170 20q6-4 9 3-7 5-9-3Z" style="animation-delay:.4s"/><path d="M238 5q5-4 8 2-6 5-8-2Z" style="animation-delay:2.2s"/><path d="M350 16q6-4 9 3-7 5-9-3Z" style="animation-delay:4s"/></g>
+    <g class="twinkle" fill="#fff4c2"><path d="M64 62l2 5 5 2-5 2-2 5-2-5-5-2 5-2Z"/><path d="M352 106l1.5 4 4 1.5-4 1.5-1.5 4-1.5-4-4-1.5 4-1.5Z"/></g>
+    <g opacity=".5" fill="#fff"><ellipse cx="200" cy="208" rx="55" ry="4"/><ellipse cx="96" cy="204" rx="30" ry="3"/><ellipse cx="310" cy="212" rx="34" ry="3"/></g>
+  `+close;
+  if(i===7)return open+`
+    <defs>
+      <linearGradient id="sk${u}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#030c16"/><stop offset=".45" stop-color="#0a3038"/><stop offset=".8" stop-color="#164a4c"/><stop offset="1" stop-color="#2b6b63"/></linearGradient>
+      <linearGradient id="mi${u}" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#9df5e0" stop-opacity="0"/><stop offset=".5" stop-color="#9df5e0" stop-opacity=".35"/><stop offset="1" stop-color="#9df5e0" stop-opacity="0"/></linearGradient>
+      <radialGradient id="mo${u}" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="#e8fff6" stop-opacity=".9"/><stop offset="1" stop-color="#9df5e0" stop-opacity="0"/></radialGradient>
+    </defs>
+    <rect width="400" height="220" fill="url(#sk${u})"/>
+    <circle cx="300" cy="45" r="22" fill="#d9fff4" opacity=".8"/><circle cx="300" cy="45" r="48" fill="url(#mo${u})"/>
+    <g fill="#bff6e6" opacity=".6"><circle cx="60" cy="30" r="1"/><circle cx="130" cy="18" r="1.2"/><circle cx="200" cy="40" r="1"/><circle cx="354" cy="22" r=".9"/></g>
+    <path d="M0 150Q70 124 140 148T280 142T400 151V220H0Z" fill="#08252b" opacity=".85"/>
+    <g fill="#04161c">
+      <path d="M44 220 52 80h10l8 140Z"/><path d="M52 106 24 72 44 82 55 52 66 84 88 70 66 114Z"/>
+      <path d="M330 220 336 92h9l9 128Z"/><path d="M340 118 310 86 331 94 341 66 352 96 378 84 354 126Z"/>
+      <path d="M190 220 196 120h7l7 100Z"/><path d="M198 141 177 114 193 121 200 101 208 123 227 112 211 147Z"/>
+    </g>
+    <g class="drift" fill="url(#mi${u})"><ellipse cx="140" cy="176" rx="130" ry="15"/><ellipse cx="280" cy="196" rx="150" ry="18"/></g>
+    <g class="drift2" fill="url(#mi${u})"><ellipse cx="220" cy="156" rx="120" ry="10"/><ellipse cx="100" cy="206" rx="110" ry="12"/></g>
+    <g class="pulse" fill="#9df5e0">
+      <circle cx="120" cy="132" r="22" opacity=".12"/><circle cx="120" cy="132" r="4" opacity=".85"/><circle cx="250" cy="108" r="17" opacity=".1"/><circle cx="250" cy="108" r="3" opacity=".7"/>
+    </g>
+    <g class="rise" fill="#b8ffe8" opacity=".8"><circle cx="82" cy="190" r="1.8"/><circle cx="220" cy="180" r="1.4" style="animation-delay:1.5s"/><circle cx="300" cy="194" r="2" style="animation-delay:2.8s"/></g>
+    <g class="twinkle" fill="#e8fff6"><path d="M170 76l2 5 5 2-5 2-2 5-2-5-5-2 5-2Z"/><path d="M360 130l1.4 4 4 1.4-4 1.4-1.4 4-1.4-4-4-1.4 4-1.4Z"/></g>
+    <g fill="#071d22"><ellipse cx="264" cy="212" rx="18" ry="6"/><path d="M250 212v-16h5v16M271 212v-19h5v19"/></g>
+    <g class="flicker" fill="#9df5e0"><circle cx="72" cy="160" r="1.6"/><circle cx="146" cy="120" r="1.2"/><circle cx="344" cy="168" r="1.4"/></g>
+  `+close;
+  return open+`
+    <defs>
+      <linearGradient id="sk${u}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#02030c"/><stop offset=".45" stop-color="#0c0a2a"/><stop offset=".8" stop-color="#1b1250"/><stop offset="1" stop-color="#301a63"/></linearGradient>
+      <radialGradient id="nb${u}" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="#9d7bff" stop-opacity=".55"/><stop offset=".5" stop-color="#6ee7ff" stop-opacity=".22"/><stop offset="1" stop-color="#6ee7ff" stop-opacity="0"/></radialGradient>
+      <radialGradient id="nb2${u}" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="#ff8fb8" stop-opacity=".38"/><stop offset="1" stop-color="#ff8fb8" stop-opacity="0"/></radialGradient>
+      <linearGradient id="pl${u}" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#8f6dff"/><stop offset=".5" stop-color="#3f2b9e"/><stop offset="1" stop-color="#171040"/></linearGradient>
+      <radialGradient id="po${u}" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="#fff" stop-opacity=".95"/><stop offset=".3" stop-color="#bff6ff" stop-opacity=".7"/><stop offset="1" stop-color="#6ee7ff" stop-opacity="0"/></radialGradient>
+    </defs>
+    <rect width="400" height="220" fill="url(#sk${u})"/>
+    <g class="pulse2"><ellipse cx="130" cy="94" rx="150" ry="76" fill="url(#nb${u})"/><ellipse cx="300" cy="140" rx="120" ry="58" fill="url(#nb2${u})"/></g>
+    <g fill="#fff"><circle class="twinkle" cx="40" cy="30" r="1.2"/><circle class="twinkle" cx="92" cy="66" r=".8" style="animation-delay:.8s"/><circle class="twinkle" cx="156" cy="24" r="1" style="animation-delay:1.4s"/><circle class="twinkle" cx="220" cy="56" r="1.3" style="animation-delay:2.1s"/><circle class="twinkle" cx="268" cy="20" r=".9" style="animation-delay:.4s"/><circle class="twinkle" cx="330" cy="74" r="1.2" style="animation-delay:1.8s"/><circle class="twinkle" cx="376" cy="36" r=".8" style="animation-delay:2.7s"/><circle class="twinkle" cx="60" cy="170" r="1" style="animation-delay:1.1s"/><circle class="twinkle" cx="350" cy="180" r="1.4" style="animation-delay:.2s"/><circle class="twinkle" cx="200" cy="190" r=".9" style="animation-delay:2.2s"/></g>
+    <g class="orbit"><ellipse cx="308" cy="70" rx="54" ry="14" fill="none" stroke="#d8c8ff" stroke-width="1.2" opacity=".65"/></g>
+    <circle cx="308" cy="70" r="22" fill="url(#pl${u})" stroke="#c8adff55"/><path d="M292 59q10-8 20-2" stroke="#d8c8ff" stroke-width="3" fill="none" opacity=".5"/>
+    <circle cx="308" cy="70" r="54" fill="url(#po${u})" opacity=".22"/>
+    <g class="drift" opacity=".7">
+      <path d="M30 130c30-20 64-18 86 2 22-16 54-12 66 8 24-10 50 4 54 24" stroke="#9d7bff" stroke-width="1.2" fill="none" stroke-dasharray="3 8"/>
+      <path d="M280 196c18-18 46-20 62-4 14-12 34-8 40 6" stroke="#6ee7ff" stroke-width="1" fill="none" stroke-dasharray="2 9"/>
+    </g>
+    <g class="pulse"><circle cx="60" cy="138" r="44" fill="url(#po${u})" opacity=".22"/><circle cx="60" cy="138" r="4" fill="#eaffff"/></g>
+    <g class="orbit">
+      <circle cx="60" cy="138" r="26" fill="none" stroke="#6ee7ff66" stroke-width="1" stroke-dasharray="2 6"/>
+      <circle cx="86" cy="138" r="2.6" fill="#6ee7ff"/><circle cx="60" cy="112" r="1.6" fill="#d8c8ff"/>
+    </g>
+    <path d="M148 76 158 102 186 106 164 124 172 152 148 136 124 152 132 124 110 106 138 102Z" fill="none" stroke="#6ee7ff" stroke-width="1.1" opacity=".55"/>
+    <g class="rise" fill="#d8c8ff" opacity=".8"><circle cx="110" cy="190" r="1.5"/><circle cx="240" cy="180" r="1.2" style="animation-delay:1.3s"/><circle cx="340" cy="200" r="1.8" style="animation-delay:2.4s"/></g>
+    <g class="fall" fill="#bff6ff" opacity=".6"><circle cx="80" cy="0" r="1.2"/><circle cx="290" cy="-10" r="1.6" style="animation-delay:2.2s"/></g>
+    <path d="M0 208Q100 188 200 208T400 198V220H0Z" fill="#08051a" opacity=".8"/>
+  `+close;
+}
+
+/* ============================================================
+   PROGRESIÓN / ECONOMÍA
+   ============================================================ */
+const SY=["ka","mo","lu","pi","zu","ta","bo","ne","ri","fa","chi","mu","ae","sol","ny","vex","or","ith"];
+function genName(){
+  let n=pk(SY)+pk(SY)+(Math.random()<.55?pk(SY):"");
+  return n.charAt(0).toUpperCase()+n.slice(1);
+}
+function award(id){
+  if(G.ach[id])return false;
+  const a=ACHIEVEMENTS.find(x=>x.id===id);
+  if(!a)return false;
+  G.ach[id]=Date.now();
+  save();
+  toast(`🏆 <b>Logro:</b> ${esc(a.name)}`);
+  return true;
+}
+function addXP(x){
+  x=Math.max(0,Number(x)||0);
+  const beforeSlots=slotsN();
+  G.xp+=x;
+  let up=false;
+  while(G.xp>=need(G.lv)){G.xp-=need(G.lv);G.lv++;up=true}
+  const afterSlots=slotsN();
+  if(up){
+    toast(`🎉 <b>¡Nivel ${G.lv}!</b> ${afterSlots>beforeSlots?"Nuevo espacio en el santuario.":""}`);
+    const [cx,cy]=cen();
+    burst(cx,cy,"✦",18);
+    sparkle(cx,cy,"#ffd166",24);
+    if(G.lv>=10)award("lvl10");
+  }
+  hud();
+}
+function addCreature(el,r){
+  const k=el+"_"+r;
+  const now=Date.now();
+  const existing=G.col[k];
+  const isNew=!existing||existing.n<=0;
+  if(isNew){
+    G.col[k]={el,r,name:genName(),n:1,t:now};
+  }else{
+    existing.n++;
+  }
+  if(!G.seen[k])G.seen[k]=now;
+  const xp=isNew?BALANCE.xp[r]:Math.ceil(BALANCE.xp[r]/2);
+  addXP(xp);
+  save();
+  return {k,isNew,xp};
+}
+
+/* Tirada única e independiente por spot. Sin normalizar ni alterar por ubicación. */
+function rollFind(){
+  const w=BALANCE.appearance;
+  let x=Math.random()*100;
+  if(x<w[0])return null;
+  x-=w[0];
+  let acc=0;
+  for(let r=0;r<BALANCE.captureBase.length;r++){
+    acc+=w[r+1];
+    if(x<acc)return {el:ri(E.length),r};
+  }
+  return {el:ri(E.length),r:4};
+}
+function unlockCost(i,rem){
+  rem=Math.max(0,Number(rem)||0);
+  if(rem<=0)return 0;
+  const total=BALANCE.restock[i]*1000;
+  const ref=BALANCE.unlockRef[i];
+  const proportional=Math.ceil(ref*Math.min(1,rem/total));
+  return Math.max(BALANCE.unlockMin[i],Math.min(ref,proportional));
+}
+function spotCost(i,attempt){
+  const idx=clamp(Math.floor(attempt),0,BALANCE.spotBase.length-1);
+  return Math.round(BALANCE.spotBase[idx]*BALANCE.spotMult[i]);
+}
+function captureChance(r,seconds,wrong){
+  const ratio=seconds/BALANCE.par[r];
+  let speed=BALANCE.capture.slow;
+  if(ratio<=BALANCE.speed.fastAt)speed=BALANCE.capture.fast;
+  else if(ratio<=BALANCE.speed.normalAt)speed=BALANCE.capture.normal;
+  const raw=BALANCE.captureBase[r]+speed+wrong*BALANCE.capture.wrong;
+  return clamp(Math.round(raw),BALANCE.capture.min,BALANCE.capture.max);
+}
+
+/* ============================================================
+   LEGADO ELEMENTAL
+   ============================================================ */
+function legacyStatus(){
+  const elements=E.map((name,el)=>{
+    const keys=ownedKeys().filter(k=>G.col[k].el===el);
+    keys.sort((a,b)=>G.col[b].r-G.col[a].r||G.col[b].n-G.col[a].n);
+    const best=keys[0]||null;
+    const rarities=[...new Set(keys.map(k=>G.col[k].r))].sort((a,b)=>a-b);
+    const count=keys.reduce((s,k)=>s+G.col[k].n,0);
+    return {el,name,ok:keys.length>0,best,count,rarities};
+  });
+  const rarities=R.map((name,r)=>{
+    const keys=ownedKeys().filter(k=>G.col[k].r===r);
+    const count=keys.reduce((s,k)=>s+G.col[k].n,0);
+    return {r,name,ok:keys.length>0,count};
+  });
+  const elementsOk=elements.filter(x=>x.ok).length;
+  const raritiesOk=rarities.filter(x=>x.ok).length;
+  const met=elementsOk===E.length&&raritiesOk===R.length;
+  const combos=ownedKeys().length;
+  return {elements,rarities,elementsOk,raritiesOk,met,combos,progress:elementsOk+raritiesOk,total:12};
+}
+let victoryShown=false;
+function checkVictory(){
+  const st=legacyStatus();
+  if(st.met&&!G.win){
+    G.win=true;
+    G.winAt=Date.now();
+    G.title="Maestro Elemental";
+    G.ach.legacy=G.winAt;
+    G.gold+=BALANCE.legacyReward.gold;
+    addXP(BALANCE.legacyReward.xp);
+    save();
+    hud();
+    setTimeout(showVictory,350);
+  }
+  return st;
+}
+function showVictory(){
+  if(victoryShown)return;
+  victoryShown=true;
+  if(isModalOpen())closeM();
+  const v=$("#victory");
+  v.innerHTML=`
+    <div class="victory-rays"></div>
+    <div class="victory-card">
+      <div class="victory-crest"><span>✦</span></div>
+      <p class="kicker" style="margin-bottom:6px">El Legado Elemental</p>
+      <h2>MAESTRO<br>ELEMENTAL</h2>
+      <p class="vsub">Has reunido una criatura de cada uno de los siete elementos y has mantenido viva la memoria de las cinco rarezas. Aetheria reconoce tu nombre.</p>
+      <div class="victory-reward"><span>🪙 +${fmtFull(BALANCE.legacyReward.gold)} oro</span><span>✦ +${fmtFull(BALANCE.legacyReward.xp)} XP</span></div>
+      <div class="victory-title">Título desbloqueado · Maestro Elemental</div>
+      <div class="modal-actions" style="margin-top:20px"><button class="btn gold" onclick="closeVictory()">Continuar jugando</button></div>
+    </div>`;
+  v.classList.add("open");
+  v.setAttribute("aria-hidden","false");
+  document.body.classList.add("modal-open");
+  const colors=["#ffd166","#ff8fb8","#6ee7ff","#9d7bff","#7bdc9d"];
+  for(let i=0;i<80;i++){
+    const c=document.createElement("i");
+    c.className="confetti";
+    c.style.left=(Math.random()*100)+"%";
+    c.style.background=pk(colors);
+    c.style.animationDuration=(2.8+Math.random()*2.6)+"s";
+    c.style.animationDelay=(Math.random()*1.2)+"s";
+    c.style.setProperty("--drift",(Math.random()*260-130)+"px");
+    c.style.width=(4+Math.random()*7)+"px";
+    c.style.height=(7+Math.random()*12)+"px";
+    v.appendChild(c);
+  }
+  try{localStorage.setItem(SAVE_KEY,JSON.stringify(G))}catch(e){}
+}
+function closeVictory(){
+  const v=$("#victory");
+  v.classList.remove("open");
+  v.setAttribute("aria-hidden","true");
+  if(!isModalOpen())document.body.classList.remove("modal-open");
+  hud();
+}
+
+/* ============================================================
+   EXPLORACIÓN
+   ============================================================ */
+function syncCycles(now=Date.now()){
+  let changed=false;
+  for(let i=0;i<LOC.length;i++){
+    const c=G.cycles[i];
+    if(G.cd[i]<=now&&c&&(c.used.length||c.done)){
+      G.cycles[i]={used:[],done:false};
+      changed=true;
+    }
+  }
+  return changed;
+}
+function enter(i){
+  if(!Number.isInteger(i)||i<0||i>=LOC.length)return;
+  syncCycles();
+  G.v=i;
+  save();
+  render();
+  window.scrollTo({top:0,behavior:"smooth"});
+}
+function unl(i){
+  const now=Date.now();
+  const rem=Math.max(0,G.cd[i]-now);
+  if(rem<=0)return enter(i);
+  const c=unlockCost(i,rem);
+  if(G.gold<c)return toast(`Necesitas ${fmtN(c)} 🪙 para acelerar este restock.`);
+  G.gold-=c;
+  G.cd[i]=0;
+  G.cycles[i]={used:[],done:false};
+  save();
+  hud();
+  toast(`⚡ Restock acelerado por ${fmtN(c)} 🪙`);
+  if(isModalOpen())closeM();
+  enter(i);
+}
+function search(k){
+  const i=G.v;
+  if(i===null||i===undefined||!Number.isInteger(i))return;
+  const now=Date.now();
+  syncCycles(now);
+  const cyc=currentCycle(i);
+  if(cyc.done)return toast("La visita a esta ubicación ya terminó. Espera al restock o aceléralo.");
+  if(cyc.used.includes(k))return toast("Ese punto ya fue explorado en esta visita.");
+  const rem=G.cd[i]-now;
+  let cost=0;
+  if(rem<=0){
+    cyc.used=[];
+    cyc.done=false;
+    G.cd[i]=now+BALANCE.restock[i]*1000;
+  }else{
+    const attempt=Math.max(1,cyc.used.length);
+    if(attempt>=3){
+      cyc.done=true;
+      save();render();
+      return toast("Has usado los tres puntos. Debes esperar el restock.");
+    }
+    /* El primer punto de cada visita es siempre gratuito, aunque el restock
+       ya estuviera en curso al recuperar una partida guardada. */
+    cost=cyc.used.length===0?0:spotCost(i,attempt);
+    if(cost>0){
+      if(G.gold<cost)return toast(`Necesitas ${fmtN(cost)} 🪙 para buscar en otro punto.`);
+      G.gold-=cost;
+      toast(`−${fmtN(cost)} 🪙 · punto ${cyc.used.length+1} de 3`);
+    }else{
+      toast(`✦ Primer punto gratis · 1 de 3`);
+    }
+  }
+  cyc.used.push(k);
+  G.found++;
+  if(G.found>=25)award("explorer");
+  const f=rollFind();
+  if(f){
+    cyc.done=true;
+    save();hud();render();
+    setTimeout(()=>showWild(f,k,i),220);
+  }else{
+    if(cyc.used.length>=3)cyc.done=true;
+    save();hud();render();
+    setTimeout(()=>showNoFind(i,k,cyc),220);
+  }
+}
+function showWild(f,k,i){
+  Q=null;
+  modal(`
+    <p class="kicker">Algo se mueve en ${esc(SPOTS[i][k].name)}</p>
+    <div class="wild-stage"><div class="wild-rings"></div>${sp(f.el,f.r,150)}</div>
+    <h2>¡Una criatura apareció!</h2>
+    <p><span class="tag" style="background:${RC[f.r]}">${R[f.r]}</span> <span class="tag dark">${E[f.el]}</span></p>
+    <p class="small">Supera <b>3 ejercicios de lógica proposicional</b>. Tu velocidad y tus aciertos decidirán la probabilidad de captura.</p>
+    <div class="modal-actions">
+      <button class="btn gold" onclick="startQ(${f.el},${f.r})">Aceptar la prueba</button>
+      <button class="btn ghost" onclick="closeM()">Retirarse</button>
+    </div>`);
+}
+function showNoFind(i,k,cyc){
+  const rem=Math.max(0,G.cd[i]-Date.now());
+  const left=3-cyc.used.length;
+  if(cyc.used.length>=3){
+    const c=unlockCost(i,rem);
+    modal(`
+      <p class="kicker">${esc(LOC[i].name)}</p>
+      <div class="wild-stage" style="font-size:62px">🍃</div>
+      <h3>Los tres puntos están agotados</h3>
+      <p>No encontraste ninguna criatura en esta visita. El restock termina en <b>${fmtTime(rem)}</b>.</p>
+      <p class="small">Puedes esperar al siguiente restock o acelerarlo por <b>${fmtN(c)} 🪙</b>.</p>
+      <div class="modal-actions">
+        <button class="btn gold" onclick="unl(${i})" ${G.gold<c?"disabled":""}>⚡ Acelerar por ${fmtN(c)} 🪙</button>
+        <button class="btn ghost" onclick="closeM()">Esperar</button>
+      </div>`);
+    return;
+  }
+  const nextCost=spotCost(i,cyc.used.length);
+  modal(`
+    <p class="kicker">${esc(SPOTS[i][k].name)}</p>
+    <div class="wild-stage" style="font-size:62px">🍃</div>
+    <h3>Ninguna criatura aquí</h3>
+    <p>El punto está vacío. Te quedan <b>${left}</b> ${left===1?"punto":"puntos"} en esta visita.</p>
+    <p class="small">El siguiente intento cuesta <b>${fmtN(nextCost)} 🪙</b>. No puedes repetir el punto que ya exploraste.</p>
+    <div class="modal-actions">
+      <button class="btn" onclick="closeM()">Elegir otro punto</button>
+    </div>`);
+}
+
+/* ============================================================
+   LÓGICA PROPOSICIONAL (corrección matemática preservada)
+   ============================================================ */
+const OPS=["∧","∨","→","↔"];
+const FN={"∧":(a,b)=>a&&b,"∨":(a,b)=>a||b,"→":(a,b)=>!a||b,"↔":(a,b)=>a===b};
+const NM={"¬":"Negación","∧":"Conjunción","∨":"Disyunción","→":"Implicación","↔":"Coimplicación"};
+const MN={"¬":"No p","∧":"p y q","∨":"p o q","→":"Si p, entonces q","↔":"p si y solo si q"};
+const vr=n=>({t:"v",n});
+const ng=x=>({t:"n",x});
+const bn=(o,l,r)=>({t:"b",o,l,r});
+const ts=n=>n.t==="v"?n.n:n.t==="n"?"¬"+ts(n.x):"("+ts(n.l)+n.o+ts(n.r)+")";
+const ev=(n,e)=>n.t==="v"?e[n.n]:n.t==="n"?!ev(n.x,e):FN[n.o](ev(n.l,e),ev(n.r,e));
+const gen=(d,vs)=>d?bn(pk(OPS),gen(d-1,vs),gen(d-1,vs)):(Math.random()<.3?ng(vr(pk(vs))):vr(pk(vs)));
+const rows=vs=>{let o=[{}];vs.forEach(v=>{o=o.flatMap(e=>[{...e,[v]:true},{...e,[v]:false}])});return o};
+const vf=b=>b?"V":"F";
+const VF=["Verdadero","Falso"];
+
+/* Cada pregunta tiene exactamente una respuesta correcta. */
+function mk(r){
+  const vs=r<2?["p","q"]:["p","q","r"];
+  const keys=Object.keys(NM);
+  if(r===0){
+    const k=ri(3),s=pk(keys);
+    if(k===0){
+      const w=shuf(keys.filter(x=>x!==s)).slice(0,3).concat(s);
+      const o=shuf(w);
+      return {q:`¿Cómo se llama el símbolo <code>${s}</code>?`,o:o.map(x=>NM[x]),a:o.indexOf(s)};
+    }
+    if(k===1){
+      const w=shuf(keys.filter(x=>x!==s)).slice(0,3).concat(s);
+      const o=shuf(w);
+      return {q:`¿Qué símbolo representa «${MN[s]}»?`,o,a:o.indexOf(s)};
+    }
+    const p=Math.random()<.5;
+    return {q:`Si <code>p</code> es <b>${vf(p)}</b>, ¿cuál es el valor de <code>¬p</code>?`,o:VF,a:p?1:0};
+  }
+  if(r<3){
+    const t=gen(r===1?1:2,vs);
+    const e={};
+    vs.forEach(v=>e[v]=Math.random()<.5);
+    const a=ev(t,e);
+    return {q:`Con ${vs.map(v=>`<code>${v}</code> = <b>${vf(e[v])}</b>`).join(", ")}, ¿cuál es el valor de <code>${ts(t)}</code>?`,o:VF,a:a?0:1};
+  }
+  if(r===3){
+    const t=gen(2,["p","q"]);
+    const col=rows(["p","q"]).map(e=>ev(t,e));
+    const n=col.filter(x=>x).length;
+    return {q:`En la tabla de verdad de <code>${ts(t)}</code> (filas <code>pq</code>: VV, VF, FV, FF), ¿cuántas filas dan V?`,o:["0","1","2","3","4"],a:n,ex:"Columna: "+col.map(vf).join(" ")};
+  }
+  const X=gen(ri(2),["p","q"]),Y=gen(ri(2),["p","q"]);
+  const L=[
+    [ng(bn("∧",X,Y)),bn("∨",ng(X),ng(Y))],
+    [bn("→",X,Y),bn("∨",ng(X),Y)],
+    [bn("→",X,Y),bn("→",ng(Y),ng(X))],
+    [bn("↔",X,Y),bn("∧",bn("→",X,Y),bn("→",Y,X))],
+    [ng(bn("∨",X,Y)),bn("∧",ng(X),ng(Y))],
+    [bn("→",X,Y),bn("→",Y,X)],
+    [ng(bn("∧",X,Y)),bn("∧",ng(X),ng(Y))],
+    [ng(bn("∨",X,Y)),bn("∨",ng(X),ng(Y))],
+    [bn("→",X,Y),bn("∧",ng(X),Y)]
+  ];
+  let [A,B]=pk(L);
+  if(Math.random()<.5)[A,B]=[B,A];
+  const rw=rows(["p","q"]);
+  const ca=rw.map(e=>ev(A,e)),cb=rw.map(e=>ev(B,e));
+  const eq=ca.every((x,i)=>x===cb[i]);
+  return {q:`¿Son lógicamente equivalentes <code>${ts(A)}</code> y <code>${ts(B)}</code>?`,o:["Sí, son equivalentes","No son equivalentes"],a:eq?0:1,ex:`(${ca.map(vf).join("")} vs ${cb.map(vf).join("")})`};
+}
+function makeQuestions(r){
+  const out=[];
+  let guard=0;
+  while(out.length<3&&guard++<80){
+    const q=mk(r);
+    if(!out.some(x=>x.q===q.q))out.push(q);
+  }
+  while(out.length<3)out.push(mk(r));
+  return out;
+}
+
+/* ============================================================
+   PRUEBA Y CAPTURA
+   ============================================================ */
+function startQ(el,r){
+  Q={el,r,qs:makeQuestions(r),i:0,w:0,t0:Date.now(),lock:false,active:true,done:false};
+  qz();
+}
+function qz(){
+  if(!Q)return;
+  const q=Q.qs[Q.i];
+  modal(`
+    <div class="quiz-top">
+      <span>Ejercicio <b>${Q.i+1}</b>/3 · ⏱ <b id="qt">0s</b></span>
+      <div class="quiz-dots">${[0,1,2].map(i=>`<i class="${i<=Q.i?"on":""}"></i>`).join("")}</div>
+    </div>
+    <div class="quiz-q">${q.q}</div>
+    <div class="opts">${q.o.map((o,i)=>`<button onclick="ans(${i})">${o}</button>`).join("")}</div>
+    <div id="fb"></div>`);
+}
+function ans(i){
+  if(!Q||Q.lock)return;
+  Q.lock=true;
+  const q=Q.qs[Q.i];
+  const ok=i===q.a;
+  if(!ok)Q.w++;
+  $$(".opts button").forEach((b,idx)=>{
+    b.disabled=true;
+    if(idx===q.a){b.style.borderColor="#7bdc9d";b.style.background="#7bdc9d1a"}
+    else if(idx===i){b.style.borderColor="#ff718d";b.style.background="#ff718d14"}
+  });
+  const fb=$("#fb");
+  fb.innerHTML=`<div class="feedback ${ok?"ok":"bad"}">${ok?"✅ <b>¡Correcto!</b>":"❌ <b>Incorrecto.</b> La respuesta correcta es <b>"+q.o[q.a]+"</b>"}${q.ex?"<br><span class='small'>"+q.ex+"</span>":""}</div>
+    <div class="modal-actions"><button class="btn" onclick="nextQ()">Continuar</button></div>`;
+}
+function nextQ(){
+  if(!Q)return;
+  Q.i++;
+  if(Q.i<3){Q.lock=false;return qz()}
+  finishQuiz();
+}
+function finishQuiz(){
+  if(!Q)return;
+  Q.t=(Date.now()-Q.t0)/1000;
+  const ratio=Q.t/BALANCE.par[Q.r];
+  const fast=ratio<=BALANCE.speed.fastAt;
+  const normal=!fast&&ratio<=BALANCE.speed.normalAt;
+  const speedLabel=fast?"muy rápido":normal?"en tiempo normal":"lentamente";
+  const speedValue=fast?BALANCE.capture.fast:normal?BALANCE.capture.normal:BALANCE.capture.slow;
+  const base=BALANCE.captureBase[Q.r];
+  const wrongPenalty=Q.w*Math.abs(BALANCE.capture.wrong);
+  const chance=captureChance(Q.r,Q.t,Q.w);
+  Q.p=chance/100;
+  Q.active=false;
+  Q.done=true;
+  modal(`
+    <p class="kicker">Resultado de la prueba</p>
+    ${sp(Q.el,Q.r,104)}
+    <h2>${chance}% de captura</h2>
+    <div class="prob-bar"><i style="width:${chance}%"></i></div>
+    <div class="result-grid">
+      <div class="result-cell"><small>Tiempo</small><b>${Q.t.toFixed(1)}s</b></div>
+      <div class="result-cell"><small>Aciertos</small><b>${3-Q.w}/3</b></div>
+      <div class="result-cell"><small>Rareza</small><b style="color:${RC[Q.r]}">${R[Q.r]}</b></div>
+    </div>
+    <p class="small">Base ${base}% · Rendimiento ${speedValue>0?"+":""}${speedValue}% (${speedLabel}) · Errores −${wrongPenalty}%<br>
+    Límite de captura: ${BALANCE.capture.min}%–${BALANCE.capture.max}%.</p>
+    <div class="modal-actions"><button class="btn gold" onclick="throwB()">¡Intentar captura!</button></div>`);
+}
+function throwB(){
+  if(!Q)return;
+  const chance=Q.p;
+  modal(`<p class="kicker">Lanzando el vínculo elemental</p><div class="throw-stage spin">🔮</div><h3>Capturando...</h3><p class="small">Probabilidad: <b>${Math.round(chance*100)}%</b></p>`);
+  setTimeout(()=>{
+    if(Math.random()<chance){
+      const c=addCreature(Q.el,Q.r);
+      award("first");
+      const [cx,cy]=cen();
+      burst(cx,cy,"✦",18);
+      sparkle(cx,cy,RC[Q.r],30);
+      modal(`
+        <p class="kicker">Vínculo establecido</p>
+        ${sp(Q.el,Q.r,140)}
+        <h2>${esc(G.col[c.k].name)}</h2>
+        <p><span class="tag" style="background:${RC[Q.r]}">${R[Q.r]}</span> <span class="tag dark">${E[Q.el]}</span>${c.isNew?" · <b>¡NUEVA!</b>":""}</p>
+        <p>+${c.xp} XP</p>
+        <div class="modal-actions"><button class="btn gold" onclick="closeM();render()">Continuar</button></div>`);
+      setTimeout(checkVictory,700);
+    }else{
+      modal(`<p class="kicker">El vínculo se rompió</p><div class="throw-stage">💨</div><h3>¡Se escapó!</h3><p>La criatura huyó. Esta visita ha terminado; vuelve tras el restock para intentarlo de nuevo.</p><div class="modal-actions"><button class="btn ghost" onclick="closeM();render()">Cerrar</button></div>`);
+    }
+  },1450);
+}
+
+/* ============================================================
+   SANTUARIO / FUSIÓN
+   ============================================================ */
+function place(slotIndex){
+  const ks=Object.keys(G.col).filter(k=>avail(k)>0);
+  modal(`<h3>Elegir criatura</h3>
+    <p class="small">Las criaturas colocadas producen oro pasivo. Los espacios se desbloquean con el nivel.</p>
+    ${ks.length?ks.map(k=>{
+      const c=G.col[k];
+      return `<div class="panel" style="margin:7px 0;display:flex;align-items:center;gap:9px;justify-content:space-between;padding:9px 11px">
+        ${sp(c.el,c.r,58)}
+        <div style="text-align:left;flex:1"><b>${esc(c.name)}</b><br><span class="small">${R[c.r]} · ${rate1(k).toFixed(2)} 🪙/s · libre x${avail(k)}</span></div>
+        <button class="btn sm gold" onclick="put('${k}')">Colocar</button>
+      </div>`;
+    }).join(""):"<p>No tienes criaturas disponibles.</p>"}
+    <div class="modal-actions"><button class="btn ghost" onclick="closeM()">Cerrar</button></div>`,true);
+}
+function put(k){
+  if(!G.col[k]||avail(k)<1)return;
+  if(G.slots.length>=slotsN())return toast("No queda espacio libre. Sube de nivel para desbloquear más.");
+  tick(true);
+  G.slots.push(k);
+  save();
+  if(isModalOpen())closeM();
+  render();
+  toast(`🏯 ${esc(G.col[k].name)} ahora produce ${rate1(k).toFixed(2)} 🪙/s.`);
+}
+function take(i){
+  if(i<0||i>=G.slots.length)return;
+  tick(true);
+  const k=G.slots[i];
+  G.slots.splice(i,1);
+  save();
+  render();
+  if(k&&G.col[k])toast(`↩ ${esc(G.col[k].name)} vuelve a tu colección.`);
+}
+function collect(e){
+  tick(true);
+  const g=Math.floor(G.pend);
+  if(g<1)return toast("Aún no hay oro acumulado.");
+  G.gold+=g;
+  G.pend-=g;
+  save();
+  hud();
+  render();
+  const x=(e&&e.clientX)||innerWidth/2;
+  const y=(e&&e.clientY)||innerHeight/2;
+  burst(x,y,"🪙",9);
+  toast(`+${fmtN(g)} 🪙 recogidos`);
+}
+function fuse(k){
+  const c=G.col[k];
+  if(!c||c.r>=4||avail(k)<5)return toast("No tienes 5 criaturas libres de esa combinación.");
+  if(!confirm(`Se consumirán 5 criaturas ${E[c.el]} ${R[c.r]}. ¿Continuar con la fusión?`))return;
+  c.n-=5;
+  if(c.n<=0)delete G.col[k];
+  /* La fusión se resuelve y guarda de forma atómica antes de la animación:
+     cerrar el navegador a mitad de la animación no puede consumir criaturas
+     sin entregar el resultado. */
+  const fused=addCreature(c.el,c.r+1);
+  award("fusion");
+  save();
+  modal(`<p class="kicker">Altar de fusión</p><div class="throw-stage spin">✨</div><h3>Fusionando...</h3>`);
+  setTimeout(()=>{
+    const x=fused;
+    render();
+    modal(`
+      <p class="kicker">El altar ha hablado</p>
+      ${sp(c.el,c.r+1,138)}
+      <h3>¡Fusión completada!</h3>
+      <p><b>${esc(G.col[x.k].name)}</b><br><span class="tag" style="background:${RC[c.r+1]}">${R[c.r+1]}</span> <span class="tag dark">${E[c.el]}</span></p>
+      <p>+${x.xp} XP</p>
+      <div class="modal-actions"><button class="btn gold" onclick="closeM();render()">Genial</button></div>`);
+    setTimeout(checkVictory,800);
+  },1400);
+}
+
+/* ============================================================
+   HUD / NAVEGACIÓN
+   ============================================================ */
+const TABS=[["map","🗺️ Mapa"],["col","📚 Colección"],["best","📖 Bestiario"],["gen","🏯 Santuario"],["alt","🔮 Altar"],["prof","👤 Perfil"]];
+function setTab(t){tab=t;G.v=null;render();window.scrollTo({top:0,behavior:"smooth"})}
+function goLegacy(){
+  G.v=null;tab="prof";render();
+  setTimeout(()=>{const el=$("#legacy");if(el)el.scrollIntoView({behavior:"smooth",block:"start"})},100);
+}
+function hud(){
+  const lv=$("#hl");if(lv)lv.textContent=G.lv;
+  const lv2=$("#hlv2");if(lv2)lv2.textContent=G.lv;
+  const hx=$("#hx");if(hx)hx.style.width=Math.min(100,(G.xp/need(G.lv))*100)+"%";
+  const ht=$("#ht");if(ht)ht.textContent=`${fmtN(G.xp)} / ${fmtN(need(G.lv))} XP`;
+  const hg=$("#hg");if(hg)hg.textContent=fmtN(G.gold);
+  const hd=$("#hd");if(hd)hd.textContent=`${seenCount()} / 35`;
+  const st=legacyStatus();
+  const hlg=$("#hlg");if(hlg)hlg.textContent=`${st.progress} / ${st.total}`;
+  const tb=$("#titleBadge");
+  if(tb){
+    if(G.win){tb.innerHTML="👑 Maestro Elemental";tb.title="Legado completado · ver progreso"}
+    else{tb.innerHTML="✦ Aprendiz elemental";tb.title="Ver El Legado Elemental"}
+  }
+}
+function render(){
+  syncCycles();
+  if(G.v!==null&&(!Number.isInteger(G.v)||G.v<0||G.v>=LOC.length))G.v=null;
+  const nav=$("#nav");
+  if(nav)nav.innerHTML=TABS.map(t=>`<button class="${t[0]===tab?"on":""}" onclick="setTab('${t[0]}')">${t[1]}</button>`).join("");
+  const views={map:vMap,col:vCol,best:vBest,gen:vGen,alt:vAlt,prof:vProf};
+  const V=views[tab]||vMap;
+  let h="";
+  try{h=V()}catch(e){console.error("Error de vista:",e);h=`<div class="panel"><h2>No se pudo mostrar esta sección</h2><p class="muted">Se ha registrado el error en la consola. Tus datos siguen guardados.</p><button class="btn" onclick="render()">Reintentar</button></div>`}
+  const main=$("#main");
+  if(main)main.innerHTML=h;
+  hud();
+  updateTimers();
+}
+function updateTimers(){
+  const now=Date.now();
+  $$("[data-timer]").forEach(el=>{
+    const i=Number(el.dataset.timer);
+    if(!Number.isInteger(i)||!LOC[i])return;
+    const rem=Math.max(0,G.cd[i]-now);
+    el.textContent=rem>0?fmtTime(rem):"Disponible";
+  });
+  $$("[data-unlock]").forEach(el=>{
+    const i=Number(el.dataset.unlock);
+    if(!Number.isInteger(i)||!LOC[i])return;
+    const rem=Math.max(0,G.cd[i]-now);
+    el.textContent=rem>0?fmtN(unlockCost(i,rem)):"0";
+  });
+  const qt=$("#qt");
+  if(qt&&Q&&Q.active&&!Q.done)qt.textContent=((Date.now()-Q.t0)/1000).toFixed(0)+"s";
+}
+
+/* ============================================================
+   VISTA: MAPA
+   ============================================================ */
+function vMap(){
+  if(G.v!==null)return vLoc();
+  const st=legacyStatus();
+  const n=Date.now();
+  return `<section class="view">
+    <div class="hero">
+      <div class="hero-content">
+        <div class="hero-copy">
+          <p class="kicker">Mapa de Aetheria · Nueve sellos</p>
+          <h2>El mundo respira.<br><span>Las criaturas despiertan.</span></h2>
+          <p class="lead">Explora nueve regiones únicas, provoca encuentros con una única tirada por punto y supera tres ejercicios de lógica para sellar el vínculo. Cada región guarda su propio ritmo de restock.</p>
+          <div class="hero-actions">
+            <button class="btn gold" onclick="goLegacy()">👑 Ver El Legado Elemental</button>
+            <button class="btn ghost" onclick="showHelp()">📜 Probabilidades y costes</button>
+          </div>
+        </div>
+        <div class="hero-stats">
+          <div class="hero-stat"><small>Bestiario</small><b>${seenCount()} / 35</b><span>descubrimientos históricos</span></div>
+          <div class="hero-stat"><small>Colección actual</small><b>${ownedTotal()}</b><span>${ownedKeys().length} combinaciones poseídas</span></div>
+          <div class="hero-stat"><small>Nivel</small><b>${G.lv}</b><span>${fmtN(G.xp)} / ${fmtN(need(G.lv))} XP</span></div>
+          <div class="hero-stat"><small>Legado</small><b>${st.progress} / ${st.total}</b><span>${st.elementsOk}/7 elementos · ${st.raritiesOk}/5 rarezas</span></div>
+        </div>
+      </div>
+    </div>
+    <div class="section-head"><h2>Los Nueve Sellos</h2><p>Elige una región disponible o acelera su restock.</p><div class="rule"></div><span class="chip">🕒 Los temporizadores siguen activos con el navegador cerrado</span></div>
+    <div class="map-grid">
+      ${LOC.map((l,i)=>{
+        const rem=Math.max(0,G.cd[i]-n);
+        const ready=rem<=0;
+        const cyc=currentCycle(i);
+        const status=ready?"Disponible":cyc.done?"Visita agotada":"Restock";
+        const statusClass=ready?"good":cyc.done?"bad":"warn";
+        return `<article class="location ${ready?"ready":""}">
+          <div class="loc-art">
+            ${scene(i)}
+            <div class="loc-num">${String(i+1).padStart(2,"0")}</div>
+            <div class="loc-state"><span class="tag ${statusClass}">${ready?"✦ "+status:status}</span></div>
+          </div>
+          <div class="loc-body">
+            <div class="loc-head"><div><h3>${esc(l.name)}</h3><div class="loc-region">${esc(l.region)}</div></div><div class="cycle-dots" title="Puntos usados en esta visita">${[0,1,2].map(k=>`<i class="${cyc.used.includes(k)?"used":""}"></i>`).join("")}</div></div>
+            <p class="loc-desc">${esc(l.desc)}</p>
+            <div class="loc-meta">
+              ${ready?`<span class="chip good">Exploración lista</span>`:`<span class="loc-timer">⏳ <b data-timer="${i}">${fmtTime(rem)}</b></span>`}
+              <span class="tiny">Restock ${fmtTime(BALANCE.restock[i]*1000)}</span>
+            </div>
+            <div class="loc-actions">
+              ${ready
+                ?`<button class="btn gold" onclick="enter(${i})">Explorar</button>`
+                :`<button class="btn ghost" onclick="unl(${i})">⚡ Acelerar · <span data-unlock="${i}">${fmtN(unlockCost(i,rem))}</span> 🪙</button>`}
+            </div>
+          </div>
+        </article>`;
+      }).join("")}
+    </div>
+    <div class="panel" style="margin-top:16px">
+      <div class="panel-title"><h3>Reglas de exploración</h3><span class="chip">Una tirada independiente por punto</span></div>
+      <div class="stats-grid">
+        <div class="mini-stat"><small>Primer punto</small><b>Gratis</b><span>por visita y restock</span></div>
+        <div class="mini-stat"><small>Segundo punto</small><b>30 🪙 base</b><span>aumenta en regiones avanzadas</span></div>
+        <div class="mini-stat"><small>Tercer punto</small><b>75 🪙 base</b><span>nunca se repite un punto</span></div>
+        <div class="mini-stat"><small>Encuentro</small><b>45% nada</b><span>30 / 15 / 7 / 2.5 / 0.5%</span></div>
+      </div>
+      <p class="small muted" style="margin:10px 0 0">Si aparece una criatura, la visita termina. Si no aparece, puedes pagar por otro punto. Al agotar los tres, deberás esperar el restock o acelerarlo.</p>
+    </div>
+  </section>`;
+}
+
+/* ============================================================
+   VISTA: UBICACIÓN
+   ============================================================ */
+function vLoc(){
+  const i=G.v;
+  if(!Number.isInteger(i)||!LOC[i])return vMap();
+  const l=LOC[i];
+  const now=Date.now();
+  const rem=Math.max(0,G.cd[i]-now);
+  const ready=rem<=0;
+  const cyc=currentCycle(i);
+  const used=cyc.used;
+  const closed=cyc.done;
+  const attempt=Math.max(1,used.length);
+  const freeSpot=used.length===0;
+  const nextCost=spotCost(i,attempt);
+  const nextLabel=ready||freeSpot?"Gratis":fmtN(nextCost)+" 🪙";
+  const accelerate=unlockCost(i,rem);
+  const statusTitle=closed?"Visita completada":ready?"Elige un punto":"Visita en curso";
+  const statusText=closed
+    ?`Has cerrado esta visita. El restock termina en ${fmtTime(rem)}.`
+    :ready||freeSpot
+      ?"Tu primer punto de esta visita es gratis. Solo hay una tirada por punto."
+      :`Ya exploraste ${used.length} ${used.length===1?"punto":"puntos"}. Puedes pagar por otro punto de esta misma visita.`;
+  return `<section class="view">
+    <div class="loc-hero">
+      <div class="loc-hero-top">
+        <button class="back-btn" onclick="backToMap()">← Volver al mapa</button>
+        <span class="tag ${closed?"bad":ready?"good":"warn"}" style="align-self:flex-start">${statusTitle}</span>
+      </div>
+      ${scene(i)}
+      <div class="loc-hero-overlay">
+        <p class="kicker">${esc(l.region)} · Región ${String(i+1).padStart(2,"0")}</p>
+        <h2>${esc(l.name)}</h2>
+        <p>${esc(l.desc)}</p>
+      </div>
+    </div>
+    <div class="panel">
+      <div class="panel-title"><div><h3>${ready?"Puntos de búsqueda":"Restock en curso"}</h3><p class="small muted" style="margin:4px 0 0">${statusText}</p></div><div style="text-align:right">${rem>0?`<span class="chip warn">⏳ <b data-timer="${i}">${fmtTime(rem)}</b></span>`:`<span class="chip good">Listo para explorar</span>`}<div class="small muted" style="margin-top:5px">Restock completo: ${fmtTime(BALANCE.restock[i]*1000)}</div></div></div>
+      ${ready||freeSpot?`<div class="chip good" style="margin-bottom:2px">✦ Primer punto gratis · después ${fmtN(spotCost(i,1))} 🪙 y ${fmtN(spotCost(i,2))} 🪙</div>`:`<div class="chip ${closed?"bad":"warn"}" style="margin-bottom:2px">${closed?"Los tres puntos están cerrados":"Puedes probar otro punto"} · siguiente intento ${closed?"—":nextLabel}</div>`}
+      <div class="spot-grid">
+        ${SPOTS[i].map((s,k)=>{
+          const isUsed=used.includes(k);
+          const can=!isUsed&&!closed;
+          let label="Explorar gratis";
+          let sub="Primer punto · gratis";
+          if(!ready&&!closed&&!freeSpot){
+            label=`Buscar · ${fmtN(nextCost)} 🪙`;
+            sub=`Intento ${used.length+1} de 3`;
+          }
+          if(closed){label="Visita cerrada";sub="Espera al restock"}
+          if(isUsed){label="Ya explorado";sub="No se puede repetir"}
+          return `<div class="spot ${isUsed?"used":""} ${closed?"locked":""}">
+            <div class="spot-icon">${s.icon}</div>
+            <h4>${esc(s.name)}</h4>
+            <p>${esc(s.desc)}</p>
+            <button class="btn ${can&&(ready||freeSpot)?"gold":can?"":""}" ${can?"":"disabled"} onclick="search(${k})">${label}</button>
+            <span class="tiny muted">${sub}</span>
+          </div>`;
+        }).join("")}
+      </div>
+    </div>
+    <div class="stats-grid" style="margin-top:16px">
+      <div class="mini-stat"><small>Puntos usados</small><b>${used.length} / 3</b><span>${used.length?used.map(k=>SPOTS[i][k].name).join(" · "):"Ninguno todavía"}</span></div>
+      <div class="mini-stat"><small>Segundo punto</small><b>${fmtN(spotCost(i,1))} 🪙</b><span>coste por intento</span></div>
+      <div class="mini-stat"><small>Tercer punto</small><b>${fmtN(spotCost(i,2))} 🪙</b><span>coste por intento</span></div>
+      <div class="mini-stat"><small>Acelerar restock</small><b>${rem>0?fmtN(accelerate)+" 🪙":"—"}</b><span>${rem>0?"precio proporcional al tiempo":"No hace falta"}</span></div>
+    </div>
+    <div class="panel" style="margin-top:16px">
+      <div class="panel-title"><h3>Probabilidades de esta región</h3><span class="chip">idénticas en las nueve regiones</span></div>
+      <div class="help-table-wrap">
+        <table class="help-table"><thead><tr><th>Resultado</th><th>Probabilidad</th></tr></thead><tbody>
+          <tr><td>Ninguna criatura</td><td>45%</td></tr>
+          <tr><td>Común</td><td>30%</td></tr>
+          <tr><td>Raro</td><td>15%</td></tr>
+          <tr><td>Épico</td><td>7%</td></tr>
+          <tr><td>Legendario</td><td>2.5%</td></tr>
+          <tr><td>Mítico</td><td>0.5%</td></tr>
+        </tbody></table>
+      </div>
+      ${rem>0?`<button class="btn ghost sm" onclick="unl(${i})">⚡ Acelerar restock por ${fmtN(accelerate)} 🪙</button>`:""}
+    </div>
+  </section>`;
+}
+
+/* ============================================================
+   VISTA: COLECCIÓN
+   ============================================================ */
+function setFilter(k,v){F[k]=v;render()}
+function clearFilters(){F={e:"",r:"",m:""};render()}
+function vCol(){
+  const ks=Object.keys(G.col).filter(k=>{
+    const c=G.col[k];if(!c||c.n<=0)return false;
+    return (F.e===""||String(c.el)===String(F.e))&&
+           (F.r===""||String(c.r)===String(F.r))&&
+           (F.m!=="rep"||c.n>1)&&
+           (F.m!=="as"||G.slots.includes(k));
+  }).sort((a,b)=>G.col[b].r-G.col[a].r||G.col[a].el-G.col[b].el||G.col[b].n-G.col[a].n);
+  const total=ownedTotal();
+  const unique=ownedKeys().length;
+  const free=ownedKeys().reduce((a,k)=>a+avail(k),0);
+  return `<section class="view">
+    <div class="section-head"><h2>Colección</h2><p>Las criaturas que posees ahora mismo.</p><div class="rule"></div><span class="chip">${unique}/35 combinaciones</span></div>
+    <div class="stats-grid">
+      <div class="mini-stat"><small>Criaturas actuales</small><b>${fmtN(total)}</b><span>${unique} combinaciones únicas</span></div>
+      <div class="mini-stat"><small>Libres</small><b>${fmtN(free)}</b><span>disponibles para fusionar</span></div>
+      <div class="mini-stat"><small>En santuario</small><b>${G.slots.length}/${slotsN()}</b><span>${rate().toFixed(2)} 🪙/s</span></div>
+      <div class="mini-stat"><small>Bestiario</small><b>${seenCount()}/35</b><span>descubrimientos históricos</span></div>
+    </div>
+    <div class="panel">
+      <div class="filters">
+        <select onchange="setFilter('e',this.value)" aria-label="Filtrar por elemento"><option value="">Todos los elementos</option>${E.map((e,i)=>`<option value="${i}" ${String(F.e)===String(i)?"selected":""}>${EGLYPH[i]} ${e}</option>`).join("")}</select>
+        <select onchange="setFilter('r',this.value)" aria-label="Filtrar por rareza"><option value="">Todas las rarezas</option>${R.map((e,i)=>`<option value="${i}" ${String(F.r)===String(i)?"selected":""}>${RGLYPH[i]} ${e}</option>`).join("")}</select>
+        <select onchange="setFilter('m',this.value)" aria-label="Filtrar por estado"><option value="">Todas</option><option value="rep" ${F.m==="rep"?"selected":""}>Repetidas</option><option value="as" ${F.m==="as"?"selected":""}>En santuario</option></select>
+        <span class="chip">${ks.length} resultado${ks.length===1?"":"s"}</span>
+        ${(F.e!==""||F.r!==""||F.m!=="")?`<button class="btn ghost sm" onclick="clearFilters()">Limpiar filtros</button>`:""}
+      </div>
+      <div class="collection-grid">
+        ${ks.map(k=>{
+          const c=G.col[k];
+          return `<article class="crt-card">
+            <span class="owned-badge">x${c.n}</span>
+            <button class="creature-hit" onclick="showCreature('${k}')" aria-label="Ver detalles de ${esc(c.name)}">${sp(c.el,c.r,92)}</button>
+            <h3>${esc(c.name)}</h3>
+            <div class="crt-tags"><span class="tag" style="background:${RC[c.r]}">${R[c.r]}</span><span class="tag dark">${E[c.el]}</span>${G.slots.includes(k)?`<span class="tag dark">🏯</span>`:""}</div>
+            <div class="meta">x${c.n} · ${avail(k)} libre${avail(k)===1?"":"s"}<br>${rate1(k).toFixed(2)} 🪙/s por unidad</div>
+          </article>`;
+        }).join("")||`<div class="empty-state" style="grid-column:1/-1"><div style="font-size:42px">🪶</div><p>${unique?"Ninguna criatura coincide con estos filtros.":"Aún no hay criaturas en tu colección. ¡Explora el mapa!"}</p></div>`}
+      </div>
+    </div>
+  </section>`;
+}
+function showCreature(k){
+  const c=G.col[k];if(!c)return;
+  const free=avail(k);
+  const inSanctuary=G.slots.includes(k);
+  const idx=G.slots.indexOf(k);
+  modal(`
+    <p class="kicker">${E[c.el]} · ${R[c.r]}</p>
+    ${sp(c.el,c.r,152)}
+    <h2>${esc(c.name)}</h2>
+    <p class="small">${esc(ELORE[c.el])}</p>
+    <div class="result-grid">
+      <div class="result-cell"><small>Poseídas</small><b>${c.n}</b></div>
+      <div class="result-cell"><small>Libres</small><b>${free}</b></div>
+      <div class="result-cell"><small>Producción</small><b>${rate1(k).toFixed(2)}</b></div>
+    </div>
+    <p class="small">${inSanctuary?"🏯 Está en el santuario y cuenta para el Legado.":"Disponible en el inventario."}${c.n>1?" Se fusionan 5 idénticas.":""}</p>
+    <details style="text-align:left;margin:10px 0;color:#b9c2e6;font-size:11px"><summary>Ficha de descubrimiento</summary><p>Descubierta el ${new Date(c.t).toLocaleString("es-ES")}. Registro histórico: ${G.seen[k]?new Date(G.seen[k]).toLocaleString("es-ES"):"—"}.</p></details>
+    <div class="modal-actions">
+      ${free>0&&G.slots.length<slotsN()?`<button class="btn gold" onclick="put('${k}')">Colocar en santuario</button>`:""}
+      ${inSanctuary?`<button class="btn ghost" onclick="take(${idx});closeM()">Retirar del santuario</button>`:""}
+      <button class="btn ghost" onclick="closeM()">Cerrar</button>
+    </div>`,true);
+}
+
+/* ============================================================
+   VISTA: BESTIARIO (histórico)
+   ============================================================ */
+function vBest(){
+  const seen=seenCount();
+  return `<section class="view">
+    <div class="section-head"><h2>Bestiario</h2><p>35 combinaciones de elemento y rareza. El registro histórico no se pierde al fusionar.</p><div class="rule"></div><span class="chip">${seen}/35</span></div>
+    <div class="stats-grid">
+      <div class="mini-stat"><small>Descubiertas</small><b>${seen}/35</b><span>${Math.round(seen/35*100)}% del bestiario</span></div>
+      <div class="mini-stat"><small>Presentes ahora</small><b>${ownedKeys().length}/35</b><span>combinaciones en inventario</span></div>
+      <div class="mini-stat"><small>Criaturas totales</small><b>${fmtN(ownedTotal())}</b><span>incluye santuario</span></div>
+      <div class="mini-stat"><small>Rarezas vistas</small><b>${R.filter((_,r)=>ownedKeys().some(k=>G.col[k].r===r)).length}/5</b><span>en la colección actual</span></div>
+    </div>
+    <div class="panel">
+      <div class="bestiary-scroll">
+        <div class="bestiary-matrix">
+          <div class="bm-head" style="justify-content:flex-start">Elemento</div>
+          ${R.map((name,r)=>`<div class="bm-head"><span style="color:${RC[r]}">${RGLYPH[r]}</span> ${name}</div>`).join("")}
+          ${E.map((ename,el)=>{
+            const rowCount=ownedKeys().filter(k=>G.col[k].el===el).length;
+            return `<div class="bm-rowhead"><span class="bm-glyph" style="color:${EC[el]}">${EGLYPH[el]}</span><div><b>${ename}</b><small>${rowCount}/5 presentes</small></div></div>`+
+              R.map((rname,r)=>{
+                const k=el+"_"+r;
+                const discovered=!!G.seen[k];
+                const current=G.col[k]&&G.col[k].n>0;
+                const count=current?G.col[k].n:0;
+                const name=current?G.col[k].name:`${E[el]} ${R[r]}`;
+                return `<div class="bm-cell ${discovered?"found":""}" title="${discovered?(current?esc(name)+" · x"+count:"Registrada históricamente"):"Aún no descubierta"}" ${current?`onclick="showCreature('${k}')" style="cursor:pointer"`:discovered?`onclick="toast('Registrada en el bestiario, pero ya no está en tu colección actual.')" style="cursor:help"`:""}>
+                  ${discovered?`<div class="${current?"":"silhouette"}" style="opacity:${current?1:.6}">${sp(el,r,64,{quiet:true})}</div>`:`<div class="silhouette" style="opacity:.32">${sp(el,r,64,{quiet:true})}</div>`}
+                  ${count?`<span class="bm-count">x${count}</span>`:""}
+                  ${discovered?`<span class="bm-name">${esc(name)}</span>`:`<span class="bm-lock">🔒</span>`}
+                </div>`;
+              }).join("");
+          }).join("")}
+        </div>
+      </div>
+      <p class="small muted" style="margin-top:10px">Las siluetas oscuras son combinaciones sin descubrir. Las criaturas consumidas en fusiones permanecen aquí como registro histórico, pero no cuentan para El Legado Elemental.</p>
+    </div>
+  </section>`;
+}
+
+/* ============================================================
+   VISTA: SANTUARIO
+   ============================================================ */
+function vGen(){
+  const cap=slotsN();
+  const slots=[];
+  for(let i=0;i<MAXS;i++){
+    if(i>=cap){
+      slots.push(`<div class="slot locked"><div style="font-size:26px">🔒</div><div class="slot-level">Nivel ${1+3*i}</div><div class="small muted">Espacio bloqueado</div></div>`);
+    }else if(G.slots[i]){
+      const k=G.slots[i],c=G.col[k];
+      if(!c){G.slots.splice(i,1);i--;continue}
+      slots.push(`<div class="slot filled">
+        <button class="creature-hit" onclick="showCreature('${k}')">${sp(c.el,c.r,76)}</button>
+        <h4>${esc(c.name)}</h4>
+        <div class="sm2">${R[c.r]} · ${E[c.el]}</div>
+        <div class="sm2" style="color:#ffe0a6">${rate1(k).toFixed(2)} 🪙/s</div>
+        <button class="btn ghost sm" onclick="take(${i})">Retirar</button>
+      </div>`);
+    }else{
+      slots.push(`<div class="slot"><div style="font-size:31px;opacity:.35">✦</div><div class="small muted">Espacio vacío</div><button class="btn gold sm" onclick="place(${i})">Colocar criatura</button></div>`);
+    }
+  }
+  return `<section class="view">
+    <div class="section-head"><h2>Santuario</h2><p>Las criaturas colocadas producen oro incluso con el navegador cerrado.</p><div class="rule"></div><span class="chip">${G.slots.length}/${cap} espacios</span></div>
+    <div class="sanctuary-status">
+      <div><small class="tiny muted">PRODUCCIÓN TOTAL</small><div class="income-big">${rate().toFixed(2)} 🪙/s</div></div>
+      <div style="flex:1;min-width:160px"><small class="tiny muted">ORO ACUMULADO SIN RECOGER</small><div class="income-big" style="font-size:21px" id="pe">${fmtN(Math.floor(G.pend))}</div></div>
+      <button class="btn gold" onclick="collect(event)">🪙 Recoger oro</button>
+    </div>
+    <div class="panel">
+      <div class="panel-title"><h3>Espacios del santuario</h3><span class="chip">${G.slots.length} ocupados · ${cap-G.slots.length} libres</span></div>
+      <div class="sanctuary-grid">${slots.join("")}</div>
+      <p class="small muted" style="margin:12px 0 0">Se desbloquea un espacio en los niveles 1, 4, 7, 10, 13, 16 y 19. La producción de cada criatura depende de su rareza y elemento.</p>
+    </div>
+  </section>`;
+}
+
+/* ============================================================
+   VISTA: ALTAR DE FUSIÓN
+   ============================================================ */
+function vAlt(){
+  const ks=Object.keys(G.col).filter(k=>G.col[k]&&G.col[k].r<4).sort((a,b)=>G.col[a].r-G.col[b].r||G.col[a].el-G.col[b].el);
+  return `<section class="view">
+    <div class="altar-banner">
+      <div class="rune">✦</div>
+      <h2>Altar de Fusión</h2>
+      <p>Cinco criaturas idénticas —mismo elemento y misma rareza— se funden en una sola criatura de la rareza superior. Las criaturas colocadas en el santuario no se consumen.</p>
+    </div>
+    <div class="section-head"><h2>Combinaciones posibles</h2><p>Solo cuentan las criaturas libres del inventario.</p><div class="rule"></div><span class="chip">${ks.length} combinaciones</span></div>
+    <div class="fusion-grid">
+      ${ks.map(k=>{
+        const c=G.col[k],a=avail(k);
+        return `<div class="fusion-card">
+          ${sp(c.el,c.r,82)}
+          <h4>${E[c.el]} ${R[c.r]}</h4>
+          <div class="fusion-orbs">${[0,1,2,3,4].map(i=>`<i class="${i<a?"on":""}" style="--c:${RC[c.r]}"></i>`).join("")}</div>
+          <div class="needs">Libres: <b>${a}/5</b>${G.slots.includes(k)?" · hay copias en santuario":""}</div>
+          <button class="btn ${a>=5?"gold":""}" ${a>=5?"":"disabled"} onclick="fuse('${k}')">Fusionar → ${R[c.r+1]}</button>
+        </div>`;
+      }).join("")||`<div class="empty-state" style="grid-column:1/-1"><div style="font-size:42px">🔮</div><p>Consigue criaturas para empezar a fusionar.</p></div>`}
+    </div>
+  </section>`;
+}
+
+/* ============================================================
+   VISTA: PERFIL + LEGADO
+   ============================================================ */
+function legacyBlock(){
+  const st=legacyStatus();
+  const pct=Math.round((st.progress/st.total)*100);
+  return `<section class="legacy-section" id="legacy">
+    <div class="legacy-head">
+      <div style="flex:1;min-width:220px">
+        <p class="kicker">Objetivo definitivo</p>
+        <h2>EL LEGADO <span>ELEMENTAL</span></h2>
+        <p class="muted" style="margin:5px 0 0;font-size:12px;line-height:1.55">Ten simultáneamente al menos una criatura de cada elemento y una criatura de cada rareza. Deben estar en tu colección actual o en el santuario; las consumidas en fusiones no cuentan.</p>
+        <div class="small" style="margin-top:7px"><span class="chip">🏯 ${G.slots.length} en santuario</span> <span class="chip">📚 ${ownedTotal()} criaturas actuales</span></div>
+      </div>
+      <div class="legacy-progress-ring" style="--p:${pct}"><span>${st.progress}/${st.total}</span></div>
+    </div>
+    ${G.win?`<div class="sealed-banner">👑 <span>Legado sellado · Título «Maestro Elemental» desbloqueado permanentemente.</span></div>`:""}
+    <div class="legacy-grid">
+      ${st.elements.map(x=>{
+        if(x.ok){
+          const c=G.col[x.best];
+          return `<div class="legacy-slot done">
+            <div class="legacy-glyph" style="color:${EC[x.el]}">${EGLYPH[x.el]}</div>
+            <h4>${x.name}</h4>
+            <div class="legacy-creature">${sp(c.el,c.r,72)}</div>
+            <div class="legacy-name"><b>${esc(c.name)}</b><br><span style="color:${RC[c.r]}">${R[c.r]}</span> · x${x.count}</div>
+            <div class="mini-pips" title="Rarezas de ${x.name} que posees">${R.map((_,r)=>`<i class="${x.rarities.includes(r)?"on":""}"></i>`).join("")}</div>
+          </div>`;
+        }
+        return `<div class="legacy-slot">
+          <div class="legacy-glyph">${EGLYPH[x.el]}</div>
+          <h4>${x.name}</h4>
+          <div class="legacy-creature"><div class="silhouette" style="opacity:.4">${sp(x.el,0,70,{quiet:true})}</div></div>
+          <div class="legacy-name muted">Por descubrir</div>
+          <div class="pending">Pendiente</div>
+        </div>`;
+      }).join("")}
+    </div>
+    <div class="legacy-rare-strip">
+      ${st.rarities.map(x=>`<span class="rare-pill ${x.ok?"ok":""}"><i style="${x.ok?"":`background:${RC[x.r]}44`}"></i>${RGLYPH[x.r]} ${x.name} ${x.ok?"✓":"· pendiente"}${x.count?` · x${x.count}`:""}</span>`).join("")}
+    </div>
+    <p class="legacy-note">${st.met?"✅ Condiciones cumplidas. El Legado está completo.":`Progreso: ${st.elementsOk}/7 elementos y ${st.raritiesOk}/5 rarezas. ${st.elementsOk<7?"Faltan elementos por conseguir.":""} ${st.raritiesOk<5?"Faltan rarezas representadas en la colección actual.":""}`}<br>Las criaturas en el santuario cuentan como poseídas. Una criatura consumida en una fusión deja de contar, aunque permanezca en el bestiario histórico.</p>
+    ${!G.win&&st.met?`<div class="modal-actions" style="justify-content:flex-start"><button class="btn gold" onclick="checkVictory();showVictory()">Reclamar el Legado</button></div>`:""}
+  </section>`;
+}
+function vProf(){
+  const st=legacyStatus();
+  return `<section class="view">
+    <div class="profile-hero">
+      <div class="profile-orb">${G.lv}</div>
+      <div style="flex:1;min-width:220px">
+        <p class="kicker">Perfil del descubridor</p>
+        <h2>${G.win?"Maestro Elemental":"Aprendiz de Aetheria"}</h2>
+        <p>Nivel ${G.lv} · ${fmtN(G.xp)}/${fmtN(need(G.lv))} XP · ${fmtN(G.gold)} oro${G.win?" · Legado sellado":""}</p>
+      </div>
+      <div class="chip ${G.win?"good":""}">${G.win?"👑 Título permanente":"Título en progreso"}</div>
+    </div>
+    <div class="stats-grid">
+      <div class="mini-stat"><small>Criaturas actuales</small><b>${ownedTotal()}</b><span>${ownedKeys().length}/35 combinaciones</span></div>
+      <div class="mini-stat"><small>Búsquedas</small><b>${G.found}</b><span>una tirada por punto</span></div>
+      <div class="mini-stat"><small>Santuario</small><b>${G.slots.length}/${slotsN()}</b><span>${rate().toFixed(2)} 🪙/s</span></div>
+      <div class="mini-stat"><small>Legado</small><b>${st.progress}/12</b><span>${st.elementsOk}/7 elementos · ${st.raritiesOk}/5 rarezas</span></div>
+    </div>
+    <div class="panel">
+      <div class="panel-title"><h3>Registro del jugador</h3><span class="chip">Partida guardada automáticamente</span></div>
+      <div class="stat-line"><span>Oro disponible</span><b>${fmtFull(G.gold)} 🪙</b></div>
+      <div class="stat-line"><span>Oro acumulado en santuario</span><b>${fmtFull(Math.floor(G.pend))} 🪙</b></div>
+      <div class="stat-line"><span>Bestiario histórico</span><b>${seenCount()}/35</b></div>
+      <div class="stat-line"><span>Título</span><b>${G.win?"Maestro Elemental":"Aprendiz elemental"}</b></div>
+      <div class="stat-line"><span>Logros</span><b>${ACHIEVEMENTS.filter(a=>G.ach[a.id]).length}/${ACHIEVEMENTS.length}</b></div>
+      <div class="stat-line"><span>Clave de guardado</span><b style="font-family:Consolas,monospace;font-size:10.5px">${SAVE_KEY}</b></div>
+      <div class="danger-zone"><button class="btn danger sm" onclick="resetG()">Reiniciar partida</button> <span class="tiny muted">Borra la partida de este navegador. No afecta a los archivos de respaldo.</span></div>
+    </div>
+    <div class="panel">
+      <div class="panel-title"><h3>Logros</h3><span class="chip">${ACHIEVEMENTS.filter(a=>G.ach[a.id]).length}/${ACHIEVEMENTS.length}</span></div>
+      <div class="ach-grid">
+        ${ACHIEVEMENTS.map(a=>`<div class="ach ${G.ach[a.id]?"":"locked"}"><div class="ico">${G.ach[a.id]?a.icon:"🔒"}</div><div><b>${a.name}</b><small>${G.ach[a.id]?"Conseguido":a.desc}</small></div></div>`).join("")}
+      </div>
+    </div>
+    ${legacyBlock()}
+    <p class="small muted" style="text-align:center;margin:18px 0 0">La partida se guarda en <code>${SAVE_KEY}</code>. La versión anterior se migra automáticamente y se conserva una copia interna.</p>
+  </section>`;
+}
+function resetG(){
+  if(!confirm("¿Borrar TODA la partida guardada? No se puede deshacer."))return;
+  if(!confirm("¿Seguro? Se eliminarán nivel, oro, criaturas y temporizadores."))return;
+  try{
+    localStorage.removeItem(SAVE_KEY);
+    localStorage.removeItem(LEGACY_KEY);
+    localStorage.removeItem(LEGACY_BACKUP);
+  }catch(e){}
+  G=def();
+  victoryShown=false;
+  tab="map";
+  save();
+  render();
+  toast("Partida reiniciada. Comienza una nueva aventura.");
+}
+
+/* ============================================================
+   AYUDA / BALANCE
+   ============================================================ */
+function showHelp(){
+  modal(`
+    <p class="kicker">Manual de Aetheria</p>
+    <h2>Probabilidades y costes</h2>
+    <div class="help-cols">
+      <div>
+        <h4>Aparición por punto</h4>
+        <table class="help-table"><tbody>
+          <tr><td>Ninguna criatura</td><td>45%</td></tr>
+          <tr><td>Común</td><td>30%</td></tr>
+          <tr><td>Raro</td><td>15%</td></tr>
+          <tr><td>Épico</td><td>7%</td></tr>
+          <tr><td>Legendario</td><td>2.5%</td></tr>
+          <tr><td>Mítico</td><td>0.5%</td></tr>
+          <tr><td><b>Total</b></td><td><b>100%</b></td></tr>
+        </tbody></table>
+        <p class="small muted">Cada punto hace una tirada independiente. No se normaliza, no depende de la región y no aumenta en búsquedas posteriores.</p>
+        <h4>Captura base</h4>
+        <table class="help-table"><tbody>${R.map((r,i)=>`<tr><td>${r}</td><td>${BALANCE.captureBase[i]}%</td></tr>`).join("")}</tbody></table>
+        <p class="small muted">Rápido +8 · normal +4 · lento −5 · cada fallo −10. Resultado entre ${BALANCE.capture.min}% y ${BALANCE.capture.max}%.</p>
+      </div>
+      <div>
+        <h4>Restock y aceleración</h4>
+        <table class="help-table"><thead><tr><th>Región</th><th>Restock</th><th>Máx. acelerar</th></tr></thead><tbody>
+          ${LOC.map((l,i)=>`<tr><td>${l.icon} ${esc(l.name)}</td><td>${fmtTime(BALANCE.restock[i]*1000)}</td><td>${fmtFull(BALANCE.unlockRef[i])} 🪙</td></tr>`).join("")}
+        </tbody></table>
+        <p class="small muted">El precio de acelerar baja proporcionalmente al tiempo restante y nunca baja del mínimo de cada región.</p>
+        <h4>Puntos de búsqueda</h4>
+        <table class="help-table"><tbody>
+          <tr><td>Primer punto</td><td>Gratis</td></tr>
+          <tr><td>Segundo punto</td><td>${BALANCE.spotBase[1]} 🪙 × región</td></tr>
+          <tr><td>Tercer punto</td><td>${BALANCE.spotBase[2]} 🪙 × región</td></tr>
+        </tbody></table>
+        <p class="small muted">Los multiplicadores de región van de ×${BALANCE.spotMult[0]} a ×${BALANCE.spotMult[8]}. No se repite un punto y una criatura encontrada cierra la visita.</p>
+      </div>
+    </div>
+    <div class="modal-actions"><button class="btn gold" onclick="closeM()">Entendido</button></div>`,true);
+}
+
+/* ============================================================
+   BUCLE PRINCIPAL / EVENTOS
+   ============================================================ */
+let tickCount=0;
+function tick(quick){
+  const now=Date.now();
+  const dt=Math.max(0,(now-G.last)/1000);
+  if(Number.isFinite(dt)&&dt>0){
+    const gain=dt*rate();
+    if(Number.isFinite(gain))G.pend+=gain;
+  }
+  if(!Number.isFinite(G.pend)||G.pend<0)G.pend=0;
+  G.last=now;
+  if(quick)return;
+  const changed=syncCycles(now);
+  if(changed&&!isModalOpen()&&tab==="map")render();
+  updateTimers();
+  const pe=$("#pe");
+  if(pe)pe.textContent=fmtN(Math.floor(G.pend));
+  const qt=$("#qt");
+  if(qt&&Q&&Q.active&&!Q.done)qt.textContent=((Date.now()-Q.t0)/1000).toFixed(0)+"s";
+  if(++tickCount%5===0)save();
+}
+function backToMap(){G.v=null;render();window.scrollTo({top:0,behavior:"smooth"})}
+
+/* Atajos globales para los onclick del HTML generado */
+Object.assign(window,{
+  setTab,goLegacy,render,closeM,startQ,ans,nextQ,throwB,unl,search,enter,
+  put,take,collect,fuse,showHelp,showCreature,setFilter,clearFilters,resetG,closeVictory,
+  checkVictory,showVictory,backToMap,toast
+});
+
+/* Eventos base */
+document.addEventListener("click",e=>{
+  if(e.target&&e.target.id==="m")closeM();
+});
+document.addEventListener("keydown",e=>{
+  if(e.key!=="Escape")return;
+  if($("#victory").classList.contains("open"))closeVictory();
+  else if(isModalOpen())closeM();
+});
+const coin=$("#coin");
+if(coin){
+  coin.addEventListener("click",e=>{
+    const g=1+Math.floor(G.lv/2)+ri(3);
+    G.gold+=g;
+    hud();
+    save();
+    const [cx,cy]=cen();
+    burst(e.clientX||cx,e.clientY||cy,"🪙",5);
+    sparkle(e.clientX||cx,e.clientY||cy,"#ffd166",8);
+  });
+}
+window.addEventListener("beforeunload",()=>{tick(true);save()});
+window.addEventListener("pagehide",()=>{tick(true);save()});
+document.addEventListener("visibilitychange",()=>{if(!document.hidden)tick()});
+
+/* ============================================================
+   ARRANQUE
+   ============================================================ */
+load();
+render();
+setInterval(()=>{try{tick()}catch(e){console.error("tick",e)}},1000);
+setTimeout(()=>{try{checkVictory()}catch(e){console.error("victory",e)}},1400);
+
+/* Herramientas de validación (también útiles para depurar) */
+window.__ED={
+  version:VERSION,
+  balance:BALANCE,
+  loc:LOC,
+  state:()=>G,
+  save,
+  load,
+  rollFind,
+  unlockCost,
+  spotCost,
+  captureChance,
+  legacyStatus,
+  checkVictory,
+  normalize,
+  render,
+  tick,
+  get tab(){return tab},
+  get Q(){return Q}
+};
+
+</script>
+</body>
+</html>

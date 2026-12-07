@@ -1,0 +1,175 @@
+<!DOCTYPE html>
+<html lang="es"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>La cabaña de Heidi</title>
+<style>
+:root{--bg:#0b0e11;--fg:#c9cfc4;--ac:#8fa88a;--gold:#c9b36a;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0b0e11;--fg:#c9cfc4}}
+html,body{height:100%;margin:0;background:var(--bg);color:var(--fg);font-family:Palatino,"Palatino Linotype",Georgia,serif}
+#app{max-width:980px;margin:0 auto;height:100%;display:flex;flex-direction:column;gap:8px;padding:8px;box-sizing:border-box}
+#stage{position:relative;flex:1;min-height:0;background:#000;border:2px solid #1d252a;overflow:hidden}
+#stage svg{width:100%;height:100%;display:block}
+.vg{position:absolute;inset:0;pointer-events:none;background:radial-gradient(ellipse at center,transparent 40%,#000d 100%)}
+.h{cursor:pointer}.h:hover{filter:brightness(1.7)}
+.ar{position:absolute;background:#000a;color:var(--fg);border:1px solid #4a5a55;padding:7px 11px;cursor:pointer;font:inherit;z-index:3}
+.ar:hover{border-color:var(--gold)}
+.ar.l{left:6px;top:50%}.ar.r{right:6px;top:50%}.ar.b{bottom:6px;left:50%;transform:translateX(-50%)}.ar.f{top:6px;left:50%;transform:translateX(-50%)}
+#msg{min-height:3.4em;padding:8px 12px;background:#10161a;border-left:3px solid var(--ac);font-style:italic;line-height:1.4}
+#inv{display:flex;gap:6px;flex-wrap:wrap}
+.sl{width:52px;height:52px;border:2px solid #2c373a;background:#0e1316;font-size:28px;display:flex;align-items:center;justify-content:center;cursor:pointer}
+.sl.sel{border-color:var(--gold);box-shadow:0 0 10px #c9b36a88}
+.ui{position:absolute;bottom:56px;left:50%;transform:translateX(-50%);display:flex;gap:10px;align-items:flex-end;z-index:3;background:#000b;padding:10px;border:1px solid #3a4a45}
+.sp{min-width:70px;padding:8px;border:2px solid #4a5a55;text-align:center;cursor:pointer;background:#10181a}
+.sp b{display:block;font-size:24px}.sp small{display:block;min-height:1.2em}
+.ui button,#ov button{font:inherit;background:#1d2a28;color:var(--fg);border:1px solid var(--ac);padding:9px 16px;cursor:pointer}
+#ov{position:fixed;inset:0;background:#000e;display:none;align-items:center;justify-content:center;z-index:9;flex-direction:column;gap:14px;padding:16px;text-align:center}
+#ov svg{max-width:min(620px,92vw);max-height:46vh;border:2px solid #2a3338;background:#0a0d10}
+#ov p{max-width:600px;font-size:1.1rem;line-height:1.5;margin:0}
+#ov h1{font-size:clamp(1.8rem,7vw,3.2rem);letter-spacing:.12em;margin:0;font-weight:400}
+.shake{animation:sh .08s linear 8}@keyframes sh{50%{transform:translate(8px,-6px)}}
+</style></head><body>
+<div id="app"><div id="stage"></div><div id="msg"></div><div id="inv"></div></div>
+<div id="ov"></div>
+<script>
+const $=q=>document.querySelector(q);
+const r=(x,y,w,h,f)=>`<rect x="${x}" y="${y}" width="${w}" height="${h}" fill="${f}" stroke="#05070a" stroke-width="3"/><rect x="${x}" y="${y}" width="${w}" height="${h}" fill="url(#sd)"/>`;
+const c=(x,y,q,f)=>`<circle cx="${x}" cy="${y}" r="${q}" fill="${f}" stroke="#05070a" stroke-width="3"/>`;
+const tx=(x,y,s,z=20,a='start',f='#b7c0b2')=>`<text x="${x}" y="${y}" font-size="${z}" text-anchor="${a}" fill="${f}" font-family="Palatino,Georgia,serif">${s}</text>`;
+const sh=(x,w,y=340)=>`<ellipse cx="${x}" cy="${y}" rx="${w}" ry="10" fill="#000" opacity=".55"/>`;
+const fir=(x,y,s,f='#0c1612')=>`<path d="M${x} ${y}l${-26*s} ${55*s}h${52*s}zM${x} ${y+28*s}l${-36*s} ${62*s}h${72*s}zM${x} ${y+58*s}l${-46*s} ${72*s}h${92*s}z" fill="${f}" stroke="#05070a" stroke-width="2"/>`;
+const mtn=(x,y,w,h)=>`<path d="M${x} ${y+h}L${x+w/2} ${y}L${x+w} ${y+h}Z" fill="#28394a" stroke="#05070a" stroke-width="3"/><path d="M${x+w/2} ${y}l${-w*.14} ${h*.28}l${w*.07} ${-h*.05}l${w*.07} ${h*.07}l${w*.07} ${-h*.07}l${w*.07} ${h*.05}z" fill="#dfe8ea"/>`;
+const win=(x,y,w,h)=>r(x,y,w,h,'#0f1d28')+mtn(x+4,y+h*.3,w*.6,h*.6)+mtn(x+w*.35,y+h*.42,w*.6,h*.48)+fir(x+w*.22,y+h*.42,.55)+c(x+w*.78,y+h*.2,11,'#c9d6da')+`<path d="M${x+w/2} ${y}V${y+h}M${x} ${y+h/2}H${x+w}" stroke="#05070a" stroke-width="5"/>`+r(x-24,y,24,h,'#3a2a1a')+r(x+w,y,24,h,'#3a2a1a')+tx(x-12,y+h/2+8,'♥',22,'middle','#0a0806')+tx(x+w+12,y+h/2+8,'♥',22,'middle','#0a0806');
+const goat=(x,y)=>`<g fill="#d4d8cc" stroke="#05070a" stroke-width="3"><ellipse cx="${x}" cy="${y}" rx="36" ry="20"/><path d="M${x-26} ${y+14}v34M${x-10} ${y+18}v30M${x+14} ${y+18}v30M${x+28} ${y+14}v34" fill="none"/><circle cx="${x+44}" cy="${y-16}" r="13"/><path d="M${x+40} ${y-28}q-8 -16 -16 -12M${x+50} ${y-28}q4 -16 14 -14" fill="none"/></g>`;
+const base=(w,f)=>r(0,0,800,330,w)+'<rect width="800" height="330" fill="url(#wd)"/>'+r(0,330,800,120,f)+'<rect y="330" width="800" height="120" fill="url(#fl)"/>'+r(0,0,800,24,'#2a1f14')+r(0,0,26,330,'#2a1f14')+r(774,0,26,330,'#2a1f14')+r(0,318,800,14,'#2a1f14');
+const door=x=>r(x,110,90,222,'#3a2a1a')+`<path d="M${x+30} 110V332M${x+60} 110V332" stroke="#05070a" stroke-width="2"/>`+r(x,130,90,8,'#222')+r(x,290,90,8,'#222')+c(x+72,235,5,'#b8a46a')+tx(x+45,185,'♥',30,'middle','#0a0806');
+const S={};
+const I={oxi:['⚷','Llave oxidada','Estaba bajo la paja. Huele a sótano. ¿Quién la dejó junto a mi cama?'],
+vela:['🕯','Vela','Media vela. La cera está tibia, aunque nadie la encendió.'],
+lat:['🗝','Llave de latón','Me la dio una mano pálida. Pesa más de lo que debería.'],
+cuch:['🔪','Cuchillo','Hoja fina, mango de hueso. Alguien lo limpió con mucho cuidado.'],
+med:['📿','Medallón de Heidi','Dentro hay una foto de una niña con trenzas. En la tapa grabaron: «H.»'],
+hier:['🔑','Llave de hierro','Fría como una lápida. Abre algo que está bajo la casa.'],
+fin:['🚪','Llave de la salida','Brilla pálida. Es la última.']};
+let ac,NB;
+function au(){if(ac){ac.resume&&ac.resume();return}
+ac=new(window.AudioContext||window.webkitAudioContext)();
+const b=ac.createBuffer(1,ac.sampleRate*2,ac.sampleRate),d=b.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1;NB=b;
+const s=ac.createBufferSource();s.buffer=b;s.loop=true;const bp=ac.createBiquadFilter();bp.type='bandpass';bp.frequency.value=420;
+const g=ac.createGain();g.gain.value=.05;const l=ac.createOscillator();l.frequency.value=.13;const lg=ac.createGain();lg.gain.value=.04;
+l.connect(lg).connect(g.gain);s.connect(bp).connect(g).connect(ac.destination);s.start();l.start();
+const h=ac.createOscillator();h.frequency.value=52;const hg=ac.createGain();hg.gain.value=.03;h.connect(hg).connect(ac.destination);h.start()}
+function tone(f,d,t,v,e){if(!ac)return;const o=ac.createOscillator(),g=ac.createGain(),n=ac.currentTime;o.type=t||'sine';o.frequency.setValueAtTime(f,n);if(e)o.frequency.exponentialRampToValueAtTime(e,n+d);g.gain.setValueAtTime(v||.15,n);g.gain.exponentialRampToValueAtTime(.001,n+d);o.connect(g).connect(ac.destination);o.start();o.stop(n+d)}
+function nz(d,v,f){if(!ac)return;const s=ac.createBufferSource(),b=ac.createBiquadFilter(),g=ac.createGain(),n=ac.currentTime;s.buffer=NB;b.type='bandpass';b.frequency.value=f;g.gain.setValueAtTime(v,n);g.gain.exponentialRampToValueAtTime(.001,n+d);s.connect(b).connect(g).connect(ac.destination);s.start();s.stop(n+d)}
+const sfx={take(){tone(660,.15,'triangle');setTimeout(()=>tone(990,.25,'triangle'),100)},door(){nz(.7,.4,250);tone(90,.6,'sawtooth',.08,40)},fail(){tone(160,.35,'square',.1,70)},lock(){tone(240,.06,'square',.08);setTimeout(()=>tone(200,.06,'square',.08),90)},ok(){[523,659,784].forEach((f,i)=>setTimeout(()=>tone(f,.4,'sine',.12),i*120))},hand(){nz(1.6,.15,600);tone(70,1.5,'sine',.1)},scream(){nz(1.2,.9,2800);tone(880,1,'sawtooth',.35,1900);tone(930,1,'sawtooth',.35,1950)}};
+const RM={
+dor:{n:'El pajar de Heidi',w:'#343a30',f:'#1e2420',e:'El pajar de la cabaña. Aquí dormía una niña... la paja aún guarda su forma.',
+ d:win(520,60,150,140)+'<path d="M70 330L100 60M135 330L165 60" stroke="#4a3520" stroke-width="9"/><path d="M82 270H146M88 215H152M94 160H158M99 105H163" stroke="#4a3520" stroke-width="6"/><path d="M520 200H670L610 330H420Z" fill="#9fc4d6" opacity=".09"/>',
+ h:()=>[['cama',sh(220,150)+'<path d="M190 340Q200 270 280 260Q350 250 400 340Z" fill="#7a6538" stroke="#05070a" stroke-width="3"/><path d="M230 330l30-60M270 335l20-70M310 335l35-70M350 335l20-55" stroke="#a88f4c" stroke-width="3"/>'],['mesita',sh(480,60)+r(430,255,100,85,'#4a3624')+r(444,270,72,30,'#33261a')+c(480,285,4,'#b8a46a')],['go:pas',door(690)]],
+ x:[['r','pas','Sala ►']]},
+pas:{n:'Sala de la cabaña',w:'#2c342c',f:'#191d1a',e:'La sala. Las puertas parecen respirar.',
+ d:r(480,24,6,60,'#111')+c(483,92,12,'#d9c27a')+'<path d="M330 330Q400 300 470 330" stroke="#000" opacity=".3" stroke-width="12" fill="none"/>',
+ h:()=>[['go:est',door(40)],['cuad',r(190,90,130,100,'#4a3722')+r(200,100,110,80,'#1d2d33')+mtn(204,120,60,56)+r(260,140,30,35,'#0c1114')],['reloj',r(540,112,70,80,'#4a3220')+'<path d="M530 114L575 80L620 114Z" fill="#3a2418" stroke="#05070a" stroke-width="3"/>'+c(575,152,20,'#d9d0b0')+'<path d="M575 152V138M575 152L585 158M575 192V232" stroke="#05070a" stroke-width="3"/>'+c(575,238,9,'#8a7a40')],['go:ves',r(355,100,90,232,'#3a362a')+'<path d="M385 100V332M415 100V332" stroke="#05070a" stroke-width="2"/>'+c(425,235,6,'#b8a46a')],['go:coc',door(670)]],
+ x:[['b','dor','↓ Pajar'],['l','est','◄ Taller'],['r','coc','Cocina ►'],['f','ves','↑ Puerta grande']]},
+est:{n:'Taller del Abuelo',w:'#332c20',f:'#1a1610',e:'El taller del Abuelo. Virutas por todas partes.',
+ d:'<path d="M330 90L480 120L330 150Z" fill="#8a949a" stroke="#05070a" stroke-width="3"/>'+r(280,100,50,40,'#4a3220')+tx(400,60,'♥',26,'middle','#0a0806'),
+ h:()=>[['estant',r(40,80,170,260,'#2a2218')+[100,170,240].map(y=>r(50,y,150,8,'#4a3a28')+[0,1,2,3,4].map(i=>r(56+i*28,y-44+i%2*8,22,44-i%2*8,['#5a3a2a','#3a4a3a','#4a4a5a','#6a5a30','#4a3a50'][i])).join('')).join('')],['diario',sh(400,150)+r(250,250,300,90,'#4a3822')+r(340,228,80,26,'#6c4a30')],['cofre',sh(645,60)+r(590,270,110,70,'#4a3a26')+r(615,270,10,70,'#222')+r(665,270,10,70,'#222')+r(590,254,110,20,'#3a2c1c')+c(645,305,6,'#b8a46a')]],
+ x:[['b','pas','↓ Sala']]},
+coc:{n:'Cocina del queso',w:'#2a3331',f:'#161c1b',e:'Olor a queso tostado. Hay una trampilla en el suelo.',d:'',
+ h:()=>[['mesa',sh(175,120)+r(60,270,230,70,'#4a3a2a')+[110,175,240].map(x=>c(x,262,24,'#b89a4a')).join('')],['estufa',r(340,160,170,180,'#4a463e')+r(365,230,120,110,'#07090a')+'<path d="M395 340Q385 300 410 285Q405 310 430 300Q420 320 440 340Z" fill="#a85a1f"/>'+r(375,215,100,16,'#222')],['go:sot',r(530,360,150,50,'#33261a')+c(605,385,8,'#b8a46a')],['go:ban',door(700)]],
+ x:[['b','pas','↓ Sala'],['r','ban','Establo ►'],['f','sot','↑ Trampilla']]},
+ban:{n:'Establo de las cabras',w:'#2a3430',f:'#1b1d17',e:'El establo. Dos cabras blancas me miran sin parpadear.',d:goat(180,285)+goat(560,290),
+ h:()=>[['espejo',r(290,290,220,50,'#4a3a26')+r(300,296,200,30,'#1f2d33')+'<ellipse cx="400" cy="311" rx="40" ry="7" fill="#3a4e55"/>'],['tina',r(40,250,90,90,'#4a3a26')+'<path d="M50 290l30-30M70 320l40-50M100 300l20-30" stroke="#a88f4c" stroke-width="4"/>']],x:[['b','coc','↓ Cocina']]},
+sot:{n:'Bodega de quesos',w:'#1e2224',f:'#101314',e:'La escalera cruje. Aquí abajo el aire sabe a tierra.',d:'<path d="M0 330V130Q400 20 800 130V330" fill="none" stroke="#05070a" stroke-width="6"/>',
+ h:()=>[['bras',sh(260,100)+[200,260,320].map(x=>r(x,240,36,100,'#33291f')+r(x-8,230,52,14,'#554430')).join('')],['cajas',r(540,230,170,110,'#2c2418')+[570,620,670].map(x=>c(x,285,20,'#b89a4a')).join('')],['go:cap',r(715,110,65,222,S.f.d5?'#25302e':'#1f2223')+(S.f.d5?'':'<path d="M722 150L772 160M727 200L767 215" stroke="#3a4044" stroke-width="3"/>')]],
+ x:[['b','coc','↑ Cocina'],['r','cap','Ermita ►']]},
+cap:{n:'Ermita bajo la montaña',w:'#1b2425',f:'#121718',e:'',
+ get d(){return '<path d="M270 240V90Q400 -10 530 90V240Z" fill="#0a0d0f" stroke="#05070a" stroke-width="6"/>'+[['☾','#2f5d62'],['☥','#6b3d4a'],['✦','#7a6a35'],['❖','#3a4a6b']].map(([s,f],i)=>r(280+i*60,50,60,190,f)+tx(310+i*60,150,s,38,'middle','#05070a')).join('')+r(100,300,160,26,'#2a2218')+(S.f.lia?`<path d="M620 340L650 230L680 340Z" fill="#e4e8df" stroke="#05070a" stroke-width="3"/>`+c(650,215,18,'#e4e8df')+'<path d="M634 225V262M666 225V262" stroke="#05070a" stroke-width="4"/>':'')},
+ h:()=>[['altar',r(280,280,240,60,'#3b3b36')+r(300,265,200,18,'#4a4a42')]],x:[['b','sot','◄ Bodega']]},
+ves:{n:'Entrada',w:'#2a2c24',f:'#181a12',e:'El aire de afuera entra por debajo de la puerta. Casi libre.',d:c(120,150,16,'#8a7a40')+'<path d="M120 100V134" stroke="#05070a" stroke-width="3"/>',
+ h:()=>[['out',r(320,80,160,252,'#4a4a3a')+c(450,215,7,'#b8a46a')+'<path d="M335 95H465" stroke="#c9cfc4" stroke-width="3" opacity=".5"/>'+fir(400,150,.7,'#0a120e')]],x:[['b','pas','↓ Sala']]}};
+function lock(k,n,opts,ans,lab,ok){const v=(S.sp&&S.sp.k==k)?S.sp.v:(S.sp={k,v:Array(n).fill(0)}).v;S.L={opts,ans,ok};
+return `<div class="ui">${v.map((x,i)=>`<div class="sp" onclick="spin(${i})"><small>${lab[i]||''}</small><b>${opts[x]}</b></div>`).join('')}<button onclick="tryL()">Probar</button></div>`}
+function spin(i){au();S.sp.v[i]=(S.sp.v[i]+1)%S.L.opts.length;sfx.lock();draw()}
+function tryL(){if(S.sp.v.join()==S.L.ans.join()){sfx.ok();S.L.ok()}else{sfx.fail();say('Nada. El mecanismo no cede.')}}
+const Z={
+mesita:()=>({s:r(120,40,560,370,'#3a2c1f')+tx(400,85,'A. Ö.',24,'middle'),h:[['cajon',r(170,120,460,170,S.f.caj?'#0f0a07':'#2a2019')+(S.f.caj?'':c(400,205,10,'#b8a46a'))]]}),
+cuad:()=>{const cr=[[290,195],[340,150],[460,150],[510,195]].map(([x,y])=>`<ellipse cx="${x}" cy="${y}" rx="14" ry="8" fill="#050505"/><path d="M${x+12} ${y-2}l10 3l-10 3z" fill="#666"/>`).join('');
+const wn=[315,375,435].flatMap(x=>[225,290].map(y=>r(x,y,36,36,'#d9c27a'))).join('');
+const st=[[160,90],[220,70],[610,80],[650,140],[180,170],[590,200],[130,250]].map(([x,y])=>`<circle cx="${x}" cy="${y}" r="3" fill="#8fa0a8"/>`).join('');
+const cd=[230,570].map(x=>r(x,350,12,30,'#d9ded6')+`<ellipse cx="${x+6}" cy="342" rx="5" ry="9" fill="#e8b84a"/>`).join('');
+return{s:r(100,30,600,390,'#4a3722')+r(125,55,550,340,'#1d2d33')+mtn(125,90,300,200)+mtn(380,110,280,180)+st+c(600,120,30,'#9fb2b8')+fir(190,250,1.2)+fir(620,260,1.1)+r(300,200,200,170,'#0c1114')+'<path d="M280 200L400 120L520 200Z" fill="#0c1114" stroke="#05070a" stroke-width="3"/>'+wn+cr+cd+(S.f.cut?'<path d="M300 120L420 250L380 330L520 380" stroke="#000" stroke-width="7" fill="none"/>':''),h:[['cut','<rect x="125" y="55" width="550" height="340" fill="#0000"/>']]}},
+cofre:()=>({s:r(200,130,400,210,'#4a3a26')+r(200,130,400,70,'#3a2c1c')+r(260,130,22,210,'#222')+r(520,130,22,210,'#222')+(S.f.cof?'':c(400,200,9,'#b8a46a')),ui:S.f.cof?'':lock('cof',3,[...'0123456789'],[4,6,2],['','',''],()=>{S.f.cof=1;S.view=null;give('cuch','Dentro, envuelto en un trapo negro: un cuchillo. Y unas palabras garabateadas: «Lo que oculta el cuadro te pertenece, Heidi.»')})}),
+panel:()=>({s:r(60,30,680,330,'#262a26')+tx(400,80,'P = V     Q = F     R = V',30,'middle')+tx(130,150,'① (P ∧ Q) ∨ R',26)+tx(130,205,'② P → Q',26)+tx(130,260,'③ ¬Q ↔ R',26)+tx(400,320,'¬ no · ∧ y · ∨ o · → si…entonces · ↔ mismo valor',17,'middle')+tx(500,150,'Interruptor 1',16)+tx(500,205,'Interruptor 2',16)+tx(500,260,'Interruptor 3',16),
+ ui:lock('pan',3,['F','V'],[1,0,1],['①','②','③'],()=>{S.f.d3=1;S.view=null;sfx.door();say('Los tres interruptores chasquean. La puerta del establo se afloja.');draw()})}),
+bras:()=>{const u=lock('bras',3,['apagado','encendido'],[0,0,1],['Rojo','Azul','Verde'],()=>{S.f.d5=1;S.view=null;sfx.door();say('Un muro se desliza con un lamento de piedra. Detrás: una ermita.');draw()});const v=S.sp.v,col=['#a33','#38a','#3a5'];
+return{s:r(60,30,680,330,'#1a1d1e')+tx(100,80,'Las llamas obedecen estas reglas:',22)+tx(120,125,'1) R → A',24)+tx(120,165,'2) ¬(A ∧ V)',24)+tx(120,205,'3) V ∨ R',24)+tx(120,245,'4) ¬R',24)+tx(120,300,'R rojo · A azul · V verde',18)+[0,1,2].map(i=>r(460+i*80,200,40,110,'#33291f')+(v[i]?`<ellipse cx="${480+i*80}" cy="175" rx="18" ry="30" fill="${col[i]}"/>`:'')).join(''),ui:u}},
+altar:()=>{const o=['✦','☾','❖','☥'];return{s:r(100,90,600,260,'#34342f')+tx(400,140,'Orden: '+(S.seq.join('  ')||'—'),26,'middle'),h:o.map((s,i)=>['rn'+i,r(150+i*140,180,100,110,'#2a2a26')+tx(200+i*140,255,s,50,'middle','#c9b36a')])}}};
+let used;
+function say(t){$('#msg').textContent=t}
+function hs(a){return a.map(([id,s])=>`<g class="h" onclick="act('${id}')">${s}</g>`).join('')}
+const DEFS='<defs><linearGradient id="sd" x2="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".12"/><stop offset=".5" stop-color="#000" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".4"/></linearGradient><pattern id="wd" width="64" height="330" patternUnits="userSpaceOnUse"><path d="M0 0V330M32 0V330" stroke="#000" stroke-opacity=".5" stroke-width="2"/><path d="M14 40q4 20 0 40M48 190q4 20 0 40M20 260q3 14 0 28" stroke="#000" stroke-opacity=".3" fill="none" stroke-width="2"/></pattern><pattern id="fl" width="120" height="30" patternUnits="userSpaceOnUse"><path d="M0 0H120M0 15H120M0 15V30M60 0V15" stroke="#000" stroke-opacity=".45" stroke-width="2"/></pattern><radialGradient id="lg" cx=".75" cy=".25" r=".95"><stop offset="0" stop-color="#9fc4d6" stop-opacity=".22"/><stop offset="1" stop-color="#000" stop-opacity=".45"/></radialGradient><linearGradient id="fg" x2="0" y2="1"><stop offset="0" stop-color="#aab8b8" stop-opacity="0"/><stop offset="1" stop-color="#aab8b8" stop-opacity=".16"/></linearGradient><filter id="rf"><feTurbulence baseFrequency=".03" numOctaves="2" result="n"/><feDisplacementMap in="SourceGraphic" in2="n" scale="3"/></filter><filter id="gr" x="0" y="0" width="100%" height="100%"><feTurbulence type="fractalNoise" baseFrequency=".85" numOctaves="2"/><feColorMatrix values="0 0 0 0 .8 0 0 0 0 .8 0 0 0 0 .75 1.3 0 0 0 -.45"/></filter></defs>';
+function draw(){const rm=RM[S.room];let svg,ar='',ui='';
+if(S.view){const v=Z[S.view]();svg=v.s+hs(v.h||[]);ui=v.ui||'';ar='<button class="ar b" onclick="back()">↩ Volver</button>'}
+else{const dk=S.room=='sot'&&!S.f.lit;svg=base(rm.w,rm.f)+rm.d+(dk?hs([['dark','<rect width="800" height="450" fill="#000" opacity=".95"/>']]):hs(rm.h()))+tx(40,50,rm.n,18);
+ar=(dk?rm.x.filter(e=>e[0]=='b'):rm.x).map(([p,t,l])=>`<button class="ar ${p}" onclick="nav('${t}')">${l}</button>`).join('')}
+$('#stage').innerHTML=`<svg viewBox="0 0 800 450">${DEFS}<g filter="url(#rf)">${svg}</g><rect width="800" height="450" fill="url(#lg)" pointer-events="none"/><rect y="290" width="800" height="160" fill="url(#fg)" pointer-events="none"/><rect width="800" height="450" filter="url(#gr)" opacity=".3" pointer-events="none"/></svg>${ar}${ui}<div class="vg"></div>`;
+$('#inv').innerHTML=Array.from({length:8},(_,i)=>{const k=S.inv[i];return k?`<div class="sl${S.sel==k?' sel':''}" onclick="pick('${k}')" title="${I[k][1]}">${I[k][0]}</div>`:'<div class="sl"></div>'}).join('')}
+function pick(k){au();S.sel=S.sel==k?null:k;say(S.sel?I[k][1]+': '+I[k][2]:'');draw()}
+function give(k,t){S.inv.push(k);sfx.take();say(t);used=true;draw()}
+function view(v){S.view=v;draw()}function back(){S.view=null;draw()}
+function go(t){S.room=t;S.view=null;const rm=RM[t];if(rm.e&&!S.f['v'+t]){S.f['v'+t]=1;say(rm.e)}draw();
+if(t=='cap'&&!S.f.scr){S.f.scr=1;say('Una ermita. Un vitral de colores apagados...');setTimeout(scare,1800)}}
+function nav(t){au();const k=S.room+'>'+t,sel=S.sel;
+if(k=='dor>pas'&&!S.f.d1){if(sel=='lat'){S.f.d1=1;sfx.door();say('La llave gira. La puerta cede con un quejido.');go(t)}else{sfx.lock();say('Cerrada con llave, desde dentro. Quien me encerró lo planeó bien.')}return}
+if(k=='pas>ves'&&!S.f.d6){if(sel=='fin'){S.f.d6=1;sfx.door();say('La puerta enorme se abre sin ruido.');go(t)}else{sfx.lock();say('Una puerta enorme, sellada. La cerradura brilla pálida.')}return}
+if(k=='coc>ban'&&!S.f.d3){sfx.lock();say('Un panel de tres interruptores bloquea la puerta.');view('panel');return}
+if(k=='coc>sot'&&!S.f.d4){if(sel=='hier'){S.f.d4=1;sfx.door();say('La trampilla cede. Una escalera baja hacia la negrura.');go(t)}else{sfx.lock();say('Una trampilla con cerrojo de hierro.')}return}
+if(k=='sot>cap'&&!S.f.d5){sfx.lock();say('Un muro liso, salvo por unos braseros y marcas rascadas en la piedra.');return}
+go(t)}
+function evt(svg,txt,cb){sfx.hand();const o=$('#ov');o.style.display='flex';o.innerHTML=`${svg}<p>${txt}</p><button onclick="$('#ov').style.display='none';${cb||''}">Continuar</button>`}
+const HAND=k=>`<svg viewBox="0 0 400 200"><rect width="400" height="200" fill="#07090b"/><g fill="#d6dcd2" stroke="#05070a" stroke-width="3"><path d="M150 200V120Q150 100 170 100H230Q250 100 250 120V200Z"/><rect x="150" y="30" width="16" height="80" rx="8"/><rect x="176" y="10" width="16" height="95" rx="8"/><rect x="204" y="14" width="16" height="92" rx="8"/><rect x="232" y="34" width="16" height="76" rx="8"/></g><text x="200" y="150" font-size="34" text-anchor="middle">${k}</text></svg>`;
+function scare(){sfx.scream();const o=$('#ov');o.style.display='flex';o.className='shake';o.innerHTML='<svg viewBox="0 0 400 400" style="max-height:80vh;border:0"><rect width="400" height="400" fill="#000"/><ellipse cx="200" cy="210" rx="120" ry="165" fill="#e4e8df"/><ellipse cx="150" cy="170" rx="26" ry="40"/><ellipse cx="250" cy="170" rx="26" ry="40"/><ellipse cx="200" cy="300" rx="45" ry="70"/></svg>';
+setTimeout(()=>{o.style.display='none';o.className='';say('Un rostro en el vitral. Ya no está. Mi corazón sí late... demasiado.')},750)}
+const A={
+cama(){if(!S.f.oxi){S.f.oxi=1;give('oxi','Entre la paja, algo duro: una llave oxidada. Alguien quería que la encontrara.')}else say('Paja húmeda. Hay una huella de mano pequeña. No es mía.')},
+mesita(){say('Una mesita con un cajón cerrado. Alguien grabó «A. Ö.»');view('mesita')},
+cajon(){if(S.f.caj){say('Vacío. Solo polvo y un olor dulce.');return}
+if(S.sel=='oxi'){used=true;S.f.caj=1;sfx.door();give('vela','Dentro: media vela y una fotografía quemada en un borde...');
+setTimeout(()=>evt(HAND('🗝'),'Una mano pálida sale de debajo de la puerta. Sostiene una llave. No se mueve. Espera. La tomo y desaparece.',"give('lat','Una llave de latón. Se siente como si me la hubiera dado una niña.')"),900)}
+else{sfx.lock();say('El cajón está cerrado con llave.')}},
+reloj(){say('El reloj de cuco marca las 3:07. Siempre las 3:07. El cuco no sale.')},
+cuad(){say('La cabaña bajo la luna. Cuervos en el tejado, ventanas encendidas, velas... Cuento cada detalle sin querer. Algo cruje detrás del lienzo.');view('cuad')},
+cut(){if(S.f.cut){say('El lienzo rasgado. Ya no hay nada más.');return}
+if(S.sel=='cuch'){used=true;S.f.cut=1;give('med','Corto el lienzo y cae un medallón de plata. En la tapa: «H.»')}
+else say('Cuento: cuervos, ventanas, velas. Los números se me quedan grabados. Algo hay detrás del lienzo.')},
+estant(){say('Libros de lógica y cuentos de la montaña. Uno abierto, con subrayados de niña: «¬ NO · ∧ Y · ∨ O · ↔ MISMO VALOR · A → B solo es falso si A es verdadero y B falso».')},
+diario(){say('Diario del Abuelo: «Los cuervos primero, luego las ventanas de la cabaña pintada, al final las velas: esa es la clave de mi cofre. Heidi lo sabía. La ermita se lee de izquierda a derecha, como la luz de la tarde.»')},
+cofre(){if(S.f.cof)say('El cofre está vacío.');else{say('Un cofre con tres ruedas numeradas. Tengo que deducir la clave.');view('cofre')}},
+mesa(){say('Queso tostado en tres platos. Uno con un nombre rascado en el borde: «Heidi».')},
+estufa(){say('Fría. Dentro, cenizas y un cencerro roto.')},
+espejo(){if(S.f.esp){say('El agua me refleja. A mi lado ya no hay nadie.');return}
+if(S.sel=='med'){used=true;S.f.esp=1;evt(HAND('🔑'),'El agua se ablanda como cristal. Una mano pálida toma el medallón y deja una llave de hierro en mi palma. «Gracias», susurra el abrevadero.',"give('hier','Una llave de hierro. Todavía está mojada.')")}
+else say('El agua del abrevadero me refleja medio segundo tarde. Para que me hable falta algo suyo.')},
+tina(){say('Marcas de pezuñas en la paja. Y de manitas.')},
+dark(){if(S.sel=='vela'){used=true;S.f.lit=1;sfx.ok();say('La llama no tiembla, aunque aquí no hay corriente. Hay unos braseros y marcas en la pared.');draw()}else say('Oscuridad total. No veo ni mis manos. Necesito luz.')},
+bras(){say('Alguien rascó reglas en la piedra. Si las obedezco, el muro cederá.');view('bras')},
+cajas(){say('Quesos curándose y cartas sin enviar. Todas dirigidas a gente distinta. Todas con la misma frase: «Ven».')},
+altar(){say('Cuatro símbolos. Mi cuerpo quiere seguir el orden del vitral.');S.seq=[];view('altar')},
+out(){end()}};
+function act(id){au();used=false;if(id.startsWith('go:'))return nav(id.slice(3));
+if(id.startsWith('rn')){const o=['✦','☾','❖','☥'],V=['☾','☥','✦','❖'],s=o[+id[2]];if(s!=V[S.seq.length]){S.seq=[];sfx.fail();say('Los símbolos se apagan. Empiezo de nuevo.')}else{S.seq.push(s);sfx.lock();if(S.seq.length==4){sfx.ok();S.f.lia=1;S.view=null;draw();
+evt('<svg viewBox="0 0 400 200"><rect width="400" height="200" fill="#07090b"/><path d="M170 190L200 90L230 190Z" fill="#e4e8df"/><circle cx="200" cy="75" r="20" fill="#e4e8df"/><path d="M184 85V120M216 85V120" stroke="#05070a" stroke-width="4"/></svg>','Una niña de trenzas aparece ante el altar. «Algo que vive bajo la montaña nos atrajo con sus cartas, a mí, al Abuelo y a muchos más. Gracias por devolverme mi medallón. Toma, es la última llave.» Sonríe y se desvanece.',"give('fin','La llave de la salida. Tibia, como una mano pequeña.')")
+return}}draw();return}
+(A[id]||(()=>0))()}
+function end(){const o=$('#ov');o.style.display='flex';o.innerHTML='<h1>FIN</h1><p>Salgo de la cabaña al amanecer. La carta ya no está en mi bolsillo. En la ventana más alta, una niña con trenzas me saluda y se disuelve en la luz. Por primera vez en años, la montaña guarda silencio.</p><button onclick="newGame()">Jugar de nuevo</button>'}
+const sky=r(0,0,800,450,'#0f1a22');
+const P=[[sky+mtn(0,120,500,300)+mtn(300,160,500,260)+fir(120,260,1.4)+fir(700,280,1.2)+r(300,310,160,100,'#2a1f14')+'<path d="M285 312L380 250L475 312Z" fill="#1a130c" stroke="#05070a" stroke-width="3"/>'+r(340,340,30,36,'#d9c27a')+c(660,80,38,'#c9d6da'),'Recibí una carta sin remitente: «Ven a la cabaña de Heidi, en la Alm. Tengo algo que te pertenece.» Debí haberla quemado.'],
+[r(0,0,800,450,'#05070a')+r(330,60,140,330,'#3a2a1a')+'<path d="M470 60L520 40V410L470 390Z" fill="#d9c27a" opacity=".25"/>','Crucé la puerta. Olor a madera húmeda... y un golpe seco detrás de mi cabeza.'],
+[r(0,0,800,450,'#0b0e11')+'<ellipse cx="400" cy="225" rx="180" ry="70" fill="#c9cfc4" stroke="#05070a" stroke-width="3"/>'+c(400,225,50,'#1d2d33')+c(400,225,22,'#000'),'Desperté sobre paja, en un pajar que no es mío. La puerta está cerrada.'],
+[r(0,0,800,450,'#0b0e11')+r(200,60,400,300,'#3a2a1a')+r(200,360,400,10,'#d9ded6'),'Desde debajo de la puerta, un susurro: «Encuentra a Heidi... y sal antes de que vuelva».']];
+function intro(i){const o=$('#ov');o.style.display='flex';if(i>=P.length){o.style.display='none';draw();say('Tengo que salir de aquí. Examinaré todo: cada objeto cuenta una historia.');return}
+o.innerHTML=`<svg viewBox="0 0 800 450">${DEFS}${P[i][0]}</svg><p>${P[i][1]}</p><button onclick="au();intro(${i+1})">Siguiente</button>`}
+function newGame(){Object.assign(S,{inv:[],f:{},room:'dor',view:null,sel:null,sp:null,seq:[]});const o=$('#ov');o.style.display='flex';
+o.innerHTML='<h1>LA CABAÑA DE HEIDI</h1><p>Escape room narrativo. Haz clic para examinar. Selecciona un objeto del inventario y haz clic en el escenario para usarlo. Mejor con sonido.</p><button onclick="au();intro(0)">Comenzar</button>'}
+newGame();
+</script></body></html>

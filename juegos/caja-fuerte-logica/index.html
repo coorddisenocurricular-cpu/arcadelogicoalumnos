@@ -1,0 +1,1255 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Misión: Caja Fuerte Lógica</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts: Inter & JetBrains Mono para fórmulas y códigos -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800;900&family=JetBrains+Mono:wght@500;700;800&display=swap" rel="stylesheet">
+  
+  <style>
+    /* Configuración base de tipografía y fondo cibernético */
+    body {
+      font-family: 'Inter', sans-serif;
+      background-color: #070b14;
+      background-image: 
+        radial-gradient(circle at 15% 20%, rgba(16, 185, 129, 0.08) 0%, transparent 40%),
+        radial-gradient(circle at 85% 80%, rgba(59, 130, 246, 0.1) 0%, transparent 45%),
+        linear-gradient(rgba(15, 23, 42, 0.92), rgba(7, 11, 20, 0.96)),
+        repeating-linear-gradient(0deg, transparent, transparent 39px, rgba(56, 189, 248, 0.04) 40px),
+        repeating-linear-gradient(90deg, transparent, transparent 39px, rgba(56, 189, 248, 0.04) 40px);
+      color: #f8fafc;
+      min-height: 100vh;
+      overflow-x: hidden;
+    }
+
+    .font-mono-code {
+      font-family: 'JetBrains Mono', monospace;
+    }
+
+    /* Botones icónicos estilo Kahoot con profundidad 3D */
+    .kahoot-btn {
+      transition: transform 0.12s cubic-bezier(0.34, 1.56, 0.64, 1), filter 0.15s ease, box-shadow 0.15s ease;
+      position: relative;
+      overflow: hidden;
+    }
+    .kahoot-btn:hover:not(:disabled) {
+      transform: translateY(-3px);
+      filter: brightness(1.08);
+    }
+    .kahoot-btn:active:not(:disabled) {
+      transform: translateY(3px);
+    }
+
+    .btn-red {
+      background: linear-gradient(180deg, #e21b3c 0%, #c81432 100%);
+      box-shadow: 0 6px 0 #8f0c22, 0 12px 24px rgba(226, 27, 60, 0.35);
+    }
+    .btn-red:active:not(:disabled) {
+      box-shadow: 0 2px 0 #8f0c22;
+    }
+
+    .btn-blue {
+      background: linear-gradient(180deg, #1368ce 0%, #0f54a8 100%);
+      box-shadow: 0 6px 0 #093770, 0 12px 24px rgba(19, 104, 206, 0.35);
+    }
+    .btn-blue:active:not(:disabled) {
+      box-shadow: 0 2px 0 #093770;
+    }
+
+    .btn-yellow {
+      background: linear-gradient(180deg, #d89e00 0%, #b88600 100%);
+      box-shadow: 0 6px 0 #7a5800, 0 12px 24px rgba(216, 158, 0, 0.35);
+    }
+    .btn-yellow:active:not(:disabled) {
+      box-shadow: 0 2px 0 #7a5800;
+    }
+
+    .btn-green {
+      background: linear-gradient(180deg, #26890c 0%, #1e6e09 100%);
+      box-shadow: 0 6px 0 #124505, 0 12px 24px rgba(38, 137, 12, 0.35);
+    }
+    .btn-green:active:not(:disabled) {
+      box-shadow: 0 2px 0 #124505;
+    }
+
+    /* Animaciones personalizadas */
+    @keyframes pulseDanger {
+      0%, 100% { transform: scale(1); box-shadow: 0 0 0 rgba(239, 68, 68, 0); }
+      50% { transform: scale(1.06); box-shadow: 0 0 20px rgba(239, 68, 68, 0.7); }
+    }
+    .timer-danger {
+      animation: pulseDanger 0.6s infinite;
+      border-color: #ef4444 !important;
+      color: #fca5a5 !important;
+    }
+
+    @keyframes shakeScreen {
+      0%, 100% { transform: translateX(0); }
+      20% { transform: translateX(-10px); }
+      40% { transform: translateX(10px); }
+      60% { transform: translateX(-7px); }
+      80% { transform: translateX(7px); }
+    }
+    .shake-anim {
+      animation: shakeScreen 0.45s ease-in-out;
+    }
+
+    @keyframes unlockPop {
+      0% { transform: scale(0.6) rotateY(90deg); opacity: 0; }
+      60% { transform: scale(1.18) rotateY(0deg); opacity: 1; }
+      100% { transform: scale(1); opacity: 1; }
+    }
+    .digit-unlocked {
+      animation: unlockPop 0.55s cubic-bezier(0.34, 1.56, 0.64, 1) forwards;
+      background: linear-gradient(135deg, rgba(16, 185, 129, 0.25), rgba(6, 78, 59, 0.6));
+      border-color: #10b981;
+      color: #34d399;
+      text-shadow: 0 0 12px rgba(52, 211, 153, 0.8);
+    }
+
+    @keyframes pantherLost {
+      0% { transform: scale(1); }
+      25% { transform: scale(1.22) rotate(-14deg); filter: drop-shadow(0 0 8px rgba(239, 68, 68, 0.9)); }
+      55% { transform: scale(1.1) rotate(10deg); }
+      100% { transform: scale(0.92); opacity: 0.22; filter: grayscale(100%); }
+    }
+    .panther-lost {
+      animation: pantherLost 0.55s forwards;
+    }
+
+    @keyframes pantherFloat {
+      0%, 100% { transform: translateY(0px); }
+      50% { transform: translateY(-6px); }
+    }
+    .panther-mascot-float {
+      animation: pantherFloat 3s ease-in-out infinite;
+    }
+
+    @keyframes vaultSpin {
+      0% { transform: rotate(0deg); }
+      100% { transform: rotate(360deg); }
+    }
+    .vault-wheel-open {
+      animation: vaultSpin 1.4s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+
+    /* Glassmorphism panel */
+    .cyber-panel {
+      background: rgba(15, 23, 42, 0.78);
+      backdrop-filter: blur(14px);
+      border: 1px solid rgba(56, 189, 248, 0.22);
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.6), inset 0 1px 0 rgba(255, 255, 255, 0.08);
+    }
+
+    /* Insignia fija oficial UVP en esquina superior izquierda */
+    .uvp-corner-badge {
+      position: fixed;
+      top: 14px;
+      left: 14px;
+      z-index: 9999;
+      box-shadow: 0 10px 28px rgba(0, 0, 0, 0.65), 0 0 0 1px rgba(255, 255, 255, 0.12);
+      transition: transform 0.2s ease, box-shadow 0.2s ease;
+    }
+    .uvp-corner-badge:hover {
+      transform: translateY(-1px) scale(1.02);
+      box-shadow: 0 14px 32px rgba(237, 28, 36, 0.25), 0 0 0 1px rgba(253, 185, 19, 0.45);
+    }
+  </style>
+</head>
+<body class="flex flex-col justify-between selection:bg-emerald-500 selection:text-slate-950">
+
+  <!-- ==========================================
+       LOGO OFICIAL UVP FIJO EN LA ESQUINA SUPERIOR IZQUIERDA
+  =========================================== -->
+  <div class="uvp-corner-badge rounded-xl overflow-hidden bg-[#161618]" title="Universidad del Valle de Puebla (UVP)">
+    <svg class="w-40 sm:w-52 h-auto block" viewBox="0 0 360 128" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Logo Universidad del Valle de Puebla UVP">
+      <defs>
+        <!-- Degradado oficial de la V de UVP: Amarillo -> Naranja -> Rojo -> Magenta -->
+        <linearGradient id="uvpVGradient" x1="0%" y1="0%" x2="100%" y2="0%">
+          <stop offset="0%" stop-color="#FDB913" />
+          <stop offset="32%" stop-color="#F37021" />
+          <stop offset="65%" stop-color="#ED1C24" />
+          <stop offset="100%" stop-color="#9E1F63" />
+        </linearGradient>
+        <!-- Patrón de líneas diagonales tenues del fondo oficial -->
+        <pattern id="uvpDiagonalLines" width="14" height="14" patternTransform="rotate(-28)" patternUnits="userSpaceOnUse">
+          <line x1="0" y1="0" x2="0" y2="14" stroke="#ffffff" stroke-opacity="0.045" stroke-width="1.5" />
+        </pattern>
+      </defs>
+
+      <!-- Fondo oscuro texturizado -->
+      <rect width="360" height="128" fill="#18181b" />
+      <rect width="360" height="128" fill="url(#uvpDiagonalLines)" />
+
+      <!-- Icónica letra V redondeada en la base -->
+      <path d="M 18 16 L 34 16 L 62 84 L 90 16 L 106 16 L 106 72 C 106 100, 86 114, 62 114 C 38 114, 18 100, 18 72 Z" fill="url(#uvpVGradient)" />
+
+      <!-- Siglas UVP en blanco -->
+      <text x="120" y="62" fill="#FFFFFF" font-family="'Inter', Arial, sans-serif" font-weight="800" font-size="52" letter-spacing="1.5">UVP</text>
+
+      <!-- Texto: UNIVERSIDAD -->
+      <text x="122" y="86" fill="#F8FAFC" font-family="'Inter', Arial, sans-serif" font-weight="600" font-size="20.5" letter-spacing="0.8">UNIVERSIDAD</text>
+
+      <!-- Texto: DEL VALLE DE PUEBLA con doble subrayado en DE -->
+      <text x="122" y="109" fill="#F8FAFC" font-family="'Inter', Arial, sans-serif" font-weight="600" font-size="18.2" letter-spacing="0.4">DEL VALLE</text>
+      <text x="228" y="106" fill="#F8FAFC" font-family="'Inter', Arial, sans-serif" font-weight="700" font-size="13.5">DE</text>
+      <!-- Doble línea bajo "DE" -->
+      <line x1="228" y1="109.5" x2="248" y2="109.5" stroke="#F8FAFC" stroke-width="1.4" />
+      <line x1="228" y1="112.5" x2="248" y2="112.5" stroke="#F8FAFC" stroke-width="1.4" />
+      <text x="254" y="109" fill="#F8FAFC" font-family="'Inter', Arial, sans-serif" font-weight="600" font-size="18.2" letter-spacing="0.4">PUEBLA</text>
+    </svg>
+  </div>
+
+  <!-- BARRA SUPERIOR GLOBAL (Con margen superior para no solaparse con el logo UVP fijo) -->
+  <header class="w-full max-w-6xl mx-auto px-4 pt-20 sm:pt-6 pb-2 flex items-center justify-between sm:pl-60">
+    <div class="flex items-center gap-2.5">
+      <div class="w-9 h-9 rounded-xl bg-emerald-500/20 border border-emerald-400/40 flex items-center justify-center text-emerald-400 shadow-lg shadow-emerald-500/10">
+        <!-- Icono Candado Cibernético -->
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+          <rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect>
+          <path d="M7 11V7a5 5 0 0 1 10 0v4"></path>
+          <circle cx="12" cy="16" r="1.5" fill="currentColor"></circle>
+        </svg>
+      </div>
+      <div>
+        <span class="text-xs uppercase tracking-widest text-emerald-400 font-bold block leading-none">Protocolo Boole • Panteras UVP</span>
+        <h1 class="text-sm sm:text-base font-extrabold tracking-tight text-slate-100">Misión: Caja Fuerte Lógica</h1>
+      </div>
+    </div>
+
+    <!-- Botón Activar / Silenciar Efectos de Sonido -->
+    <button id="audioToggleBtn" type="button" onclick="toggleAudio()" class="flex items-center gap-2 px-3.5 py-2 rounded-xl bg-slate-800/90 hover:bg-slate-700/90 border border-slate-600/60 text-xs sm:text-sm font-semibold text-slate-200 transition cursor-pointer">
+      <span id="audioIcon">🔊</span>
+      <span id="audioLabel" class="hidden sm:inline">Sonido Activado</span>
+    </button>
+  </header>
+
+  <!-- CONTENEDOR PRINCIPAL -->
+  <main id="appContainer" class="w-full max-w-5xl mx-auto px-4 py-4 flex-grow flex flex-col justify-center">
+
+    <!-- ==========================================
+         PANTALLA 1: INICIO / BRIEFING DE MISIÓN
+    =========================================== -->
+    <section id="screenStart" class="cyber-panel rounded-3xl p-6 sm:p-10 max-w-3xl mx-auto w-full transition-all">
+      <div class="flex flex-col items-center text-center">
+        
+        <!-- Mascota Sable Pantera UVP en gran formato en pantalla de inicio -->
+        <div id="startMascotContainer" class="w-28 h-28 sm:w-32 sm:h-32 mb-3 panther-mascot-float drop-shadow-[0_12px_24px_rgba(243,112,33,0.35)]"></div>
+
+        <div class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-emerald-500/15 border border-emerald-400/30 text-emerald-300 text-xs font-bold uppercase tracking-wider mb-3">
+          <span class="w-2 h-2 rounded-full bg-emerald-400 animate-ping"></span>
+          Escuadrón Panteras UVP • Nivel Bóveda
+        </div>
+
+        <h2 class="text-3xl sm:text-5xl font-black tracking-tight text-white mb-4 leading-tight">
+          Misión: <span class="text-transparent bg-clip-text bg-gradient-to-r from-emerald-400 via-teal-300 to-cyan-400">Caja Fuerte Lógica</span>
+        </h2>
+
+        <!-- Narrativa de Espionaje -->
+        <div class="bg-slate-900/90 border border-slate-700/80 rounded-2xl p-5 mb-6 text-left relative overflow-hidden">
+          <div class="absolute top-0 left-0 w-1.5 h-full bg-gradient-to-b from-amber-400 via-rose-500 to-purple-600"></div>
+          <p class="text-slate-300 text-sm sm:text-base leading-relaxed">
+            Junto a <strong class="text-amber-400">Sable, la Pantera UVP</strong>, has logrado infiltrarte en la oficina secreta del <strong class="text-white">Dr. George Boole</strong>. Frente a ti se alza su caja fuerte de titanio reforzado. En la pantalla digital parpadea una advertencia:
+          </p>
+          <p class="font-mono-code text-emerald-400 text-xs sm:text-sm mt-3 bg-slate-950/80 p-3 rounded-xl border border-emerald-500/20">
+            &gt; "SOLO LA VERDAD PURA ABRIRÁ LA BÓVEDA. CINCO ERRORES ACTIVARÁN EL GAS SOMNÍFERO."
+          </p>
+        </div>
+
+        <!-- Reglas Rápidas -->
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 w-full mb-7 text-left">
+          <div class="bg-slate-800/60 border border-slate-700/70 rounded-2xl p-4">
+            <div class="text-xl mb-1">🐾 5 Vidas Sable</div>
+            <h3 class="font-bold text-white text-sm">5 Oportunidades</h3>
+            <p class="text-xs text-slate-400 mt-1">Fallar una compuerta lógica o agotar el tiempo desactiva 1 Pantera Sable.</p>
+          </div>
+          <div class="bg-slate-800/60 border border-slate-700/70 rounded-2xl p-4">
+            <div class="text-xl mb-1">🔐 4 Dígitos</div>
+            <h3 class="font-bold text-white text-sm">4 Compuertas</h3>
+            <p class="text-xs text-slate-400 mt-1">Calcula el valor de verdad final para desbloquear cada número.</p>
+          </div>
+          <div class="bg-slate-800/60 border border-slate-700/70 rounded-2xl p-4">
+            <div class="text-xl mb-1">⚡ Hasta 1,000 pts</div>
+            <h3 class="font-bold text-white text-sm">Bono por Velocidad</h3>
+            <p class="text-xs text-slate-400 mt-1">Mientras más rápido descifres la tabla, mayor será tu rango.</p>
+          </div>
+        </div>
+
+        <!-- Formulario Nombre del Agente e Inicio -->
+        <div class="w-full max-w-md flex flex-col sm:flex-row gap-3">
+          <input 
+            id="agentNameInput" 
+            type="text" 
+            maxlength="20"
+            placeholder="Nombre del Agente UVP..." 
+            class="flex-1 bg-slate-950/90 border border-slate-600 focus:border-emerald-400 focus:ring-2 focus:ring-emerald-400/30 rounded-2xl px-4 py-3.5 text-white placeholder-slate-500 text-sm sm:text-base outline-none transition"
+          />
+          <button 
+            type="button"
+            onclick="startGame()" 
+            class="bg-gradient-to-r from-emerald-500 to-teal-500 hover:from-emerald-400 hover:to-teal-400 text-slate-950 font-black px-6 py-3.5 rounded-2xl shadow-lg shadow-emerald-500/25 transition transform hover:-translate-y-0.5 active:translate-y-0.5 cursor-pointer text-sm sm:text-base whitespace-nowrap">
+            Iniciar Infiltración 🚀
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==========================================
+         PANTALLA 2: ÁREA DE JUEGO (HUD + COMPUERTA)
+    =========================================== -->
+    <section id="screenGame" class="hidden w-full space-y-5">
+      
+      <!-- HUD SUPERIOR: 5 Vidas Sable, Caja Fuerte, Puntos y Temporizador -->
+      <div class="cyber-panel rounded-2xl p-4 sm:p-5">
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3.5 items-center">
+          
+          <!-- 1. 5 Vidas con Sable Pantera UVP -->
+          <div class="flex flex-col items-start bg-slate-900/80 border border-slate-700/70 rounded-xl px-3.5 py-2.5">
+            <div class="flex items-center justify-between w-full">
+              <span class="text-[11px] uppercase tracking-wider text-amber-400 font-bold">Vidas Pantera UVP</span>
+              <span id="livesCounterText" class="font-mono-code text-[11px] font-bold text-slate-300">5/5</span>
+            </div>
+            <div id="livesContainer" class="flex items-center gap-1 mt-1.5">
+              <!-- Se generan los 5 íconos SVG de Sable Pantera UVP dinámicamente -->
+            </div>
+          </div>
+
+          <!-- 2. Visor de la Caja Fuerte [ _ - _ - _ - _ ] -->
+          <div class="flex flex-col items-center bg-slate-900/80 border border-slate-700/70 rounded-xl px-3.5 py-2.5">
+            <span class="text-[11px] uppercase tracking-wider text-emerald-400 font-bold">Código de Bóveda</span>
+            <div class="flex items-center gap-1.5 sm:gap-2 mt-1 font-mono-code font-black text-lg sm:text-xl">
+              <span id="vaultDigit0" class="w-8 h-9 sm:w-9 sm:h-10 rounded-lg bg-slate-950 border border-slate-600 flex items-center justify-center text-slate-500">_</span>
+              <span class="text-slate-600">-</span>
+              <span id="vaultDigit1" class="w-8 h-9 sm:w-9 sm:h-10 rounded-lg bg-slate-950 border border-slate-600 flex items-center justify-center text-slate-500">_</span>
+              <span class="text-slate-600">-</span>
+              <span id="vaultDigit2" class="w-8 h-9 sm:w-9 sm:h-10 rounded-lg bg-slate-950 border border-slate-600 flex items-center justify-center text-slate-500">_</span>
+              <span class="text-slate-600">-</span>
+              <span id="vaultDigit3" class="w-8 h-9 sm:w-9 sm:h-10 rounded-lg bg-slate-950 border border-slate-600 flex items-center justify-center text-slate-500">_</span>
+            </div>
+          </div>
+
+          <!-- 3. Puntuación -->
+          <div class="flex flex-col items-start lg:items-center bg-slate-900/80 border border-slate-700/70 rounded-xl px-3.5 py-2.5">
+            <span class="text-[11px] uppercase tracking-wider text-slate-400 font-bold">Puntaje Agente</span>
+            <div class="flex items-baseline gap-1 mt-1">
+              <span id="scoreDisplay" class="font-mono-code text-2xl sm:text-3xl font-black text-cyan-400">0</span>
+              <span class="text-xs text-slate-400 font-semibold">pts</span>
+            </div>
+          </div>
+
+          <!-- 4. Temporizador Circular y Barra -->
+          <div id="timerBox" class="flex items-center justify-between bg-slate-900/80 border border-slate-700/70 rounded-xl px-3.5 py-2.5 transition-all">
+            <div>
+              <span class="text-[11px] uppercase tracking-wider text-slate-400 font-bold block">Tiempo</span>
+              <span id="timerText" class="font-mono-code text-2xl sm:text-3xl font-black text-white">30s</span>
+            </div>
+            <!-- SVG Circular -->
+            <div class="relative w-12 h-12 flex items-center justify-center">
+              <svg class="w-12 h-12 -rotate-90" viewBox="0 0 36 36">
+                <path class="text-slate-800" stroke-width="3.5" stroke="currentColor" fill="none"
+                  d="M18 2.0845 a 15.9155 15.9155 0 0 1 0 31.831 a 15.9155 15.9155 0 0 1 0 -31.831" />
+                <path id="timerCirclePath" class="text-emerald-400 transition-all duration-200" stroke-dasharray="100, 100" stroke-width="3.5" stroke-linecap="round" stroke="currentColor" fill="none"
+                  d="M18 2.0845 a 15.9155 15.9155 0 0 1 0 31.831 a 15.9155 15.9155 0 0 1 0 -31.831" />
+              </svg>
+            </div>
+          </div>
+
+        </div>
+
+        <!-- Barra de progreso lineal adicional -->
+        <div class="w-full h-1.5 bg-slate-800 rounded-full overflow-hidden mt-3">
+          <div id="timerLinearBar" class="h-full bg-gradient-to-r from-emerald-400 to-cyan-400 transition-all duration-200" style="width: 100%"></div>
+        </div>
+      </div>
+
+      <!-- TARJETA DE LA COMPUERTA LÓGICA -->
+      <div class="cyber-panel rounded-3xl p-5 sm:p-8 text-center relative overflow-hidden">
+        <!-- Encabezado de Ronda -->
+        <div class="flex flex-wrap items-center justify-between gap-2 mb-5">
+          <span id="roundBadge" class="px-3.5 py-1 rounded-full bg-cyan-500/15 border border-cyan-400/30 text-cyan-300 text-xs font-extrabold uppercase tracking-wider">
+            Compuerta 1 de 4
+          </span>
+          <span id="difficultyBadge" class="px-3.5 py-1 rounded-full bg-slate-800 border border-slate-600 text-slate-300 text-xs font-bold">
+            Nivel: Calentamiento
+          </span>
+        </div>
+
+        <!-- Valores de Verdad Iniciales -->
+        <div class="mb-5">
+          <p class="text-xs uppercase tracking-widest text-slate-400 font-bold mb-2.5">Variables de Entrada Detectadas</p>
+          <div id="variablesContainer" class="flex flex-wrap items-center justify-center gap-3">
+            <!-- Se llena dinámicamente con p, q, r -->
+          </div>
+        </div>
+
+        <!-- Fórmula Proposicional -->
+        <div class="bg-slate-950/95 border-2 border-slate-700/90 rounded-2xl p-5 sm:p-7 my-4 shadow-inner">
+          <p class="text-xs text-slate-400 uppercase tracking-widest font-semibold mb-2">Calcula el valor de verdad final de la compuerta:</p>
+          <div id="formulaDisplay" class="font-mono-code text-2xl sm:text-4xl md:text-5xl font-black text-white tracking-wide py-2 select-all">
+            (p ∧ ¬q) → q
+          </div>
+        </div>
+
+        <!-- Leyenda rápida de conectores lógicos para ayuda visual -->
+        <div class="flex flex-wrap justify-center gap-x-4 gap-y-1 text-[11px] sm:text-xs text-slate-400 mt-3 font-mono-code">
+          <span><strong class="text-slate-200">¬</strong> Negación</span>
+          <span><strong class="text-slate-200">∧</strong> Y (Conjunción)</span>
+          <span><strong class="text-slate-200">∨</strong> O (Disyunción)</span>
+          <span><strong class="text-slate-200">→</strong> Entonces (Condicional)</span>
+          <span><strong class="text-slate-200">↔</strong> Si y solo si (Bicondicional)</span>
+        </div>
+      </div>
+
+      <!-- BOTONES DE RESPUESTA ESTILO KAHOOT (2x2 GRID) -->
+      <div id="optionsGrid" class="grid grid-cols-1 md:grid-cols-2 gap-4 pt-1">
+        <!-- Se generan los 4 botones (Rojo ▲, Azul ◆, Amarillo ●, Verde ■) dinámicamente -->
+      </div>
+
+    </section>
+
+    <!-- ==========================================
+         PANTALLA 3: MODAL / RETROALIMENTACIÓN ENTRE RONDAS
+    =========================================== -->
+    <section id="screenFeedback" class="hidden cyber-panel rounded-3xl p-6 sm:p-9 max-w-2xl mx-auto w-full text-center">
+      <div id="feedbackIcon" class="w-20 h-20 rounded-full mx-auto flex items-center justify-center text-4xl mb-4 shadow-xl">
+        ✅
+      </div>
+
+      <h2 id="feedbackTitle" class="text-2xl sm:text-4xl font-black text-white mb-2">
+        ¡Compuerta Desbloqueada!
+      </h2>
+
+      <p id="feedbackSubtitle" class="text-slate-300 text-sm sm:text-base mb-5">
+        Has descifrado el primer dígito de la caja fuerte.
+      </p>
+
+      <!-- Tarjeta de Puntos o Penalización -->
+      <div id="feedbackStatsBox" class="inline-flex items-center gap-4 px-5 py-3 rounded-2xl bg-slate-900/90 border border-slate-700 mb-6">
+        <!-- Se llena dinámicamente -->
+      </div>
+
+      <!-- Desglose Lógico Paso a Paso -->
+      <div class="bg-slate-950/90 border border-slate-700/90 rounded-2xl p-5 text-left mb-7">
+        <div class="flex items-center gap-2 text-xs font-extrabold uppercase tracking-wider text-cyan-400 mb-3">
+          <span>🔍</span>
+          <span>Análisis de la Tabla de Verdad</span>
+        </div>
+        <ul id="explanationSteps" class="space-y-2.5 text-sm sm:text-base text-slate-200 font-mono-code">
+          <!-- Pasos dinámicos -->
+        </ul>
+      </div>
+
+      <!-- Botón Continuar o Reintentar -->
+      <button 
+        id="feedbackActionBtn"
+        type="button"
+        onclick="handleFeedbackContinue()"
+        class="w-full sm:w-auto px-8 py-4 rounded-2xl font-black text-base sm:text-lg shadow-lg transition transform hover:-translate-y-0.5 active:translate-y-0.5 cursor-pointer">
+        Siguiente Compuerta ➡️
+      </button>
+    </section>
+
+    <!-- ==========================================
+         PANTALLA 4: RESULTADO FINAL (VICTORIA O DERROTA)
+    =========================================== -->
+    <section id="screenEnd" class="hidden cyber-panel rounded-3xl p-6 sm:p-10 max-w-2xl mx-auto w-full text-center">
+      <!-- Contenido dinámico según victoria o alarma activada -->
+      <div id="endVisualHeader" class="mb-5"></div>
+
+      <h2 id="endTitle" class="text-3xl sm:text-5xl font-black mb-3"></h2>
+      <p id="endMessage" class="text-slate-300 text-sm sm:text-base max-w-lg mx-auto mb-6"></p>
+
+      <!-- Código Final Revelado (en caso de victoria) -->
+      <div id="finalCodeBox" class="hidden mb-7">
+        <span class="text-xs uppercase tracking-widest text-emerald-400 font-bold block mb-2">Código Maestro Confirmado</span>
+        <div class="inline-flex items-center gap-2 sm:gap-3 bg-slate-950 border-2 border-emerald-500/60 px-6 py-4 rounded-2xl shadow-lg shadow-emerald-500/20 font-mono-code text-3xl sm:text-4xl font-black text-emerald-400">
+          <span>4</span>
+          <span class="text-slate-600">-</span>
+          <span>8</span>
+          <span class="text-slate-600">-</span>
+          <span>1</span>
+          <span class="text-slate-600">-</span>
+          <span>9</span>
+        </div>
+      </div>
+
+      <!-- Resumen de Estadísticas -->
+      <div class="grid grid-cols-3 gap-3 bg-slate-900/90 border border-slate-700/80 rounded-2xl p-4 mb-7">
+        <div>
+          <span class="text-[11px] uppercase text-slate-400 font-bold block">Agente</span>
+          <span id="finalAgentName" class="text-sm sm:text-base font-extrabold text-white truncate block mt-1">Sombra</span>
+        </div>
+        <div>
+          <span class="text-[11px] uppercase text-slate-400 font-bold block">Puntaje Total</span>
+          <span id="finalScore" class="font-mono-code text-lg sm:text-2xl font-black text-cyan-400 block mt-0.5">0</span>
+        </div>
+        <div>
+          <span class="text-[11px] uppercase text-slate-400 font-bold block">Rango</span>
+          <span id="finalRank" class="text-xs sm:text-sm font-extrabold text-amber-400 block mt-1">Novato</span>
+        </div>
+      </div>
+
+      <button 
+        type="button"
+        onclick="resetToStart()"
+        class="bg-gradient-to-r from-emerald-500 to-cyan-500 hover:from-emerald-400 hover:to-cyan-400 text-slate-950 font-black px-8 py-4 rounded-2xl shadow-lg shadow-emerald-500/25 transition transform hover:-translate-y-0.5 cursor-pointer text-base">
+        🔄 Jugar Nueva Misión
+      </button>
+    </section>
+
+  </main>
+
+  <!-- PIE DE PÁGINA -->
+  <footer class="w-full text-center py-3 text-xs text-slate-500">
+    Sistema de Seguridad Lógica Boole • Panteras UVP (Universidad del Valle de Puebla)
+  </footer>
+
+  <!-- ==========================================
+       LÓGICA DEL JUEGO Y SINTETIZADOR DE AUDIO
+  =========================================== -->
+  <script>
+    // ==========================================
+    // 0. GENERADOR SVG DE SABLE PANTERA UVP
+    // ==========================================
+    /**
+     * Genera el SVG vectorial detallado de Sable Pantera UVP basado en la mascota oficial:
+     * - Orejas puntiagudas negras con interior gris oscuro
+     * - Ceño/entrecejo marcado en forma de M/V característico
+     * - Ojos grandes blancos expresivos con pupilas negras y brillo
+     * - Nariz azul ovalada brillante (#0ea5e9 / #2563eb)
+     * - Hocico con sonrisa y colmillos blancos afilados + lengua roja
+     * - Bigotes laterales
+     * - Playera negra con franja horizontal degradada UVP (amarillo-naranja-rojo-magenta)
+     */
+    function getSablePantherSVG(sizeClass = "w-9 h-9", fullBody = false) {
+      const uniqueId = "sableGrad_" + Math.random().toString(36).substring(2, 9);
+      return `
+        <svg class="${sizeClass} select-none" viewBox="0 0 120 135" xmlns="http://www.w3.org/2000/svg" aria-label="Sable Pantera UVP">
+          <defs>
+            <linearGradient id="${uniqueId}" x1="0%" y1="0%" x2="100%" y2="0%">
+              <stop offset="0%" stop-color="#FDB913" />
+              <stop offset="35%" stop-color="#F37021" />
+              <stop offset="68%" stop-color="#ED1C24" />
+              <stop offset="100%" stop-color="#9E1F63" />
+            </linearGradient>
+          </defs>
+
+          <!-- Cuerpo / Playera Negra Panteras UVP -->
+          <path d="M 30 88 C 22 92, 16 105, 18 116 C 20 122, 27 121, 31 114 L 33 128 L 87 128 L 89 114 C 93 121, 100 122, 102 116 C 104 105, 98 92, 90 88 Z" fill="#18181b" stroke="#09090b" stroke-width="3" stroke-linejoin="round"/>
+          <!-- Franja degradada UVP en playera -->
+          <rect x="33" y="112" width="54" height="5.5" rx="2" fill="url(#${uniqueId})" />
+          <!-- Detalle emblema pecho UVP -->
+          <polygon points="60,96 52,106 68,106" fill="url(#${uniqueId})" opacity="0.9" />
+          <text x="60" y="105" text-anchor="middle" fill="#ffffff" font-family="Inter, sans-serif" font-weight="900" font-size="6.5">UVP</text>
+
+          <!-- Oreja Izquierda -->
+          <path d="M 24 44 L 18 12 L 46 25 Z" fill="#1f1f23" stroke="#09090b" stroke-width="3.2" stroke-linejoin="round" />
+          <path d="M 26 38 L 23 19 L 40 27 Z" fill="#3f3f46" />
+
+          <!-- Oreja Derecha -->
+          <path d="M 96 44 L 102 12 L 74 25 Z" fill="#1f1f23" stroke="#09090b" stroke-width="3.2" stroke-linejoin="round" />
+          <path d="M 94 38 L 97 19 L 80 27 Z" fill="#3f3f46" />
+
+          <!-- Cabeza Principal de Sable -->
+          <path d="M 22 54 C 20 30, 38 20, 60 22 C 82 20, 100 30, 98 54 C 100 76, 84 91, 60 91 C 36 91, 20 76, 22 54 Z" fill="#232329" stroke="#09090b" stroke-width="3.5" />
+
+          <!-- Ojos Grandes Blancos Caricaturescos -->
+          <path d="M 33 58 C 31 41, 44 33, 56 43 L 60 48 L 64 43 C 76 33, 89 41, 87 58 C 85 68, 72 70, 62 65 L 60 63 L 58 65 C 48 70, 35 68, 33 58 Z" fill="#ffffff" stroke="#09090b" stroke-width="2.5" />
+
+          <!-- Ceño / Entrecejo marcado en forma de M/V -->
+          <path d="M 27 42 Q 44 32 60 47 Q 76 32 93 42" fill="none" stroke="#09090b" stroke-width="5.5" stroke-linecap="round" />
+          <path d="M 30 39 Q 44 30 60 44 Q 76 30 90 39" fill="none" stroke="#3f3f46" stroke-width="2.2" stroke-linecap="round" />
+
+          <!-- Pupilas Negras y Brillos -->
+          <ellipse cx="49" cy="54" rx="4.8" ry="8" fill="#09090b" />
+          <circle cx="47.5" cy="50.5" r="1.8" fill="#ffffff" />
+          <ellipse cx="71" cy="54" rx="4.8" ry="8" fill="#09090b" />
+          <circle cx="69.5" cy="50.5" r="1.8" fill="#ffffff" />
+
+          <!-- Mejillas / Hocico -->
+          <path d="M 36 72 C 42 66, 54 66, 60 70 C 66 66, 78 66, 84 72 C 85 82, 74 88, 60 88 C 46 88, 35 82, 36 72 Z" fill="#2e2e36" />
+
+          <!-- Boca abierta con lengua roja y colmillos blancos -->
+          <path d="M 45 76 Q 60 87 75 76 Q 68 85 60 85 Q 52 85 45 76 Z" fill="#991b1b" stroke="#09090b" stroke-width="2" />
+          <ellipse cx="60" cy="82.5" rx="6" ry="3" fill="#ef4444" />
+          <!-- Colmillos blancos -->
+          <polygon points="48,76.5 51,83 54,77.5" fill="#ffffff" stroke="#09090b" stroke-width="1" />
+          <polygon points="72,76.5 69,83 66,77.5" fill="#ffffff" stroke="#09090b" stroke-width="1" />
+
+          <!-- Icónica Nariz Azul Ovalada -->
+          <ellipse cx="60" cy="67.5" rx="8.5" ry="5.5" fill="#0284c7" stroke="#09090b" stroke-width="2" />
+          <ellipse cx="57.5" cy="65.8" rx="3.2" ry="1.5" fill="#7dd3fc" />
+
+          <!-- Bigotes Izquierdos y Derechos -->
+          <line x1="12" y1="64" x2="32" y2="68" stroke="#09090b" stroke-width="2.2" stroke-linecap="round" />
+          <line x1="10" y1="72" x2="31" y2="73" stroke="#09090b" stroke-width="2.2" stroke-linecap="round" />
+          <line x1="14" y1="80" x2="33" y2="78" stroke="#09090b" stroke-width="2.2" stroke-linecap="round" />
+
+          <line x1="108" y1="64" x2="88" y2="68" stroke="#09090b" stroke-width="2.2" stroke-linecap="round" />
+          <line x1="110" y1="72" x2="89" y2="73" stroke="#09090b" stroke-width="2.2" stroke-linecap="round" />
+          <line x1="106" y1="80" x2="87" y2="78" stroke="#09090b" stroke-width="2.2" stroke-linecap="round" />
+        </svg>
+      `;
+    }
+
+    // ==========================================
+    // 1. DATOS DE LAS 4 RONDAS (COMPUERTAS)
+    // ==========================================
+    const ROUNDS = [
+      {
+        id: 1,
+        title: "Compuerta 1 de 4",
+        difficulty: "Nivel: Calentamiento",
+        timeLimit: 30,
+        variables: [
+          { name: "p", val: "V", label: "Verdadero" },
+          { name: "q", val: "F", label: "Falso" }
+        ],
+        formula: "(p ∧ ¬q) → q",
+        digit: "4",
+        options: [
+          { color: "red", shape: "▲", text: "Verdadero (V)", digit: "7", isCorrect: false },
+          { color: "blue", shape: "◆", text: "Falso (F)", digit: "4", isCorrect: true },
+          { color: "yellow", shape: "●", text: "Indeterminado", digit: "0", isCorrect: false },
+          { color: "green", shape: "■", text: "Tautología", digit: "9", isCorrect: false }
+        ],
+        steps: [
+          "1. Evaluamos ¬q: como q = F, entonces ¬q = V.",
+          "2. Resolvemos el paréntesis (p ∧ ¬q): (V ∧ V) = V.",
+          "3. Sustituimos en la implicación: V → q se convierte en V → F.",
+          "4. Por regla del condicional, V → F es FALSO (F). Dígito desbloqueado: 4."
+        ]
+      },
+      {
+        id: 2,
+        title: "Compuerta 2 de 4",
+        difficulty: "Nivel: Intermedio",
+        timeLimit: 45,
+        variables: [
+          { name: "p", val: "F", label: "Falso" },
+          { name: "q", val: "V", label: "Verdadero" },
+          { name: "r", val: "F", label: "Falso" }
+        ],
+        formula: "(p ∨ r) ↔ (¬q ∧ r)",
+        digit: "8",
+        options: [
+          { color: "red", shape: "▲", text: "Falso (F)", digit: "2", isCorrect: false },
+          { color: "blue", shape: "◆", text: "Verdadero (V)", digit: "8", isCorrect: true },
+          { color: "yellow", shape: "●", text: "Contradicción", digit: "5", isCorrect: false },
+          { color: "green", shape: "■", text: "Contingencia", digit: "1", isCorrect: false }
+        ],
+        steps: [
+          "1. Lado izquierdo (p ∨ r): (F ∨ F) = F.",
+          "2. Negamos q: como q = V, entonces ¬q = F.",
+          "3. Lado derecho (¬q ∧ r): (F ∧ F) = F.",
+          "4. Bicondicional F ↔ F: ambos lados tienen el mismo valor, por lo tanto es VERDADERO (V). Dígito: 8."
+        ]
+      },
+      {
+        id: 3,
+        title: "Compuerta 3 de 4",
+        difficulty: "Nivel: Difícil",
+        timeLimit: 60,
+        variables: [
+          { name: "p", val: "V", label: "Verdadero" },
+          { name: "q", val: "V", label: "Verdadero" },
+          { name: "r", val: "F", label: "Falso" }
+        ],
+        formula: "¬[ (p → r) ∨ (q ∧ ¬r) ]",
+        digit: "1",
+        options: [
+          { color: "red", shape: "▲", text: "Verdadero (V)", digit: "3", isCorrect: false },
+          { color: "blue", shape: "◆", text: "Falso (F)", digit: "1", isCorrect: true },
+          { color: "yellow", shape: "●", text: "Depende de p", digit: "6", isCorrect: false },
+          { color: "green", shape: "■", text: "Equivalente a p", digit: "9", isCorrect: false }
+        ],
+        steps: [
+          "1. Primer paréntesis (p → r): (V → F) = F.",
+          "2. Segundo paréntesis (q ∧ ¬r): como ¬r = V, tenemos (V ∧ V) = V.",
+          "3. Disyunción dentro del corchete: (F ∨ V) = V.",
+          "4. Aplicamos la negación exterior ¬[V]: el resultado final es FALSO (F). Dígito: 1."
+        ]
+      },
+      {
+        id: 4,
+        title: "Compuerta 4 de 4",
+        difficulty: "Nivel: Experto (Compuerta Maestra)",
+        timeLimit: 60,
+        variables: [
+          { name: "p", val: "F", label: "Falso" },
+          { name: "q", val: "F", label: "Falso" },
+          { name: "r", val: "V", label: "Verdadero" }
+        ],
+        formula: "[ (¬p → q) ∧ r ] → (p ∨ ¬r)",
+        digit: "9",
+        options: [
+          { color: "red", shape: "▲", text: "Verdadero (V)", digit: "9", isCorrect: true },
+          { color: "blue", shape: "◆", text: "Falso (F)", digit: "5", isCorrect: false },
+          { color: "yellow", shape: "●", text: "Indefinido", digit: "0", isCorrect: false },
+          { color: "green", shape: "■", text: "Error de sintaxis", digit: "7", isCorrect: false }
+        ],
+        steps: [
+          "1. Evaluamos (¬p → q): como ¬p = V, (V → F) = F.",
+          "2. Corchete izquierdo [F ∧ r]: [F ∧ V] = F.",
+          "3. Paréntesis derecho (p ∨ ¬r): como ¬r = F, (F ∨ F) = F.",
+          "4. Condicional final F → F: antecedente falso siempre implica VERDADERO (V). Dígito final: 9."
+        ]
+      }
+    ];
+
+    // ==========================================
+    // 2. ESTADO DEL JUEGO (5 VIDAS SABLE UVP)
+    // ==========================================
+    const MAX_LIVES = 5;
+
+    let gameState = {
+      agentName: "Agente Pantera",
+      currentRoundIndex: 0,
+      lives: MAX_LIVES,
+      score: 0,
+      unlockedDigits: [null, null, null, null],
+      timeRemaining: 30,
+      timerInterval: null,
+      lastRoundWon: false,
+      audioEnabled: true
+    };
+
+    // Inicializar mascota Sable en la pantalla de inicio al cargar el DOM
+    window.addEventListener("DOMContentLoaded", () => {
+      const startMascot = document.getElementById("startMascotContainer");
+      if (startMascot) {
+        startMascot.innerHTML = getSablePantherSVG("w-full h-full");
+      }
+      renderLivesHUD();
+    });
+
+    /**
+     * Renderiza las 5 vidas con el SVG de Sable Pantera UVP en el HUD superior.
+     */
+    function renderLivesHUD() {
+      const container = document.getElementById("livesContainer");
+      const counterText = document.getElementById("livesCounterText");
+      if (!container) return;
+
+      container.innerHTML = "";
+      for (let i = 1; i <= MAX_LIVES; i++) {
+        const wrapper = document.createElement("div");
+        wrapper.id = `panther-life-${i}`;
+        wrapper.className = "w-8 h-9 sm:w-9 sm:h-10 transition-all duration-300 flex items-center justify-center";
+        wrapper.title = i <= gameState.lives ? `Vida ${i} activa (Sable UVP)` : `Vida ${i} perdida`;
+        wrapper.innerHTML = getSablePantherSVG("w-full h-full");
+
+        if (i > gameState.lives) {
+          wrapper.style.opacity = "0.22";
+          wrapper.style.filter = "grayscale(100%)";
+          wrapper.style.transform = "scale(0.92)";
+        }
+        container.appendChild(wrapper);
+      }
+
+      if (counterText) {
+        counterText.textContent = `${gameState.lives}/${MAX_LIVES}`;
+      }
+    }
+
+    // ==========================================
+    // 3. SINTETIZADOR DE SONIDO (WEB AUDIO API)
+    // ==========================================
+    let audioCtx = null;
+
+    function initAudio() {
+      if (!audioCtx) {
+        const AudioContext = window.AudioContext || window.webkitAudioContext;
+        if (AudioContext) {
+          audioCtx = new AudioContext();
+        }
+      }
+      if (audioCtx && audioCtx.state === "suspended") {
+        audioCtx.resume();
+      }
+    }
+
+    function toggleAudio() {
+      gameState.audioEnabled = !gameState.audioEnabled;
+      const icon = document.getElementById("audioIcon");
+      const label = document.getElementById("audioLabel");
+      if (gameState.audioEnabled) {
+        initAudio();
+        icon.textContent = "🔊";
+        label.textContent = "Sonido Activado";
+        playTone(660, "sine", 0.08, 0.1);
+      } else {
+        icon.textContent = "🔇";
+        label.textContent = "Silenciado";
+      }
+    }
+
+    function playTone(freq, type = "sine", duration = 0.15, volume = 0.15, delay = 0) {
+      if (!gameState.audioEnabled) return;
+      try {
+        initAudio();
+        if (!audioCtx) return;
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        osc.type = type;
+        osc.frequency.setValueAtTime(freq, audioCtx.currentTime + delay);
+        gain.gain.setValueAtTime(volume, audioCtx.currentTime + delay);
+        gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + delay + duration);
+        osc.connect(gain);
+        gain.connect(audioCtx.destination);
+        osc.start(audioCtx.currentTime + delay);
+        osc.stop(audioCtx.currentTime + delay + duration);
+      } catch (e) {
+        // Ignorar errores de audio en navegadores restrictivos
+      }
+    }
+
+    function playTickSound(urgent = false) {
+      if (urgent) {
+        playTone(880, "triangle", 0.09, 0.12);
+      } else {
+        playTone(520, "sine", 0.05, 0.05);
+      }
+    }
+
+    function playSuccessSound() {
+      playTone(523.25, "triangle", 0.15, 0.18, 0);     // Do5
+      playTone(659.25, "triangle", 0.15, 0.18, 0.1);   // Mi5
+      playTone(783.99, "triangle", 0.15, 0.18, 0.2);   // Sol5
+      playTone(1046.50, "triangle", 0.35, 0.22, 0.3);  // Do6
+    }
+
+    function playErrorSound() {
+      playTone(220, "sawtooth", 0.25, 0.2, 0);
+      playTone(165, "sawtooth", 0.4, 0.22, 0.18);
+    }
+
+    function playVaultOpenSound() {
+      const notes = [440, 554.37, 659.25, 880, 1108.73, 1318.51];
+      notes.forEach((n, idx) => {
+        playTone(n, "sine", 0.3, 0.18, idx * 0.11);
+      });
+    }
+
+    // ==========================================
+    // 4. NAVEGACIÓN ENTRE PANTALLAS
+    // ==========================================
+    function showScreen(screenId) {
+      const screens = ["screenStart", "screenGame", "screenFeedback", "screenEnd"];
+      screens.forEach(id => {
+        const el = document.getElementById(id);
+        if (id === screenId) {
+          el.classList.remove("hidden");
+        } else {
+          el.classList.add("hidden");
+        }
+      });
+    }
+
+    // ==========================================
+    // 5. INICIO Y REINICIO DE PARTIDA
+    // ==========================================
+    function startGame() {
+      initAudio();
+      const inputName = document.getElementById("agentNameInput").value.trim();
+      gameState.agentName = inputName || "Agente Pantera UVP";
+      gameState.currentRoundIndex = 0;
+      gameState.lives = MAX_LIVES;
+      gameState.score = 0;
+      gameState.unlockedDigits = [null, null, null, null];
+      gameState.lastRoundWon = false;
+
+      // Renderizar las 5 vidas de Sable Pantera UVP activas
+      renderLivesHUD();
+
+      // Resetear visor de la caja fuerte
+      for (let i = 0; i < 4; i++) {
+        const d = document.getElementById(`vaultDigit${i}`);
+        d.textContent = "_";
+        d.className = "w-8 h-9 sm:w-9 sm:h-10 rounded-lg bg-slate-950 border border-slate-600 flex items-center justify-center text-slate-500";
+      }
+
+      updateScoreUI();
+      playTone(600, "sine", 0.12, 0.15);
+      loadRound(0);
+    }
+
+    function resetToStart() {
+      clearInterval(gameState.timerInterval);
+      showScreen("screenStart");
+    }
+
+    // ==========================================
+    // 6. CARGA DE RONDA Y TEMPORIZADOR
+    // ==========================================
+    function loadRound(index) {
+      clearInterval(gameState.timerInterval);
+      const round = ROUNDS[index];
+      gameState.timeRemaining = round.timeLimit;
+
+      // Actualizar textos de ronda
+      document.getElementById("roundBadge").textContent = round.title;
+      document.getElementById("difficultyBadge").textContent = round.difficulty;
+      document.getElementById("formulaDisplay").textContent = round.formula;
+
+      // Renderizar variables iniciales (p, q, r)
+      const varsContainer = document.getElementById("variablesContainer");
+      varsContainer.innerHTML = "";
+      round.variables.forEach(v => {
+        const isTrue = v.val === "V";
+        const badgeClass = isTrue 
+          ? "bg-emerald-500/15 border-emerald-400/50 text-emerald-300" 
+          : "bg-rose-500/15 border-rose-400/50 text-rose-300";
+        
+        const pill = document.createElement("div");
+        pill.className = `flex items-center gap-2 px-4 py-2 rounded-xl border font-mono-code text-sm sm:text-base font-bold ${badgeClass}`;
+        pill.innerHTML = `
+          <span class="text-white">${v.name} =</span>
+          <span class="px-2 py-0.5 rounded bg-slate-950/70 font-black">${v.val}</span>
+          <span class="text-xs opacity-80 font-sans">(${v.label})</span>
+        `;
+        varsContainer.appendChild(pill);
+      });
+
+      // Renderizar botones estilo Kahoot
+      const optionsGrid = document.getElementById("optionsGrid");
+      optionsGrid.innerHTML = "";
+
+      const colorMap = {
+        red: "btn-red",
+        blue: "btn-blue",
+        yellow: "btn-yellow",
+        green: "btn-green"
+      };
+
+      round.options.forEach((opt, optIdx) => {
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = `kahoot-btn ${colorMap[opt.color]} rounded-2xl p-4 sm:p-5 text-white flex items-center justify-between gap-4 cursor-pointer text-left`;
+        btn.onclick = () => selectAnswer(optIdx);
+        btn.innerHTML = `
+          <div class="flex items-center gap-3.5 sm:gap-4">
+            <span class="w-11 h-11 sm:w-12 sm:h-12 rounded-xl bg-black/25 flex items-center justify-center text-2xl sm:text-3xl shrink-0">
+              ${opt.shape}
+            </span>
+            <div>
+              <span class="block text-base sm:text-xl font-extrabold leading-tight">${opt.text}</span>
+              <span class="text-xs text-white/80 font-medium">Seleccionar compuerta</span>
+            </div>
+          </div>
+          <div class="bg-black/30 border border-white/20 rounded-xl px-3 py-1.5 text-center shrink-0">
+            <span class="block text-[10px] uppercase tracking-wider text-white/75 font-bold">Dígito</span>
+            <span class="font-mono-code text-lg sm:text-xl font-black">${opt.digit}</span>
+          </div>
+        `;
+        optionsGrid.appendChild(btn);
+      });
+
+      showScreen("screenGame");
+      updateTimerUI(round.timeLimit, round.timeLimit);
+
+      // Iniciar cuenta regresiva
+      gameState.timerInterval = setInterval(() => {
+        gameState.timeRemaining--;
+        updateTimerUI(gameState.timeRemaining, round.timeLimit);
+
+        if (gameState.timeRemaining > 0) {
+          playTickSound(gameState.timeRemaining <= 5);
+        } else {
+          clearInterval(gameState.timerInterval);
+          handleTimeOut();
+        }
+      }, 1000);
+    }
+
+    function updateTimerUI(current, total) {
+      const timerText = document.getElementById("timerText");
+      const timerBox = document.getElementById("timerBox");
+      const circlePath = document.getElementById("timerCirclePath");
+      const linearBar = document.getElementById("timerLinearBar");
+
+      timerText.textContent = `${Math.max(0, current)}s`;
+      const pct = Math.max(0, (current / total) * 100);
+      circlePath.setAttribute("stroke-dasharray", `${pct}, 100`);
+      linearBar.style.width = `${pct}%`;
+
+      if (current <= 5) {
+        timerBox.classList.add("timer-danger");
+        circlePath.classList.remove("text-emerald-400");
+        circlePath.classList.add("text-red-500");
+        linearBar.className = "h-full bg-red-500 transition-all duration-200";
+      } else {
+        timerBox.classList.remove("timer-danger");
+        circlePath.classList.add("text-emerald-400");
+        circlePath.classList.remove("text-red-500");
+        linearBar.className = "h-full bg-gradient-to-r from-emerald-400 to-cyan-400 transition-all duration-200";
+      }
+    }
+
+    function updateScoreUI() {
+      document.getElementById("scoreDisplay").textContent = gameState.score.toLocaleString("es-MX");
+    }
+
+    // ==========================================
+    // 7. EVALUACIÓN DE RESPUESTA Y TIEMPO AGOTADO
+    // ==========================================
+    function disableOptionButtons() {
+      const buttons = document.querySelectorAll("#optionsGrid button");
+      buttons.forEach(b => b.disabled = true);
+    }
+
+    function selectAnswer(optionIndex) {
+      clearInterval(gameState.timerInterval);
+      disableOptionButtons();
+
+      const round = ROUNDS[gameState.currentRoundIndex];
+      const chosen = round.options[optionIndex];
+
+      if (chosen.isCorrect) {
+        // Cálculo de puntaje estilo Kahoot: base 600 + hasta 400 por rapidez
+        const speedRatio = gameState.timeRemaining / round.timeLimit;
+        const pointsEarned = Math.round(600 + (400 * speedRatio));
+        gameState.score += pointsEarned;
+        gameState.unlockedDigits[gameState.currentRoundIndex] = round.digit;
+        gameState.lastRoundWon = true;
+
+        updateScoreUI();
+        unlockVaultDigitUI(gameState.currentRoundIndex, round.digit);
+        playSuccessSound();
+
+        showFeedbackModal({
+          success: true,
+          points: pointsEarned,
+          digit: round.digit,
+          reason: "¡Cálculo Lógico Exacto!"
+        });
+      } else {
+        loseLife();
+        gameState.lastRoundWon = false;
+        playErrorSound();
+        triggerScreenShake();
+
+        showFeedbackModal({
+          success: false,
+          points: 0,
+          digit: round.digit,
+          reason: `Elegiste "${chosen.text}", pero la compuerta falló.`
+        });
+      }
+    }
+
+    function handleTimeOut() {
+      disableOptionButtons();
+      loseLife();
+      gameState.lastRoundWon = false;
+      playErrorSound();
+      triggerScreenShake();
+
+      showFeedbackModal({
+        success: false,
+        points: 0,
+        digit: ROUNDS[gameState.currentRoundIndex].digit,
+        reason: "¡Se agotó el tiempo de infiltración!"
+      });
+    }
+
+    function loseLife() {
+      if (gameState.lives > 0) {
+        const pantherEl = document.getElementById(`panther-life-${gameState.lives}`);
+        if (pantherEl) {
+          pantherEl.classList.add("panther-lost");
+          pantherEl.title = `Vida ${gameState.lives} perdida`;
+        }
+        gameState.lives--;
+        const counterText = document.getElementById("livesCounterText");
+        if (counterText) {
+          counterText.textContent = `${gameState.lives}/${MAX_LIVES}`;
+        }
+      }
+    }
+
+    function unlockVaultDigitUI(index, digit) {
+      const slot = document.getElementById(`vaultDigit${index}`);
+      if (slot) {
+        slot.textContent = digit;
+        slot.className = "w-8 h-9 sm:w-9 sm:h-10 rounded-lg border flex items-center justify-center digit-unlocked";
+      }
+    }
+
+    function triggerScreenShake() {
+      const container = document.getElementById("appContainer");
+      container.classList.remove("shake-anim");
+      void container.offsetWidth; // Forzar reflow
+      container.classList.add("shake-anim");
+    }
+
+    // ==========================================
+    // 8. PANTALLA INTERMEDIA DE RETROALIMENTACIÓN
+    // ==========================================
+    function showFeedbackModal({ success, points, digit, reason }) {
+      const round = ROUNDS[gameState.currentRoundIndex];
+      const iconEl = document.getElementById("feedbackIcon");
+      const titleEl = document.getElementById("feedbackTitle");
+      const subEl = document.getElementById("feedbackSubtitle");
+      const statsBox = document.getElementById("feedbackStatsBox");
+      const stepsList = document.getElementById("explanationSteps");
+      const actionBtn = document.getElementById("feedbackActionBtn");
+
+      if (success) {
+        iconEl.className = "w-20 h-20 rounded-full mx-auto flex items-center justify-center text-4xl mb-4 bg-emerald-500/20 border-2 border-emerald-400 text-emerald-300 shadow-lg shadow-emerald-500/20";
+        iconEl.textContent = "🔓";
+        titleEl.textContent = "¡Compuerta Desbloqueada!";
+        titleEl.className = "text-2xl sm:text-4xl font-black text-emerald-400 mb-2";
+        subEl.textContent = reason;
+
+        statsBox.innerHTML = `
+          <div class="text-center px-3">
+            <span class="block text-[11px] uppercase text-slate-400 font-bold">Puntos Ganados</span>
+            <span class="font-mono-code text-xl font-black text-cyan-400">+${points} pts</span>
+          </div>
+          <div class="h-8 w-px bg-slate-700"></div>
+          <div class="text-center px-3">
+            <span class="block text-[11px] uppercase text-slate-400 font-bold">Dígito Obtenido</span>
+            <span class="font-mono-code text-xl font-black text-emerald-400">[ ${digit} ]</span>
+          </div>
+        `;
+      } else {
+        iconEl.className = "w-20 h-20 rounded-full mx-auto flex items-center justify-center text-4xl mb-4 bg-rose-500/20 border-2 border-rose-500 text-rose-400 shadow-lg shadow-rose-500/20";
+        iconEl.textContent = "🚨";
+        titleEl.textContent = "¡Cortocircuito Lógico!";
+        titleEl.className = "text-2xl sm:text-4xl font-black text-rose-400 mb-2";
+        subEl.textContent = reason;
+
+        statsBox.innerHTML = `
+          <div class="text-center px-3">
+            <span class="block text-[11px] uppercase text-slate-400 font-bold">Penalización</span>
+            <span class="font-mono-code text-lg font-black text-rose-400">-1 Vida Sable 🐾</span>
+          </div>
+          <div class="h-8 w-px bg-slate-700"></div>
+          <div class="text-center px-3">
+            <span class="block text-[11px] uppercase text-slate-400 font-bold">Vidas Restantes</span>
+            <span class="font-mono-code text-lg font-black text-white">${gameState.lives} / ${MAX_LIVES}</span>
+          </div>
+        `;
+      }
+
+      // Llenar pasos de explicación
+      stepsList.innerHTML = "";
+      round.steps.forEach(stepText => {
+        const li = document.createElement("li");
+        li.className = "bg-slate-900/80 border border-slate-800 rounded-xl px-3.5 py-2.5 text-xs sm:text-sm leading-relaxed";
+        li.textContent = stepText;
+        stepsList.appendChild(li);
+      });
+
+      // Configurar botón de acción según el estado
+      if (gameState.lives <= 0) {
+        actionBtn.textContent = "Ver Informe de Alarma 🚨";
+        actionBtn.className = "w-full sm:w-auto px-8 py-4 rounded-2xl font-black text-base sm:text-lg bg-rose-600 hover:bg-rose-500 text-white shadow-lg shadow-rose-600/30 transition cursor-pointer";
+      } else if (!success) {
+        actionBtn.textContent = "Reintentar Compuerta 🔄";
+        actionBtn.className = "w-full sm:w-auto px-8 py-4 rounded-2xl font-black text-base sm:text-lg bg-amber-500 hover:bg-amber-400 text-slate-950 shadow-lg shadow-amber-500/30 transition cursor-pointer";
+      } else if (gameState.currentRoundIndex < ROUNDS.length - 1) {
+        actionBtn.textContent = "Siguiente Compuerta ➡️";
+        actionBtn.className = "w-full sm:w-auto px-8 py-4 rounded-2xl font-black text-base sm:text-lg bg-gradient-to-r from-emerald-500 to-teal-500 hover:from-emerald-400 hover:to-teal-400 text-slate-950 shadow-lg shadow-emerald-500/25 transition cursor-pointer";
+      } else {
+        actionBtn.textContent = "Abrir Caja Fuerte 🔓";
+        actionBtn.className = "w-full sm:w-auto px-8 py-4 rounded-2xl font-black text-base sm:text-lg bg-gradient-to-r from-emerald-400 to-cyan-400 hover:brightness-110 text-slate-950 shadow-lg shadow-emerald-500/30 transition cursor-pointer";
+      }
+
+      showScreen("screenFeedback");
+    }
+
+    function handleFeedbackContinue() {
+      if (gameState.lives <= 0) {
+        showEndScreen(false);
+        return;
+      }
+
+      if (!gameState.lastRoundWon) {
+        // Reintentar la misma compuerta para obtener el dígito
+        loadRound(gameState.currentRoundIndex);
+        return;
+      }
+
+      // Avanzar a la siguiente compuerta o abrir bóveda
+      if (gameState.currentRoundIndex < ROUNDS.length - 1) {
+        gameState.currentRoundIndex++;
+        loadRound(gameState.currentRoundIndex);
+      } else {
+        showEndScreen(true);
+      }
+    }
+
+    // ==========================================
+    // 9. PANTALLA FINAL (VICTORIA O DERROTA)
+    // ==========================================
+    function showEndScreen(isVictory) {
+      const visualHeader = document.getElementById("endVisualHeader");
+      const titleEl = document.getElementById("endTitle");
+      const msgEl = document.getElementById("endMessage");
+      const codeBox = document.getElementById("finalCodeBox");
+      const nameEl = document.getElementById("finalAgentName");
+      const scoreEl = document.getElementById("finalScore");
+      const rankEl = document.getElementById("finalRank");
+
+      nameEl.textContent = gameState.agentName;
+      scoreEl.textContent = `${gameState.score.toLocaleString("es-MX")} pts`;
+
+      if (isVictory) {
+        playVaultOpenSound();
+        visualHeader.innerHTML = `
+          <div class="flex flex-col items-center justify-center">
+            <div class="w-28 h-28 mx-auto mb-2 panther-mascot-float drop-shadow-[0_10px_25px_rgba(16,185,129,0.5)]">
+              ${getSablePantherSVG("w-full h-full")}
+            </div>
+            <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-emerald-500/20 border border-emerald-400/40 text-emerald-300 text-xs font-extrabold uppercase tracking-wider">
+              🔓 ¡Sable celebra la victoria UVP!
+            </span>
+          </div>
+        `;
+        titleEl.textContent = "¡Bóveda Abierta!";
+        titleEl.className = "text-3xl sm:text-5xl font-black text-emerald-400 mb-3";
+        msgEl.textContent = `Excelente trabajo, ${gameState.agentName}. Junto a Sable Pantera UVP has logrado que los pestillos de titanio del Dr. Boole cedan y recuperaste los planos secretos.`;
+        codeBox.classList.remove("hidden");
+
+        // Calcular Rango según puntaje
+        if (gameState.score >= 3600) {
+          rankEl.textContent = "Gran Maestro Boole UVP 🏆";
+          rankEl.className = "text-xs sm:text-sm font-extrabold text-emerald-400 block mt-1";
+        } else if (gameState.score >= 3100) {
+          rankEl.textContent = "Criptógrafo Pantera Élite 🕵️";
+          rankEl.className = "text-xs sm:text-sm font-extrabold text-cyan-400 block mt-1";
+        } else {
+          rankEl.textContent = "Agente Táctico UVP 🛡️";
+          rankEl.className = "text-xs sm:text-sm font-extrabold text-amber-400 block mt-1";
+        }
+      } else {
+        visualHeader.innerHTML = `
+          <div class="flex flex-col items-center justify-center">
+            <div class="w-24 h-24 mx-auto mb-2 opacity-50 grayscale">
+              ${getSablePantherSVG("w-full h-full")}
+            </div>
+            <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-rose-500/20 border border-rose-500/40 text-rose-300 text-xs font-extrabold uppercase tracking-wider animate-pulse">
+              🚨 Sin Vidas Sable Restantes
+            </span>
+          </div>
+        `;
+        titleEl.textContent = "¡Alarma Activada!";
+        titleEl.className = "text-3xl sm:text-5xl font-black text-rose-500 mb-3";
+        msgEl.textContent = `Has perdido tus 5 vidas de Sable Pantera UVP. La bóveda ha sellado sus compuertas y liberado el gas somnífero. ¡Repasa las tablas de verdad e inténtalo de nuevo!`;
+        codeBox.classList.add("hidden");
+        rankEl.textContent = "Infiltración Fallida ❌";
+        rankEl.className = "text-xs sm:text-sm font-extrabold text-rose-400 block mt-1";
+      }
+
+      showScreen("screenEnd");
+    }
+  </script>
+</body>
+</html>

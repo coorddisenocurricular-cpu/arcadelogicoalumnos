@@ -1,0 +1,373 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Tablas de Verdad · Noche de Brujas</title>
+<link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);--or:#fc8c20;--pu:#2c1850}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box}
+body{margin:0;background:linear-gradient(#0c0418,#241040) fixed;color:#fcf0dc;font-family:'Press Start 2P',ui-monospace,Menlo,monospace;font-size:10px;line-height:1.6;display:flex;justify-content:center;-webkit-user-select:none;user-select:none;touch-action:manipulation}
+#app{width:100%;max-width:480px;padding:6px}
+#hud{display:flex;justify-content:space-between;align-items:center;background:#1c1038;border:3px solid var(--or);border-radius:6px;padding:8px 10px;margin-bottom:8px;box-shadow:0 4px 0 #000;font-size:9px}
+#hearts{color:#f83848;font-size:13px;letter-spacing:2px}
+#gems span{display:inline-block;width:11px;height:11px;margin-left:5px;border:2px solid #fcf0dc;background:#000;transform:rotate(45deg)}
+#gems span.on{background:#b060fc;box-shadow:0 0 6px #b060fc}
+#mute{font:inherit;font-size:9px;background:none;color:inherit;border:2px solid #fcf0dc;border-radius:4px;padding:4px 6px;cursor:pointer}
+#screen{position:relative;border:4px solid var(--or);border-radius:6px;overflow:hidden;background:#000;box-shadow:0 0 0 3px #1c1038,0 8px 0 3px #000}
+#screen::after{content:"";position:absolute;inset:0;pointer-events:none;z-index:9;background:repeating-linear-gradient(transparent 0 2px,rgba(0,0,0,.14) 2px 3px)}
+canvas{display:block;width:100%;image-rendering:pixelated;image-rendering:crisp-edges}
+#battle{position:absolute;inset:0;display:none;background:#000}
+#battle.in{display:block;animation:iris .8s steps(10) both}
+@keyframes iris{from{clip-path:circle(0%)}to{clip-path:circle(80%)}}
+.plate{position:absolute;background:var(--pu);color:#fcd8a0;border:3px solid var(--or);border-radius:6px 6px 6px 18px;padding:6px 8px;font-size:8px;line-height:1.7;min-width:130px;box-shadow:3px 3px 0 rgba(0,0,0,.5)}
+#ep{top:8px;left:8px}
+#hp{right:8px;top:44%;border-radius:6px 6px 18px 6px}
+.bar{height:8px;background:#201030;border:2px solid #000;margin:3px 0}
+.bar i{display:block;height:100%;width:100%;background:var(--or);transition:width .6s steps(8)}
+#box{position:absolute;left:6px;right:6px;bottom:6px;z-index:5;background:linear-gradient(#2c1458,#180a34);border:4px solid var(--or);border-radius:4px;padding:10px 10px 14px;display:none;font-size:9px;line-height:1.8}
+#who{color:var(--or);margin-bottom:4px}
+#txt{font-size:10px;min-height:32px;white-space:pre-wrap}
+#nx{position:absolute;right:8px;bottom:3px;color:var(--or);animation:bl .8s steps(2) infinite;display:none}
+@keyframes bl{50%{opacity:0}}
+#ch{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:8px}
+#ch button{font:inherit;font-size:11px;background:#000;color:#fff;border:3px solid #fcf0dc;padding:10px 2px;cursor:pointer}
+#ch button:active{background:var(--or);color:#000}
+.ov{position:absolute;inset:0;z-index:6;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;gap:14px;padding:16px}
+.ov h1{font-size:22px;line-height:1.5;margin:0;color:var(--or);text-shadow:3px 3px 0 #5c1c78;animation:fl 1.6s steps(2) infinite}
+@keyframes fl{50%{transform:translateY(-4px)}}
+.ov p{margin:0;font-size:9px;line-height:1.9}
+.btn{font:inherit;font-size:12px;background:#c84c0c;color:#fff;border:3px solid #fcf0dc;padding:10px 14px;cursor:pointer;box-shadow:0 4px 0 #000}
+#title{background:radial-gradient(circle at 80% 16%,#fcf0b0 0 22px,transparent 23px),linear-gradient(#0c0424,#2c1464 55%,#5c2478 62%,#1c1030 62%)}
+#end{display:none;background:radial-gradient(#5c2478,#0c0418)}
+#pad{display:flex;justify-content:space-between;align-items:center;padding:12px 10px}
+.dpad{display:grid;grid-template-columns:repeat(3,46px);grid-template-rows:repeat(3,46px);gap:2px}
+.dpad button,#a{font:inherit;background:#2c2c4c;color:#fff;border:3px solid #fcf0dc;touch-action:none;font-size:14px;padding:0;border-radius:8px;box-shadow:0 3px 0 #000}
+.dpad button:active,#a:active{background:#6c5c9c}
+#a{width:68px;height:68px;border-radius:50%;background:#d85010;font-size:16px;box-shadow:0 4px 0 #000}
+</style>
+</head>
+<body>
+<div id="app">
+  <div id="hud"><div id="hearts"></div><div>NOCHE 1</div><button id="mute">♪ ON</button><div id="gems"></div></div>
+  <div id="screen">
+    <canvas id="c" width="256" height="224"></canvas>
+    <div id="battle"><canvas id="bc" width="256" height="224"></canvas>
+      <div class="plate" id="ep"><div id="en"></div><div class="bar"><i id="ebar"></i></div><div id="ecnt"></div></div>
+      <div class="plate" id="hp"><div>HÉROE</div><div id="hh" style="color:#f83848;font-size:11px"></div></div>
+    </div>
+    <div id="box"><div id="who"></div><div id="txt"></div><div id="ch"></div><div id="nx">▼</div></div>
+    <div class="ov" id="title">
+      <h1>TABLAS DE<br>VERDAD</h1>
+      <p>Noche de Brujas · Nivel 1<br>El Pueblo Embrujado</p>
+      <button class="btn" id="start">▶ EMPEZAR</button>
+      <p>Flechas o botones para caminar.<br>Choca con un monstruo para retarlo.</p>
+    </div>
+    <div class="ov" id="end">
+      <h1>¡NIVEL 1<br>COMPLETADO!</h1>
+      <p>Dominaste las tablas de verdad<br>del Y, O, NO y O exclusivo.</p>
+      <p style="font-size:20px;color:var(--or)">★ ★ ★</p>
+      <button class="btn" onclick="location.reload()">JUGAR DE NUEVO</button>
+    </div>
+  </div>
+  <div id="pad">
+    <div class="dpad">
+      <span></span><button data-d="0,-1">▲</button><span></span>
+      <button data-d="-1,0">◀</button><span></span><button data-d="1,0">▶</button>
+      <span></span><button data-d="0,1">▼</button><span></span>
+    </div>
+    <button id="a">A</button>
+  </div>
+</div>
+<script>
+const $=id=>document.getElementById(id);
+const BC=$('bc'),BX=BC.getContext('2d'),MX=$('c').getContext('2d');let X=MX;
+const S=16,W=16,H=14,K='#140a20';
+const MAP=[
+'TTTTHHHHHHHHTTTT',
+'TTTHHHHGGHHHHTTT',
+'TF.....==.....FT',
+'T..S...==...S..T',
+'T.~~...==...T..T',
+'T.~~...==..RR..T',
+'T......==..WD..T',
+'T==============T',
+'T..RR..==......T',
+'T..WD..==...F..T',
+'T.F....==..T...T',
+'T......==......T',
+'T..F...==......T',
+'TTTTTTTTTTTTTTTT'
+].map(r=>r.split(''));
+const BLOCK='T~HRWDGFS';
+const V=b=>b?'V':'F';
+const OPS={
+ and:{s:'P ∧ Q',f:(p,q)=>p&&q,name:'Y (∧)',rule:'Y (∧) solo es V si P y Q son V.'},
+ or:{s:'P ∨ Q',f:(p,q)=>p||q,name:'O (∨)',rule:'O (∨) es V si al menos uno es V.'},
+ not:{s:'¬P',u:1,f:p=>!p,name:'NO (¬)',rule:'NO (¬) invierte: V pasa a F y F a V.'},
+ xor:{s:'P ⊕ Q',f:(p,q)=>p!==q,name:'O exclusivo (⊕)',rule:'⊕ es V solo si P y Q son distintos.'},
+ c1:{s:'¬P ∧ Q',f:(p,q)=>!p&&q,rule:'Resuelve primero ¬P y luego el ∧.'},
+ c2:{s:'P ∨ ¬Q',f:(p,q)=>p||!q,rule:'Resuelve primero ¬Q y luego el ∨.'}
+};
+const NPCS=[
+ {n:'BRUJA LOLA',k:'witch',op:'and',x:3,y:6,dir:'d',intro:['¡Je, je, je! Soy Lola, la bruja del pueblo.','Mi poción Y (∧) solo funciona si AMBOS ingredientes son verdaderos (V).'],win:'¡Magnífico! Toma tu gema y mi pergamino.',after:'Los demás te esperan. ¡Cuidado con los fantasmas!'},
+ {n:'FANTASMA BETO',k:'ghost',op:'or',x:12,y:8,dir:'d',intro:['¡Buuu! Soy Beto, el fantasma.','Con O (∨) me basta que UNO sea verdadero para asustar.'],win:'¡Buuuen trabajo! Aquí tienes otra gema.',after:'Bu… digo, ¡suerte con el Conde!'},
+ {n:'CALAVERA NINA',k:'skel',op:'not',x:3,y:11,dir:'d',intro:['Soy Nina, la calavera. Yo veo todo al revés.','NO (¬) cambia V por F, y F por V.'],win:'¡Huesos de oro! Te regalo una gema.',after:'Mis huesos te aplauden.'},
+ {n:'MOMIA TOMÁS',k:'mummy',op:'xor',x:12,y:11,dir:'d',intro:['Grrr… Soy Tomás, la momia.','O exclusivo (⊕): V solo si uno es V y el otro es F.'],win:'¡Excelente! Esta es la última gema.',after:'¡Ve a por el Conde Booleano!'},
+ {n:'CONDE BOOLEANO',k:'vamp',boss:1,x:7,y:2,dir:'d',gone:false}
+];
+const P={x:7,y:12,dir:'u'};
+let bat=null,hearts=3,gems=0,busy=true,started=false,mv=null,held=null,adv=null,tm=0;
+const keys={};
+
+/* ---------- sonido ---------- */
+let AC;
+function beep(f,d,t='square',v=.05,w=0){if(!AC)return;try{const o=AC.createOscillator(),g=AC.createGain(),s=AC.currentTime+w;o.type=t;o.frequency.value=f;g.gain.setValueAtTime(v,s);g.gain.exponentialRampToValueAtTime(.001,s+d);o.connect(g);g.connect(AC.destination);o.start(s);o.stop(s+d)}catch(e){}}
+const sfx={
+ ok:()=>{beep(660,.1);beep(880,.15,'square',.05,.1)},
+ bad:()=>{beep(220,.15,'sawtooth');beep(150,.25,'sawtooth',.05,.15)},
+ gem:()=>[523,659,784,1047].forEach((f,i)=>beep(f,.15,'square',.05,i*.1)),
+ step:()=>beep(100,.04,'triangle',.04),
+ hit:()=>{beep(180,.08,'sawtooth',.08);beep(90,.14,'square',.07,.06)},
+ battle:()=>[330,311,330,311,440,415,622].forEach((f,i)=>beep(f,.09,'square',.05,i*.07)),
+ win:()=>[523,523,523,659,784,659,784,1047].forEach((f,i)=>beep(f,.18,'square',.05,i*.14))
+};
+const mf=m=>440*2**((m-69)/12);
+function tone(m,d,type,v,at){if(!AC||!m)return;try{const o=AC.createOscillator(),g=AC.createGain();o.type=type;o.frequency.value=mf(m);g.gain.setValueAtTime(v,at);g.gain.exponentialRampToValueAtTime(.001,at+d);o.connect(g);g.connect(AC.destination);o.start(at);o.stop(at+d)}catch(e){}}
+function snare(at){if(!AC)return;try{const n=AC.sampleRate*.08|0,b=AC.createBuffer(1,n,AC.sampleRate),d=b.getChannelData(0);for(let i=0;i<n;i++)d[i]=(Math.random()*2-1)*(1-i/n);const s=AC.createBufferSource(),g=AC.createGain();s.buffer=b;g.gain.value=.05;s.connect(g);g.connect(AC.destination);s.start(at)}catch(e){}}
+const mk=(ch,lp,bp)=>({lead:ch.flatMap(c=>lp.map(i=>i?c[i]:0)),bass:ch.flatMap(c=>bp.map(i=>i?c[0]+[0,12,7][i-1]:0))});
+const TR={
+ w:{dt:.2,bell:1,...mk([[45,76,81,84],[41,77,81,84],[38,74,77,81],[40,76,80,83]],[1,0,2,0,3,0,2,0],[1,0,0,0,3,0,0,0])},
+ b:{dt:.1,sn:[0,0,1,0,0,0,1,0],...mk([[45,76,81,84],[41,77,81,84],[43,79,83,86],[40,76,80,83]],[1,2,3,2,1,3,2,3],[1,2,1,2,1,2,1,2])}
+};
+let cur=null,mi=0,mn=0,muted=false;
+function music(k){if(cur===k)return;cur=k;mi=0;mn=AC?AC.currentTime+.08:0}
+setInterval(()=>{if(!AC||!cur||muted)return;const T=TR[cur];if(mn<AC.currentTime)mn=AC.currentTime+.05;while(mn<AC.currentTime+.25){const i=mi%T.lead.length;tone(T.lead[i],T.dt*.95,'square',.028,mn);if(T.bell)tone(T.lead[i]+12,T.dt*2,'sine',.03,mn);tone(T.bass[i],T.dt*1.8,'triangle',.09,mn);if(T.sn&&T.sn[i%8])snare(mn);mn+=T.dt;mi++}},60);
+
+/* ---------- gráficos ---------- */
+const r=(x,y,w,h,c)=>{X.fillStyle=c;X.fillRect(x,y,w,h)};
+function tile(ch,x,y,f){
+ const px=x*S,py=y*S,h=(x*7+y*13)%5;
+ if(ch==='~'){r(px,py,S,S,'#123c34');r(px,py,S,2,'#0c2c26');const o=(f>>4)%2;r(px+2+o*3,py+5,6,1,'#2c8c64');r(px+8-o*3,py+11,5,1,'#2c8c64');if(((f>>5)+x+y)%4===0)r(px+5,py+8,2,2,'#78e8a0');return}
+ if(ch==='='){r(px,py,S,S,'#2c2038');r(px+1,py+1,6,6,'#5c4c78');r(px+9,py+1,6,6,'#4c3c68');r(px+1,py+9,6,6,'#4c3c68');r(px+9,py+9,6,6,'#5c4c78');r(px+1,py+1,6,1,'#7c6c98');r(px+9,py+9,6,1,'#7c6c98');return}
+ if(ch==='H'){r(px,py,S,S,'#4c4468');r(px,py+7,S,1,'#241c38');r(px+8,py,1,7,'#241c38');r(px+4,py+8,1,8,'#241c38');r(px+12,py+8,1,8,'#241c38');r(px,py,S,1,'#6c6490');return}
+ if(ch==='G'||ch==='O'){const o=ch==='O';r(px,py,S,S,'#4c4468');r(px+1,py+2,14,14,o?'#fc8c20':K);r(px+3,py+4,10,12,o?'#fcd860':'#241c38');if(!o){for(let i=3;i<14;i+=3)r(px+i,py+2,1,14,'#6c6490');r(px+1,py+8,14,1,'#6c6490')}return}
+ if(ch==='R'){r(px,py,S,S,'#3c2c5c');r(px,py+5,S,1,'#241838');r(px,py+11,S,1,'#241838');r(px+4,py,1,5,'#241838');r(px+10,py+6,1,5,'#241838');r(px,py,S,1,'#5c4c88');return}
+ if(ch==='W'||ch==='D'){r(px,py,S,S,'#4c3c68');r(px,py,S,1,'#241838');if(ch==='W'){r(px+3,py+3,10,8,K);r(px+4,py+4,8,6,(f>>5)%3?'#fcb830':'#fc7010');r(px+7,py+4,2,6,K)}else{r(px+3,py+3,10,13,K);r(px+4,py+4,8,12,'#503028');r(px+10,py+10,1,2,'#fcd800')}return}
+ r(px,py,S,S,'#1c2c2c');r(px+3,py+5,1,2,'#2c5c3c');r(px+11,py+11,1,2,'#2c5c3c');
+ if(h===1)r(px+8,py+3,2,1,'#3c3c4c');if(h===2)r(px+6,py+9,1,1,'#8c54c8');
+ if(ch==='T'){r(px+6,py+5,4,11,'#2c1c14');r(px+7,py+5,1,11,'#4c3424');r(px+2,py+3,5,2,'#2c1c14');r(px+9,py+1,5,2,'#2c1c14');r(px+3,py+1,2,3,'#2c1c14');r(px+12,py+3,2,3,'#2c1c14');r(px+4,py+14,8,2,K)}
+ if(ch==='F'){r(px+2,py+6,12,9,K);r(px+3,py+7,10,7,'#e86010');r(px+3,py+7,3,7,'#fc9030');r(px+10,py+7,3,7,'#a83c08');r(px+7,py+4,2,3,'#2c6c20');const g=(f>>4)%3?'#fcf040':'#fcb020';r(px+5,py+9,2,2,g);r(px+9,py+9,2,2,g);r(px+5,py+12,6,1,g)}
+ if(ch==='S'){r(px+4,py+4,8,11,K);r(px+5,py+3,6,2,K);r(px+5,py+5,6,9,'#8c849c');r(px+5,py+5,2,9,'#aca4bc');r(px+7,py+6,2,5,'#4c4468');r(px+6,py+7,4,1,'#4c4468')}
+}
+const KD={
+ hero:{skin:'#fcc8a0',hair:'#6c3c1c',body:'#e06818',lt:'#fca040',dk:'#983c08'},
+ witch:{skin:'#7cc850',hair:'#2c0c4c',body:'#6c2cb0',lt:'#a064e8',dk:'#401878',hat:'#2c1050'},
+ ghost:{skin:'#f4f0ff',hair:'#f4f0ff',body:'#e4def8',lt:'#fff',dk:'#b8b0d8',gh:1},
+ skel:{skin:'#f0ecd8',hair:'#f0ecd8',body:'#2c2038',lt:'#fff',dk:K,rib:1},
+ mummy:{skin:'#e8dcb8',hair:'#e8dcb8',body:'#d8c898',lt:'#f4ecd0',dk:'#a89868',wrap:1,eye:'#d00'},
+ vamp:{skin:'#d8d0e8',hair:'#140a20',body:'#a00828',lt:'#d83050',dk:'#5c0418',cape:1,eye:'#f20',fang:1}
+};
+function person(px,py,kind,dir,fr){
+ const o=KD[kind],up=dir==='u',bh=o.gh?9:8;
+ r(px+3,py+14,10,2,'rgba(0,0,0,.35)');
+ if(o.gh){X.globalAlpha=.88;py-=1+fr}
+ if(o.cape){r(px+1,py+6,14,9,'#2c0c3c');r(px+2,py+4,3,4,'#2c0c3c');r(px+11,py+4,3,4,'#2c0c3c')}
+ if(!o.gh){r(px+4,py+12+(fr?0:1),3,3,K);r(px+9,py+12+(fr?1:0),3,3,K)}
+ r(px+2,py+6,12,bh,K);r(px+3,py+7,10,bh-2,o.body);r(px+3,py+7,3,bh-2,o.lt);r(px+10,py+7,3,bh-2,o.dk);
+ if(o.gh){[3,7,11].forEach(x=>r(px+x,py+15,2,2,o.body))}
+ if(o.rib)[8,10,12].forEach(y=>r(px+5,py+y,6,1,o.lt));
+ if(o.wrap){r(px+3,py+9,10,1,o.dk);r(px+3,py+12,10,1,o.dk)}
+ if(kind==='hero'){r(px+13,py+9,3,4,K);r(px+14,py+10,1,2,'#fcd800')}
+ r(px+3,py,10,8,K);r(px+4,py+1,8,7,up?o.hair:o.skin);
+ if(!up){
+  if(!o.gh){r(px+4,py+1,8,3,o.hair);r(px+4,py+1,1,5,o.hair);r(px+11,py+1,1,5,o.hair)}
+  const ox=dir==='l'?-1:dir==='r'?1:0,e=o.eye||K;r(px+6+ox,py+4,1,2,e);r(px+9+ox,py+4,1,2,e);
+  if(o.gh)r(px+7,py+6,2,1,K);
+  if(o.fang){r(px+6,py+6,1,2,'#fff');r(px+9,py+6,1,2,'#fff')}
+ }
+ if(o.hat){r(px+1,py-1,14,2,K);r(px+2,py-1,12,1,o.hat);r(px+4,py-5,8,5,K);r(px+5,py-4,6,4,o.hat);r(px+6,py-8,4,3,K);r(px+7,py-7,2,2,o.hat);r(px+4,py-1,8,1,'#fc8c20')}
+ X.globalAlpha=1;
+}
+function bang(px,py,f){const o=(f>>3)%2;r(px+7,py-10-o,2,5,'#fc8c20');r(px+7,py-4-o,2,2,'#fc8c20')}
+function npcAt(x,y){return NPCS.find(n=>!n.gone&&n.x===x&&n.y===y)}
+function draw(t,f){
+ for(let y=0;y<H;y++)for(let x=0;x<W;x++)tile(MAP[y][x],x,y,f);
+ const list=NPCS.filter(n=>!n.gone).map(n=>({y:n.y,fn:()=>{
+  person(n.x*S,n.y*S,n.k,n.dir,(f>>4)%2);
+  if(n.boss?gems===4:!n.done)bang(n.x*S,n.y*S,f)}}));
+ let hx=P.x*S,hy=P.y*S,fr=0;
+ if(mv){const k=Math.min(1,(t-mv.t0)/140);hx=(mv.fx+(mv.tx-mv.fx)*k)*S;hy=(mv.fy+(mv.ty-mv.fy)*k)*S;fr=k>.5?1:0}
+ list.push({y:P.y+(mv&&mv.ty>P.y?.5:0),fn:()=>person(hx,hy,'hero',P.dir,fr)});
+ list.sort((a,b)=>a.y-b.y).forEach(o=>o.fn());
+ for(let i=0;i<3;i++){const bx=((t/18+i*110)%300)-20,by=24+i*40+Math.sin(t/200+i)*6,w=(f>>3)%2;r(bx,by,3,2,'#a078e0');r(bx-4,by+(w?-1:1),4,1,'#a078e0');r(bx+3,by+(w?-1:1),4,1,'#a078e0')}
+ const cx=hx+8,cy=hy+8,gr=X.createRadialGradient(cx,cy,26,cx,cy,125);
+ gr.addColorStop(0,'rgba(20,0,40,0)');gr.addColorStop(1,'rgba(8,0,24,.74)');X.fillStyle=gr;X.fillRect(0,0,256,224);
+ X.fillStyle='rgba(190,170,255,.07)';for(let i=0;i<3;i++){X.beginPath();X.ellipse(((t/40+i*100)%340)-40,40+i*70,64,8,0,0,7);X.fill()}
+}
+
+/* ---------- HUD ---------- */
+function hud(){
+ $('hearts').textContent=$('hh').textContent='♥'.repeat(hearts)+'♡'.repeat(3-hearts);
+ $('gems').innerHTML=[0,1,2,3].map(i=>`<span class="${i<gems?'on':''}"></span>`).join('');
+}
+
+/* ---------- diálogo ---------- */
+function say(who,text){return new Promise(res=>{
+ busy=true;$('box').style.display='block';$('who').textContent=who;$('ch').innerHTML='';$('nx').style.display='none';
+ let i=0;$('txt').textContent='';clearInterval(tm);
+ tm=setInterval(()=>{$('txt').textContent=text.slice(0,++i);if(i>=text.length){clearInterval(tm);$('nx').style.display='block'}},20);
+ adv=()=>{if(i<text.length){i=text.length;clearInterval(tm);$('txt').textContent=text;$('nx').style.display='block';return}adv=null;res()};
+})}
+function ask(who,q,options){return new Promise(res=>{
+ busy=true;adv=null;clearInterval(tm);$('box').style.display='block';$('who').textContent=who;$('txt').textContent=q;$('nx').style.display='none';
+ const ch=$('ch');ch.innerHTML='';
+ options.forEach(o=>{const b=document.createElement('button');b.textContent=o;b.onclick=()=>{ch.innerHTML='';res(o)};ch.appendChild(b)});
+})}
+function endDlg(){if(bat)battleOut();$('box').style.display='none';$('ch').innerHTML='';busy=false;adv=null}
+
+/* ---------- pantalla de duelo ---------- */
+const sleep=ms=>new Promise(r=>setTimeout(r,ms));
+function setBar(d){$('ebar').style.width=(100-d/bat.tot*100)+'%';$('ecnt').textContent=`RETO ${Math.min(d+1,bat.tot)}/${bat.tot}`}
+function hit(w,d){if(!bat)return;bat.fx={w,t:performance.now()};sfx.hit();if(w==='e')setBar(d)}
+async function battleIn(n){
+ bat={n,t0:performance.now()+500,tot:1,fx:null};
+ $('en').textContent=n.n;$('ebar').style.width='100%';$('ecnt').textContent='';
+ music(null);sfx.battle();
+ $('battle').classList.add('in');$('box').classList.add('bt');
+ await sleep(900);music('b');
+}
+function battleOut(){bat=null;$('battle').classList.remove('in');$('box').classList.remove('bt');music('w')}
+function bdraw(t){
+ const n=bat.n,boss=n.boss,g=BX;X=BX;g.setTransform(1,0,0,1,0,0);
+ (boss?['#14000c','#240018','#38001c','#4c0820','#641028','#84183c','#a42c4c','#c4505c']:['#0c0424','#14083c','#1c1050','#2c1464','#401c70','#5c2478','#842c78','#b0406c']).forEach((c,i)=>r(0,i*10,256,10,c));
+ for(let i=0;i<20;i++)r((i*47)%256,(i*23)%48,1,1,(t>>8)%2&&i%3?'#fff':'#a8a0d8');
+ g.fillStyle=boss?'#fcd0d0':'#fcf0b0';g.beginPath();g.arc(128,30,15,0,7);g.fill();
+ g.fillStyle='rgba(0,0,0,.12)';[[123,26,3],[133,34,4],[130,24,2]].forEach(([x,y,q])=>{g.beginPath();g.arc(x,y,q,0,7);g.fill()});
+ [[16,80],[96,80],[236,80]].forEach(([x,y])=>{r(x,y-28,3,28,K);r(x-8,y-20,9,2,K);r(x+3,y-14,9,2,K);r(x-5,y-26,2,7,K);r(x+9,y-20,2,7,K)});
+ r(0,80,256,144,boss?'#2c0c18':'#1c1030');r(0,80,256,2,boss?'#5c1c34':'#3c2860');
+ for(let y=88;y<224;y+=12)for(let x=((y/12|0)%2)*16;x<256;x+=32)r(x,y,16,12,boss?'#380f1e':'#241440');
+ g.fillStyle='rgba(200,180,255,.08)';for(let i=0;i<3;i++){g.beginPath();g.ellipse(((t/30+i*100)%340)-40,84+i*14,70,6,0,0,7);g.fill()}
+ g.fillStyle='rgba(0,0,0,.4)';g.strokeStyle='rgba(252,140,32,.5)';[[196,90,46],[70,128,50]].forEach(([x,y,w])=>{g.beginPath();g.ellipse(x,y,w,9,0,0,7);g.fill();g.stroke()});
+ const el=Math.max(0,Math.min(1,1-(t-bat.t0)/600)),fx=bat.fx,ft=fx?t-fx.t:999,bl=ft<500&&((ft/70|0)%2);
+ if(!(n.done||n.gone)&&!(fx&&fx.w==='e'&&bl)){g.save();g.translate(164+el*120,18+Math.sin(t/300)*2);g.scale(4,4);person(0,0,n.k,'d',(t/300|0)%2);g.restore()}
+ if(!(fx&&fx.w==='h'&&bl)){g.save();g.translate(40-el*120+(fx&&fx.w==='h'&&ft<500?Math.sin(ft/25)*4:0),62);g.scale(4,4);person(0,0,'hero','u',0);g.restore()}
+ X=MX;
+}
+
+/* ---------- retos de lógica ---------- */
+const rand=n=>Math.floor(Math.random()*n);
+const shuffle=a=>a.sort(()=>Math.random()-.5);
+function tbl(o){const rows=o.u?[[1],[0]]:[[1,1],[1,0],[0,1],[0,0]];return (o.u?'P | ':'P Q | ')+o.s+'\n'+rows.map(([p,q])=>(o.u?V(p):V(p)+' '+V(q))+' | '+V(o.f(!!p,!!q))).join('\n')}
+async function quiz(who,n,list){
+ const used=new Set();if(bat){bat.tot=n;setBar(0)}
+ for(let k=0;k<n;k++){
+  const o=OPS[list[rand(list.length)]];let p,q,key,t=0;
+  do{p=rand(2);q=o.u?0:rand(2);key=o.s+p+q}while(used.has(key)&&++t<20);used.add(key);
+  const res=o.f(!!p,!!q)?'VERDADERO':'FALSO';
+  for(;;){
+   const v=await ask(who,`Si P = ${V(p)}${o.u?'':' y Q = '+V(q)}, ¿cuánto vale ${o.s}?`,shuffle(['VERDADERO','FALSO']));
+   if(v===res){sfx.ok();hit('e',k+1);break}
+   sfx.bad();hearts--;hud();hit('h');
+   if(hearts<=0)return false;
+   await say(who,`¡Uy! ${o.s} vale ${res}. ${o.rule} ¡Inténtalo otra vez!`);
+  }
+ }
+ return true;
+}
+async function faint(){
+ await say('','Te quedaste sin corazones y te desmayaste… ¡Despiertas en la entrada del pueblo!');
+ hearts=3;P.x=7;P.y=12;P.dir='u';hud();
+}
+async function talk(n){
+ busy=true;
+ n.dir={u:'d',d:'u',l:'r',r:'l'}[P.dir];
+ if(n.boss){
+  if(gems<4){
+   await say(n.n,'¡Alto, mortal! Solo pasa quien domina la lógica: Y, O, NO y O exclusivo.');
+   await say(n.n,`Tienes ${gems} de 4 gemas. Vence a los monstruos del pueblo y vuelve.`);
+  }else{
+   await say(n.n,'¡Mua, ja, ja! Traes las 4 gemas. Veamos si de verdad dominas la lógica.');
+   await battleIn(n);await say('','¡El Conde Booleano te reta a un duelo final!');
+   const ok=await quiz(n.n,5,['and','or','xor','not','c1','c2']);
+   if(ok){
+    sfx.gem();n.gone=true;MAP[1][7]='O';MAP[1][8]='O';
+    await say(n.n,'¡Imposible! Dominas las tablas de verdad. ¡Mi cripta es tuya!');
+    await say('','La puerta de la cripta se abrió. ¡Entra!');
+   }else await faint();
+  }
+ }else if(n.done){
+  await say(n.n,n.after);
+ }else{
+  for(const l of n.intro)await say(n.n,l);
+  await battleIn(n);await say('',`¡${n.n} te reta a un duelo de lógica!`);
+  const ok=await quiz(n.n,3,[n.op]);
+  if(ok){
+   n.done=true;gems++;if(hearts<3)hearts++;hud();sfx.gem();
+   await say(n.n,n.win);
+   await say('PERGAMINO',OPS[n.op].name+'\n'+tbl(OPS[n.op]));
+   await say('',`¡Conseguiste la gema ${gems} de 4!${gems<4?'':' Ahora ve con el Conde Booleano.'}`);
+  }else await faint();
+ }
+ endDlg();
+}
+
+/* ---------- movimiento ---------- */
+function blocked(x,y){return x<0||y<0||x>=W||y>=H||BLOCK.includes(MAP[y][x])||!!npcAt(x,y)}
+function tryMove(dx,dy,t){
+ P.dir=dx<0?'l':dx>0?'r':dy<0?'u':'d';
+ const nx=P.x+dx,ny=P.y+dy,n=npcAt(nx,ny);
+ if(n){talk(n);return}
+ if(blocked(nx,ny))return;
+ mv={fx:P.x,fy:P.y,tx:nx,ty:ny,t0:t};
+}
+function dirInput(){
+ if(keys.arrowup||keys.w)return[0,-1];
+ if(keys.arrowdown||keys.s)return[0,1];
+ if(keys.arrowleft||keys.a)return[-1,0];
+ if(keys.arrowright||keys.d)return[1,0];
+ return held;
+}
+function frame(t){
+ const f=Math.floor(t/16);
+ if(started&&!busy&&!mv){const d=dirInput();if(d)tryMove(d[0],d[1],t)}
+ if(mv&&t-mv.t0>=140){
+  P.x=mv.tx;P.y=mv.ty;mv=null;sfx.step();
+  if(MAP[P.y][P.x]==='O'){busy=true;music(null);sfx.win();$('end').style.display='flex'}
+ }
+ if(bat)bdraw(t);else{X=MX;draw(t,f)}
+ requestAnimationFrame(frame);
+}
+
+/* ---------- entrada ---------- */
+function act(){if(adv)adv()}
+addEventListener('keydown',e=>{
+ const k=e.key.toLowerCase();
+ if(['arrowup','arrowdown','arrowleft','arrowright',' ','enter'].includes(k))e.preventDefault();
+ if(k==='enter'||k===' '){act();return}
+ keys[k]=1;
+});
+addEventListener('keyup',e=>{delete keys[e.key.toLowerCase()]});
+document.querySelectorAll('.dpad button').forEach(b=>{
+ const d=b.dataset.d.split(',').map(Number);
+ b.addEventListener('pointerdown',e=>{e.preventDefault();held=d});
+ ['pointerup','pointerleave','pointercancel'].forEach(ev=>b.addEventListener(ev,()=>{if(held===d)held=null}));
+});
+document.addEventListener('contextmenu',e=>e.preventDefault());
+$('a').addEventListener('pointerdown',e=>{e.preventDefault();act()});
+$('box').addEventListener('pointerdown',act);
+$('start').onclick=async()=>{
+ try{AC=new (window.AudioContext||window.webkitAudioContext)()}catch(e){}
+ $('title').style.display='none';started=true;sfx.ok();music('w');
+ await say('NARRADOR','Es Noche de Brujas en el Pueblo Embrujado… Habla con los 4 monstruos y vence sus duelos de lógica.');
+ await say('NARRADOR','Reúne 4 gemas para enfrentar al Conde Booleano en la cripta. V = verdadero, F = falso.');
+ endDlg();
+};
+$('mute').onclick=function(){muted=!muted;this.textContent=muted?'♪ OFF':'♪ ON';this.blur()};
+hud();
+requestAnimationFrame(frame);
+</script>
+</body>
+</html>

@@ -1,0 +1,138 @@
+<!DOCTYPE html>
+<html lang="es"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Booly en el Reino Booleano</title>
+<link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#14123a;--card:#fff3c4;--ink:#2b1d0e;--gold:#fbd000;--red:#e52521;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg);color:#fff;font-family:system-ui,sans-serif;-webkit-user-select:none;user-select:none;touch-action:manipulation}
+.px,h2,th,td,.go,.tg{font-family:'Press Start 2P',ui-monospace,monospace}
+#app{max-width:720px;margin:0 auto;padding:8px}
+#top{display:flex;justify-content:space-between;font-size:10px;margin-bottom:6px}
+canvas{width:100%;display:block;border:4px solid #000;border-radius:6px;background:#5c94fc}
+#tab{display:flex;justify-content:center}
+table{border-collapse:collapse;margin:6px auto;font-size:9px}
+td,th{border:2px solid #000;padding:4px 9px;text-align:center;background:#fff;color:#000}
+th{background:var(--gold)}
+td.q{background:#ddd;color:#888}td.a{background:#9be29b}
+tr.on td:not(.a){background:#ffe680}
+#ctl{display:flex;justify-content:space-between;margin-top:10px;padding:0 6px}
+.b{width:74px;height:74px;margin-right:8px;border-radius:50%;border:4px solid #000;background:var(--gold);font-size:26px;color:#000;touch-action:none;box-shadow:0 4px 0 #000}
+.b:active{transform:translateY(3px);box-shadow:0 1px 0 #000}
+#bj{background:var(--red);color:#fff;margin:0}
+#ov{position:fixed;inset:0;background:rgba(10,8,40,.93);display:flex;align-items:center;justify-content:center;padding:16px;z-index:5}
+#card{background:var(--card);color:var(--ink);border:4px solid #000;border-radius:10px;max-width:460px;width:100%;padding:18px;box-shadow:0 6px 0 #000;max-height:92vh;overflow:auto;line-height:1.5;font-size:15px}
+#card h2{font-size:13px;line-height:1.5;margin:6px 0 10px;text-align:center}
+.em{font-size:44px;text-align:center}
+.rule{background:#fff;border:3px dashed var(--red);padding:8px;font-weight:700;text-align:center}
+.go{display:block;margin:14px auto 0;background:var(--red);color:#fff;border:4px solid #000;border-radius:8px;padding:12px 16px;font-size:11px;box-shadow:0 4px 0 #000}
+.tg{display:inline-block;background:var(--gold);border:3px solid #000;padding:6px 9px;cursor:pointer;font-size:12px}
+</style></head><body>
+<div id="app">
+<div id="top" class="px"><span id="h1"></span><span id="h2s"></span></div>
+<div id="tab"></div>
+<canvas id="c" width="640" height="360"></canvas>
+<div id="ctl"><div><button class="b" id="bl">◀</button><button class="b" id="br">▶</button></div><button class="b" id="bj">▲</button></div>
+</div>
+<div id="ov"><div id="card"></div></div>
+<script>
+const $=i=>document.getElementById(i),C=$('c'),X=C.getContext('2d'),W=640,H=360,G=300;
+let AC;const snd=(f,d=.1,t='square')=>{try{AC=AC||new AudioContext();const o=AC.createOscillator(),g=AC.createGain();o.type=t;o.frequency.value=f;g.gain.value=.05;o.connect(g);g.connect(AC.destination);o.start();g.gain.exponentialRampToValueAtTime(.001,AC.currentTime+d);o.stop(AC.currentTime+d)}catch(e){}};
+const LV=[
+{s:'¬P',v:1,f:p=>!p,e:'🪞',n:'Tubería Espejo',r:'¬ invierte: V↔F',
+ t:'Esta tubería es un <b>espejo</b>: todo lo que entra sale al revés. Si entra un ⭐ (V) sale un 💀 (F), y al contrario. Se lee «no P».'},
+{s:'P ∧ Q',v:2,f:(p,q)=>p&&q,e:'🏰',n:'Los Dos Guardianes',r:'∧ es V solo si AMBAS son V',
+ t:'Para romper el ladrillo gigante necesitas el <b>hongo (P) Y la flor (Q)</b>. Si falta uno, ¡nada! Se lee «P y Q».'},
+{s:'P ∨ Q',v:2,f:(p,q)=>p||q,e:'🌉',n:'Puente de las Llaves',r:'∨ es F solo si AMBAS son F',
+ t:'El puente baja con la llave roja (P) <b>O</b> con la azul (Q). ¡Con una basta, y con las dos también! Se lee «P o Q».'},
+{s:'P → Q',v:2,f:(p,q)=>!p||q,e:'👸',n:'La Promesa de Peach',r:'→ es F solo si P=V y Q=F',
+ t:'Peach promete: «<b>Si me rescatas (P), te hago un pastel (Q)</b>». ¿Cuándo mintió? Solo si la rescatas y no hay pastel. Si no la rescatas, la promesa nunca se rompió.'},
+{s:'P ⊕ Q',v:2,f:(p,q)=>p!==q,e:'👾',n:'Bowser y las Palancas',r:'⊕ es V si P y Q son distintas',
+ t:'Bowser controla la lava con dos palancas. Solo se apaga si <b>una está arriba, pero no ambas ni ninguna</b>. Se lee «o uno, o el otro».'}];
+const INTRO=[
+['🍄','EL REINO BOOLEANO','<p>En un reino lejano solo existen <b>dos</b> cosas: ⭐ <b>Verdadero (V)</b> y 💀 <b>Falso (F)</b>. Nada de «más o menos».</p><p>El malvado <b>Bowser</b> encerró a Peach tras 5 puertas lógicas. Solo <b>Booly</b>, el fontanero que nunca se equivoca, puede abrirlas… si domina las <b>tablas de verdad</b>.</p>'],
+['🧱','PROPOSICIONES','<p>Una <b>proposición</b> es una frase que es V o F: «Hay una estrella en el bloque» ✔. «¡Salta!» ✘ (no es V ni F).</p><p>Las llamamos <b>P</b> y <b>Q</b>. Toca los bloques y cámbialas:</p><p style="text-align:center">P = <span class="tg" onclick="this.textContent=this.textContent==\'V\'?\'F\':\'V\'">V</span> &nbsp; Q = <span class="tg" onclick="this.textContent=this.textContent==\'V\'?\'F\':\'V\'">F</span></p>'],
+['📜','TABLA DE VERDAD','<p>Una tabla de verdad es el <b>mapa del reino</b>: muestra qué pasa en <b>todos</b> los mundos posibles.</p><p>Con 1 proposición hay 2 filas. Con 2 hay 4 (VV, VF, FV, FF). Con n hay <b>2ⁿ</b>.</p><p>Cada operador es un <b>portal</b>: entran P y Q, sale un resultado.</p>'],
+['🎮','CÓMO JUGAR','<p>◀ ▶ corren y ▲ salta. Pisa a los Goombas desde arriba y no caigas a los huecos.</p><p>Cada letrero muestra una fila de la tabla. <b>Golpea desde abajo</b> el bloque con el resultado correcto. ¡Un error cuesta una vida!</p>']];
+const rowsOf=l=>l.v==1?[[1],[0]]:[[1,1],[1,0],[0,1],[0,0]];
+const ans=(l,r)=>l.f(...r.map(Boolean))?1:0;
+const tb=(l,vals,cur)=>'<table><tr>'+(l.v==1?'<th>P</th>':'<th>P</th><th>Q</th>')+'<th>'+l.s+'</th></tr>'+rowsOf(l).map((r,k)=>'<tr'+(k===cur?' class="on"':'')+'>'+r.map(b=>'<td>'+(b?'V':'F')+'</td>').join('')+(vals[k]==null?'<td class="q">?</td>':'<td class="a">'+(vals[k]?'V':'F')+'</td>')+'</tr>').join('')+'</table>';
+let run=false,li=0,L,rows,solids,en,coins,cps,res,sx,fl,LW,P,cp,lives,score=0,msg='',mt=0,fr=0;
+function show(e,h,b,btn,fn){run=false;$('ov').style.display='flex';$('card').innerHTML='<div class="em">'+e+'</div><h2>'+h+'</h2>'+b+'<button class="go">'+btn+'</button>';$('card').querySelector('button').onclick=()=>{$('ov').style.display='none';snd(660,.1);fn()};$('card').scrollTop=0}
+function intro(i){if(i>=INTRO.length)return lvCard(0);const s=INTRO[i];show(s[0],s[1],s[2],i<INTRO.length-1?'Siguiente ▶':'¡A jugar!',()=>intro(i+1))}
+function lvCard(i){const l=LV[i];show(l.e,'NIVEL '+(i+1)+': '+l.n.toUpperCase(),'<p>'+l.t+'</p><div class="rule">'+l.r+'</div>'+tb(l,rowsOf(l).map(r=>ans(l,r))),'¡Entrar al nivel!',()=>start(i))}
+function start(i){
+ li=i;L=LV[i];rows=rowsOf(L);solids=[];en=[];coins=[];cps=[40];res=rows.map(()=>null);sx=[];let cx=0;
+ rows.forEach((r,k)=>{
+  const s=380+k*460,last=k==rows.length-1,end=last?s+560:s+220,fp=Math.random()<.5;
+  solids.push({x:cx,y:G,w:end-cx,h:60});
+  [1,0].forEach((v,j)=>solids.push({x:s+((j^fp)?64:0),y:170,w:32,h:32,v,k,q:1}));
+  sx.push(s);
+  if(i>0||k>0)en.push({x:s-110,y:G-24,w:24,h:24,a:s-140,b:s-40,d:-1});
+  if(!last){for(let c=0;c<3;c++)coins.push({x:end+20+c*20,y:G-70-(c==1?22:0)});cx=end+80;cps.push(cx+20)}
+ });
+ fl=sx[sx.length-1]+380;LW=fl+180;
+ P={x:40,y:G-28,w:20,h:28,vx:0,vy:0,g:0,f:1,inv:0};cp=40;lives=3;
+ msg='◀ ▶ mover · ▲ saltar · golpea el bloque correcto desde abajo';mt=300;run=true;table()}
+function table(){$('tab').innerHTML=tb(L,res,res.findIndex(v=>v==null))}
+function hurt(){lives--;P.inv=70;snd(150,.3,'sawtooth');if(lives<=0)over()}
+function over(){show('💀','SIN VIDAS','<p>Repasa la regla del nivel y vuelve a intentarlo:</p><div class="rule">'+L.r+'</div>','Reintentar',()=>start(li))}
+function win(){run=false;score+=200+lives*50;snd(784,.15);setTimeout(()=>snd(1047,.3),150);
+ if(li<LV.length-1)show('🚩','¡NIVEL COMPLETO!','<p>Dominaste <b>'+L.s+'</b>. Puntaje: <b>'+score+'</b>.</p><div class="rule">'+L.r+'</div>','Siguiente nivel',()=>lvCard(li+1));
+ else show('🏆','¡REINO SALVADO!','<p>Booly abrió las 5 puertas y rescató a Peach. Ya dominas <b>¬, ∧, ∨, → y ⊕</b>.</p><p>Puntaje final: <b>'+score+'</b></p>','Jugar otra vez',()=>{score=0;lvCard(0)})}
+function bump(s){if(res[s.k]!=null)return;s.b=8;
+ if(s.v==ans(L,rows[s.k])){res[s.k]=s.v;score+=100;snd(880,.12);setTimeout(()=>snd(1320,.2),110);s.ok=1;solids.forEach(b=>{if(b.q&&b.k==s.k)b.done=1});msg='¡Correcto!';mt=70;table()}
+ else{s.bad=14;msg='Pista: '+L.r;mt=160;hurt()}}
+function hit(ax){for(const s of solids){if(P.x<s.x+s.w&&P.x+P.w>s.x&&P.y<s.y+s.h&&P.y+P.h>s.y){
+ if(!ax)P.x=P.vx>0?s.x-P.w:s.x+s.w;
+ else if(P.vy>0){P.y=s.y-P.h;P.vy=0;P.g=1}
+ else{P.y=s.y+s.h;P.vy=0;if(s.q&&!s.done)bump(s)}}}}
+function step(){
+ fr++;P.vx=(K.r-K.l)*2.6;if(P.vx)P.f=Math.sign(P.vx);
+ if(K.j&&P.g){P.vy=-10.2;P.g=0;snd(520,.12)}
+ P.vy=Math.min(P.vy+.5,12);P.x+=P.vx;if(P.x<0)P.x=0;hit(0);P.y+=P.vy;P.g=0;hit(1);
+ if(P.inv>0)P.inv--;
+ cps.forEach(c=>{if(P.x>c+10&&c>cp)cp=c});
+ if(P.y>H+40){hurt();if(run){P.x=cp;P.y=G-60;P.vy=0}}
+ en.forEach(e=>{e.x+=e.d*.8;if(e.x<e.a||e.x>e.b)e.d*=-1;
+  if(!e.dead&&P.x<e.x+e.w&&P.x+P.w>e.x&&P.y<e.y+e.h&&P.y+P.h>e.y){
+   if(P.vy>0&&P.y+P.h<e.y+16){e.dead=1;P.vy=-7;score+=50;snd(300,.1)}
+   else if(!P.inv){hurt();P.vy=-6}}});
+ en=en.filter(e=>!e.dead);
+ coins=coins.filter(c=>{if(Math.abs(P.x+10-c.x)<16&&Math.abs(P.y+14-c.y)<20){score+=10;snd(1200,.08);return false}return true});
+ if(P.x+P.w>fl){if(res.every(v=>v!=null))win();else{msg='¡Responde todos los bloques!';mt=100;P.x=fl-P.w-2}}
+ $('h1').textContent='NIVEL '+(li+1)+'/5  '+'♥'.repeat(Math.max(lives,0));$('h2s').textContent='★ '+score}
+const R=(c,x,y,w,h)=>{X.fillStyle=c;X.fillRect(x,y,w,h)};
+const txt=(s,x,y,c='#fff',sz=9,al='left')=>{X.font=sz+'px "Press Start 2P",monospace';X.textAlign=al;X.fillStyle=c;X.fillText(s,x,y)};
+function brick(x,y,w,h){R('#c84c0c',x,y,w,h);X.fillStyle='#6b2400';for(let gx=x;gx<x+w;gx+=32)X.fillRect(gx,y,2,Math.min(h,32));for(let gy=y;gy<y+h;gy+=16)X.fillRect(x,gy,w,2);R('#f8a060',x,y,w,3)}
+function draw(){
+ const cam=Math.max(0,Math.min(P.x-220,LW-W));
+ R('#5c94fc',0,0,W,H);
+ for(let i=0;i<10;i++){const x=i*230+60-cam*.5,y=36+(i*37%50);X.fillStyle='#fff';X.beginPath();X.arc(x,y,14,0,7);X.arc(x+16,y-6,18,0,7);X.arc(x+34,y,14,0,7);X.fill()}
+ for(let i=0;i<10;i++){const x=i*280-cam*.4;X.fillStyle='#00a800';X.beginPath();X.arc(x+100,G,75,Math.PI,0);X.fill();X.fillStyle='#008000';X.beginPath();X.arc(x+60,G-22,6,0,7);X.arc(x+110,G-30,6,0,7);X.fill()}
+ solids.forEach(s=>{if(s.q)return;const a=Math.max(s.x,cam),b=Math.min(s.x+s.w,cam+W);if(b>a)brick(a-cam,s.y,b-a,s.h)});
+ sx.forEach((s,k)=>{const x=s-cam-8;if(x<-130||x>W)return;R('#000',x,86,112,52);R('#fff',x+3,89,2,0);
+  txt(rows[k].map((b,j)=>'PQ'[j]+'='+(b?'V':'F')).join('  '),x+8,108);
+  txt(L.s+' = '+(res[k]==null?'?':res[k]?'V':'F'),x+8,128,res[k]==null?'#fbd000':'#7CFC7C')});
+ solids.forEach(s=>{if(!s.q)return;const x=s.x-cam;if(x<-40||x>W)return;let y=s.y;if(s.b>0){y-=4;s.b--}
+  const c=s.bad>0?'#e52521':s.ok?'#43b047':s.done?'#7a5230':'#fbd000';if(s.bad>0)s.bad--;
+  R('#000',x-2,y-2,36,36);R(c,x,y,32,32);R('rgba(255,255,255,.35)',x,y,32,4);
+  txt(s.v?'V':'F',x+16,y+23,s.ok?'#fff':s.done?'#3b2410':s.v?'#0a6a0a':'#b00000',16,'center')});
+ coins.forEach(c=>{const w=Math.abs(Math.cos(fr/12))*6+2;X.fillStyle='#fbd000';X.beginPath();X.ellipse(c.x-cam,c.y,w,9,0,0,7);X.fill();X.strokeStyle='#a06000';X.stroke()});
+ const fx=fl-cam;R('#fff',fx,G-170,4,170);X.fillStyle='#43b047';X.beginPath();X.arc(fx+2,G-172,6,0,7);X.fill();X.beginPath();X.moveTo(fx+4,G-165);X.lineTo(fx+44,G-148);X.lineTo(fx+4,G-130);X.fill();
+ R('#c84c0c',fx+90,G-90,100,90);R('#000',fx+125,G-50,30,50);R('#6b2400',fx+90,G-100,100,10);for(let i=0;i<4;i++)R('#c84c0c',fx+90+i*28,G-114,18,14);
+ en.forEach(e=>{const x=e.x-cam,y=e.y,o=Math.floor(fr/10)%2?2:0;X.fillStyle='#a0522d';X.beginPath();X.arc(x+12,y+12,12,Math.PI,0);X.fill();R('#a0522d',x,y+12,24,6);R('#ffc89a',x+5,y+14,14,6);R('#000',x+o,y+20,9,4);R('#000',x+15-o,y+20,9,4);R('#fff',x+5,y+6,5,6);R('#fff',x+14,y+6,5,6);R('#000',x+8,y+8,2,4);R('#000',x+14,y+8,2,4)});
+ if(!(P.inv>0&&fr%6<3)){X.save();X.translate(P.x-cam+10,P.y);X.scale(P.f,1);X.translate(-10,0);const w=P.g&&P.vx?Math.floor(fr/6)%2*3:0;
+  R('#e52521',2,0,16,6);R('#e52521',8,4,12,3);R('#ffc89a',4,6,14,8);R('#4a2800',10,11,8,2);R('#000',12,8,2,3);R('#e52521',3,14,14,5);R('#0058f8',3,17,14,7);R('#fbd000',6,19,2,2);R('#fbd000',12,19,2,2);R('#5a2d00',3-w/2,24,7,4);R('#5a2d00',10+w/2,24,7,4);X.restore()}
+ if(mt>0){mt--;R('rgba(0,0,0,.75)',0,12,W,24);txt(msg,W/2,29,'#fff',8,'center')}}
+const K={l:0,r:0,j:0},kb={ArrowLeft:'l',a:'l',ArrowRight:'r',d:'r',ArrowUp:'j',w:'j',' ':'j'};
+addEventListener('keydown',e=>{if(kb[e.key]){K[kb[e.key]]=1;e.preventDefault()}});
+addEventListener('keyup',e=>{if(kb[e.key])K[kb[e.key]]=0});
+[['bl','l'],['br','r'],['bj','j']].forEach(([id,k])=>{const b=$(id);b.onpointerdown=e=>{e.preventDefault();K[k]=1;try{b.setPointerCapture(e.pointerId)}catch(_){}};b.onpointerup=b.onpointercancel=()=>K[k]=0;b.oncontextmenu=e=>e.preventDefault()});
+let last=0,acc=0;
+function loop(t){acc+=Math.min(t-last,50);last=t;while(acc>=16.67){if(run)step();acc-=16.67}if(L)draw();requestAnimationFrame(loop)}
+requestAnimationFrame(loop);
+intro(0);
+</script></body></html>

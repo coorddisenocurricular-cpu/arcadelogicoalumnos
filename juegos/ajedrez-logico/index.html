@@ -1,0 +1,335 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Ajedrez Lógico</title>
+<style>
+:root{box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);
+--bs:min(calc(100vw - 32px),428px);
+--bg:#EDF0F5;--card:#fff;--ink:#0E1828;--ink2:#5F6F86;--blue:#007AFF;--line:rgba(70,90,120,.18);
+--sqL:#E4E9F1;--sqD:#8CA1BE;--seg:#DFE4EC;--segOn:#fff;--ok:#1FA85A;--bad:#E5484D;--chip:#E6EDF8}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0B0F17;--card:#161C27;--ink:#EEF2F8;--ink2:#8D9BB0;--line:rgba(160,180,210,.18);--sqL:#B4C0D2;--sqD:#4C6283;--seg:#232B39;--segOn:#3A4556;--chip:#1F2A3C}}
+:root[data-theme="dark"]{--bg:#0B0F17;--card:#161C27;--ink:#EEF2F8;--ink2:#8D9BB0;--line:rgba(160,180,210,.18);--sqL:#B4C0D2;--sqD:#4C6283;--seg:#232B39;--segOn:#3A4556;--chip:#1F2A3C}
+*{box-sizing:inherit}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.4 -apple-system,BlinkMacSystemFont,"SF Pro Text","Segoe UI",Roboto,Helvetica,Arial,sans-serif;-webkit-font-smoothing:antialiased}
+button,input{font-family:inherit}
+main{max-width:460px;margin:0 auto;padding:10px 16px 40px}
+h1{font-size:36px;letter-spacing:-.03em;margin:14px 0 2px;background:linear-gradient(120deg,#52627A 0%,#AEB9CA 48%,#007AFF 100%);-webkit-background-clip:text;background-clip:text;color:transparent}
+h2{font-size:22px;margin:0;letter-spacing:-.02em}
+h3{font-size:17px;margin:0 0 8px}
+p{margin:0 0 8px}
+.sub,.hint{color:var(--ink2)}.hint{font-size:14px}
+.top{display:flex;justify-content:space-between;align-items:center;padding:4px 0}
+.ib{width:34px;height:34px;border-radius:50%;border:0;background:var(--chip);color:var(--blue);font-size:18px;font-weight:700}
+.card{background:var(--card);border-radius:20px;padding:16px;margin:12px 0;box-shadow:0 1px 0 var(--line),0 10px 26px -14px rgba(30,70,130,.35)}
+.score{display:flex;gap:10px;margin-top:6px}
+.pl{flex:1;background:var(--card);border-radius:16px;padding:10px 14px;box-shadow:0 1px 0 var(--line)}
+.pl.act{box-shadow:0 0 0 2px var(--blue)}
+.pl b{display:block;font-size:13px;color:var(--ink2);font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pl span{font-size:28px;font-weight:700;letter-spacing:-.02em}
+.seg{display:flex;background:var(--seg);border-radius:10px;padding:2px;gap:2px;margin:6px 0 12px}
+.seg button{flex:1;border:0;background:transparent;padding:9px 4px;border-radius:8px;font-size:14px;font-weight:600;color:var(--ink)}
+.seg button.on{background:var(--segOn);box-shadow:0 1px 4px rgba(0,0,0,.2)}
+.btn{display:block;width:100%;border:0;border-radius:14px;padding:15px;margin-top:10px;font-size:17px;font-weight:600;color:#fff;background:linear-gradient(180deg,#3A93FF,#007AFF)}
+.btn.g{background:var(--chip);color:var(--blue)}
+.btn.r{background:var(--chip);color:var(--bad)}
+.btn:disabled{opacity:.4}
+.btn:active,.pb:active,.kp button:active{transform:scale(.97)}
+.row{display:flex;gap:8px}.row .btn{margin-top:10px}
+input.f,input.n{width:100%;border:1.5px solid var(--line);background:var(--bg);border-radius:12px;padding:12px 13px;color:var(--ink);margin-bottom:8px}
+input.n{font-size:17px}
+input.f{font:600 20px ui-monospace,Menlo,monospace}
+input:focus{outline:2px solid var(--blue);border-color:transparent}
+.board{width:var(--bs);height:var(--bs);margin:12px auto;display:grid;grid-template-columns:repeat(8,1fr);border-radius:16px;overflow:hidden;box-shadow:0 0 0 3px var(--card),0 14px 30px -10px rgba(20,50,100,.5)}
+.sq{position:relative;display:flex;align-items:center;justify-content:center}
+.sq.l{background:#EEF1F6}.sq.d{background:#38465C}
+.board.on .sq{cursor:pointer}
+.pc{font:calc(var(--bs)/8*.8)/1 "Apple Symbols","Segoe UI Symbol","Noto Sans Symbols 2",serif;position:relative}
+.pc.o0{color:#F4F7FB;-webkit-text-stroke:calc(var(--bs)/8*.04) #1B2A44;paint-order:stroke fill}
+.pc.o1{color:#1E78FF;-webkit-text-stroke:calc(var(--bs)/8*.04) #06204F;paint-order:stroke fill;text-shadow:0 0 .12em rgba(255,255,255,.5)}
+.pc i{position:absolute;right:-.1em;bottom:0;font:700 .32em/1 -apple-system,sans-serif;background:#0F2347;color:#fff;-webkit-text-stroke:0;text-shadow:none;border-radius:.6em;padding:.14em .32em}
+.pal{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.pb{border:1.5px solid var(--line);background:var(--card);border-radius:14px;padding:8px 2px;text-align:center;font:inherit;color:var(--ink)}
+.pb.on{border-color:var(--blue);background:var(--chip)}
+.pb .pc{font-size:32px;display:block}
+.pb small{display:block;font-size:11px;color:var(--ink2)}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0}
+.chip{background:var(--chip);border-radius:999px;padding:5px 11px;font-size:14px;font-weight:600}
+.chip.t{color:var(--blue)}
+.kp{display:flex;flex-wrap:wrap;gap:6px;margin:4px 0 6px}
+.kp button{flex:1;min-width:44px;min-height:52px;border:0;border-radius:11px;background:var(--chip);color:var(--ink);font-size:20px;font-weight:600}
+.dot{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:5px;vertical-align:-1px;border:1.5px solid #1B2A44}.dot.o0{background:#F4F7FB}.dot.o1{background:#1E78FF;border-color:#06204F}
+.lg{display:flex;gap:14px;justify-content:center;font-size:13px;color:var(--ink2);margin:-2px 0 6px}.lg i{display:inline-block;width:12px;height:12px;border-radius:3px;vertical-align:-2px;margin-right:5px;border:1px solid var(--line)}
+.rail{display:flex;flex-wrap:wrap;align-items:center;gap:2px;min-height:48px;background:#D5DCE8;border-radius:12px;padding:4px 8px;margin:6px 0;color:#1B2A44}
+.rail .pc{font-size:30px;padding:0 1px}.rail .pc i{font-size:11px}.rail b{font-size:26px;font-weight:300;padding:0 1px}.rail .hint{color:#5F6F86}
+.kp button small{display:block;font-size:12px}
+.tm{height:6px;border-radius:3px;background:var(--seg);overflow:hidden;margin:8px 0 2px}
+.tm i{display:block;height:100%;width:100%;background:var(--blue);transition:width 1s linear}
+#tn{font-size:13px;color:var(--ink2);text-align:right}
+.err{color:var(--bad);font-size:14px;min-height:20px}
+.res{text-align:center}
+.ic{width:58px;height:58px;border-radius:50%;margin:0 auto 8px;display:flex;align-items:center;justify-content:center;font-size:30px;color:#fff;background:var(--ok)}
+.ic.bad{background:var(--bad)}.ic.mid{background:var(--blue)}
+.st{list-style:none;padding:0;margin:10px 0;font:600 15px ui-monospace,Menlo,monospace;text-align:left}
+.st li{padding:7px 10px;background:var(--bg);border-radius:8px;margin:4px 0;display:flex;justify-content:space-between;gap:8px}
+code{font:600 16px ui-monospace,Menlo,monospace;background:var(--bg);padding:2px 8px;border-radius:8px}
+.win{font-size:20px;font-weight:700;color:var(--blue);margin:6px 0}
+.sheet{position:fixed;inset:0;background:rgba(5,15,35,.45);display:flex;align-items:flex-end;z-index:10;padding-top:env(safe-area-inset-top,0px)}
+.sheet[hidden]{display:none}
+.sc{background:var(--card);width:100%;max-width:520px;margin:0 auto;max-height:88%;overflow:auto;border-radius:24px 24px 0 0;padding:20px 18px calc(18px + env(safe-area-inset-bottom,0px))}
+.sc li{margin:5px 0}.sc ul{padding-left:20px;margin:6px 0 12px}
+#toast{position:fixed;left:50%;bottom:calc(24px + env(safe-area-inset-bottom,0px));transform:translate(-50%,20px);background:#1d2a40;color:#fff;padding:10px 16px;border-radius:14px;font-size:14px;opacity:0;pointer-events:none;transition:.25s;z-index:20}
+#toast.show{opacity:1;transform:translate(-50%,0)}
+</style>
+</head>
+<body>
+<main id="app"></main>
+<div class="sheet" id="sh" hidden><div class="sc">
+<h2>Cómo se juega</h2>
+<ul>
+<li>El valor lo da la <b>casilla</b>: clara = <b>Verdadero</b>, oscura = <b>Falso</b>. El color de las piezas (plata o azul) solo identifica a cada jugador.</li>
+<li>♟ Peón = variable (p, q, r) · ♚ Rey = negación ¬ · ♜ Torre = conjunción ∧ · ♝ Alfil = disyunción ∨ · ♞ Caballo = condicional → · ♛ Reina = bicondicional ↔</li>
+</ul>
+<p><b>El reto.</b> Quien lanza el reto coloca peones (la casilla donde caen da el valor de cada variable) y una pieza de conectiva (su casilla es el valor que debe tener la fórmula). Ejemplo: peón en casilla clara y rey en casilla oscura significa p = V y una negación que debe valer F. Respuesta: <code>¬p</code>.</p>
+<p><b>La respuesta.</b> El rival escribe una fórmula cuya conectiva principal sea la de esa pieza y que dé el valor pedido. Si falla o se acaba el tiempo, suma el retador.</p>
+<p><b>Clásico:</b> solo vale la conectiva de la pieza, así que hay retos imposibles. Si lo crees, pulsa «Es imposible»: si aciertas, sumas tú. <b>Libre:</b> dentro de la fórmula puedes usar cualquier conectiva.</p>
+<p><b>Escritura.</b> Cada conector binario va entre paréntesis: <code>(p ∧ q)</code>. Atajos: ~ ! para ¬ · &amp; ^ para ∧ · v | para ∨ · -&gt; para → · &lt;-&gt; para ↔.</p>
+<p>Los roles se alternan. Gana quien llegue primero a la meta de puntos.</p>
+<button class="btn" data-a="close">Entendido</button>
+</div></div>
+<div id="toast"></div>
+<script>
+const OPS={
+ K:{sym:'¬',name:'Negación',g:'♚',f:a=>!a},
+ Q:{sym:'↔',name:'Bicondicional',g:'♛',f:(a,b)=>a===b},
+ R:{sym:'∧',name:'Conjunción',g:'♜',f:(a,b)=>a&&b},
+ B:{sym:'∨',name:'Disyunción',g:'♝',f:(a,b)=>a||b},
+ N:{sym:'→',name:'Condicional',g:'♞',f:(a,b)=>!a||b}
+};
+const $=s=>document.querySelector(s);
+const ESC=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const VF=v=>v?'V':'F',VFL=v=>v?'Verdadero':'Falso';
+const isV=sq=>((sq>>3)+(sq&7))%2===0;
+const railHTML=(s,o)=>{const m={'∧':'R','∨':'B','→':'N','↔':'Q','¬':'K'};let h='';
+ for(const c of norm(s)){
+  if('pqr'.includes(c))h+=`<span class="pc o${o}">${gl('P')}<i>${c}</i></span>`;
+  else if(m[c])h+=`<span class="pc o${o}">${gl(m[c])}<i>${c}</i></span>`;
+  else if(c==='('||c===')')h+=`<b>${c}</b>`;}
+ return h||'<span class="hint">Tu fórmula aparecerá aquí con piezas.</span>'};
+const gl=t=>(t==='P'?'♟':OPS[t].g)+'\uFE0E';
+let G={names:['Jugador 1','Jugador 2'],free:true,goal:3,time:60,scores:[0,0],ch:0,phase:'setup',pieces:[],sel:{t:'P',v:true},c:null,res:null,over:false,left:0};
+let tm=null,tt=null;
+const pawns=()=>G.pieces.filter(p=>p.t==='P');
+const conn=()=>G.pieces.find(p=>p.t!=='P');
+const lab=p=>'pqr'[pawns().indexOf(p)];
+function toast(m){const t=$('#toast');t.textContent=m;t.classList.add('show');clearTimeout(tt);tt=setTimeout(()=>t.classList.remove('show'),1800)}
+
+/* ---------- lógica ---------- */
+function norm(s){return s.toLowerCase().replace(/\s+/g,'').replace(/<->|<=>|↔/g,'↔').replace(/->|=>|→/g,'→').replace(/[~!\-¬]/g,'¬').replace(/[&^∧]/g,'∧').replace(/[|v∨]/g,'∨')}
+function parse1(s){
+ const t=[...norm(s)];let i=0;
+ for(const c of t)if(!'pqr¬∧∨→↔()'.includes(c))throw new Error('Símbolo no válido: '+c);
+ function F(){
+  const c=t[i];
+  if(c===undefined)throw new Error('La fórmula está incompleta.');
+  if('pqr'.includes(c)){i++;return{v:c}}
+  if(c==='¬'){i++;return{op:'K',a:F()}}
+  if(c==='('){i++;const a=F();const m={'∧':'R','∨':'B','→':'N','↔':'Q'}[t[i]];
+   if(!m)throw new Error('Falta un conector entre dos partes, o un paréntesis de más.');
+   i++;const b=F();
+   if(t[i]!==')')throw new Error('Cada conector binario va con sus paréntesis: (p ∧ q).');
+   i++;return{op:m,a,b}}
+  throw new Error('No se esperaba «'+c+'» en ese lugar.');
+ }
+ const r=F();if(i<t.length)throw new Error('Sobran símbolos al final. Usa paréntesis: (p ∧ q).');return r;
+}
+function parseF(s){
+ if(!s.trim())throw new Error('Escribe una fórmula.');
+ try{return parse1(s)}catch(e){try{return parse1('('+s+')')}catch(e2){throw e}}
+}
+const ev=(n,env)=>n.v?env[n.v]:n.op==='K'?!ev(n.a,env):OPS[n.op].f(ev(n.a,env),ev(n.b,env));
+const show=(n,top)=>{if(n.v)return n.v;if(n.op==='K')return'¬'+show(n.a);const s='('+show(n.a)+' '+OPS[n.op].sym+' '+show(n.b)+')';return top?s.slice(1,-1):s};
+function steps(n,env,out=[]){if(n.v)return out;steps(n.a,env,out);if(n.b)steps(n.b,env,out);const k=show(n);if(!out.some(x=>x[0]===k))out.push([k,ev(n,env)]);return out}
+function validate(t,c){
+ if(!t.op)throw new Error('Necesitas al menos una conectiva: no basta con una variable.');
+ if(t.op!==c.op)throw new Error('La conectiva principal debe ser '+OPS[c.op].sym+' ('+OPS[c.op].name.toLowerCase()+').');
+ const names=c.vars.map(x=>x[0]);
+ (function w(n){
+  if(n.v){if(!names.includes(n.v))throw new Error('La variable '+n.v+' no está en el tablero.');return}
+  if(!G.free&&n.op!==c.op)throw new Error('Modo clásico: solo puedes usar '+OPS[c.op].sym+'.');
+  w(n.a);if(n.b)w(n.b);
+ })(t);
+}
+function solve(c){
+ const best=new Map();c.vars.forEach(([n,v])=>{if(!best.has(v))best.set(v,n)});
+ const ops=G.free?['K',c.op]:[c.op];
+ let ch=true;
+ while(ch){ch=false;const ent=[...best];
+  for(const o of ops)for(const [a,fa] of ent){
+   if(o==='K'){if(!best.has(!a)){best.set(!a,'¬'+fa);ch=true}}
+   else for(const [b,fb] of ent){const v=OPS[o].f(a,b);if(!best.has(v)){best.set(v,'('+fa+' '+OPS[o].sym+' '+fb+')');ch=true}}
+  }}
+ const ent=[...best];
+ if(c.op==='K'){for(const [a,fa] of ent)if(!a===c.target)return'¬'+fa;return null}
+ for(const [a,fa] of ent)for(const [b,fb] of ent)if(OPS[c.op].f(a,b)===c.target)return('('+fa+' '+OPS[c.op].sym+' '+fb+')').slice(1,-1);
+ return null;
+}
+
+/* ---------- vistas ---------- */
+const seg=(a,opts,cur)=>`<div class="seg">${opts.map(([v,l])=>`<button data-a="${a}" data-v="${v}" class="${String(v)===String(cur)?'on':''}">${l}</button>`).join('')}</div>`;
+function boardHTML(on){
+ let h=`<div class="board${on?' on':''}">`;
+ for(let i=0;i<64;i++){
+  const pc=G.pieces.find(p=>p.sq===i);
+  h+=`<div class="sq ${((i>>3)+(i&7))%2?'d':'l'}"${on?` data-a="sq" data-v="${i}"`:''}>`;
+  if(pc)h+=`<span class="pc o${G.ch}">${gl(pc.t)}<i>${pc.t==='P'?lab(pc):OPS[pc.t].sym}</i></span>`;
+  h+='</div>';
+ }
+ return h+'</div><div class="lg"><span><i style="background:#EEF1F6"></i>Casilla clara = Verdadero</span><span><i style="background:#38465C"></i>Oscura = Falso</span></div>';
+}
+function setupHTML(){
+ return `<h1>Ajedrez Lógico</h1><p class="sub">Coloca piezas, fija verdades y reta a tu rival a escribir la fórmula.</p>
+ <div class="card"><h3>Jugadores</h3>
+ <p class="hint"><span class="dot o0"></span>Plata y <span class="dot o1"></span>azul solo identifican a cada jugador. El valor lo da la casilla.</p><input class="n" data-name="0" value="${ESC(G.names[0])}" aria-label="Jugador 1"><input class="n" data-name="1" value="${ESC(G.names[1])}" aria-label="Jugador 2"></div>
+ <div class="card"><h3>Fórmulas</h3>${seg('mode',[['strict','Clásico'],['free','Libre']],G.free?'free':'strict')}
+ <p class="hint">${G.free?'La conectiva principal es la de la pieza; dentro puedes usar cualquiera.':'Solo vale la conectiva de la pieza. Algunos retos son imposibles.'}</p></div>
+ <div class="card"><h3>Meta</h3>${seg('goal',[[1,'Muerte súbita'],[3,'3 puntos'],[5,'5 puntos']],G.goal)}
+ <h3>Tiempo para responder</h3>${seg('time',[[30,'30 s'],[60,'60 s'],[120,'120 s'],[0,'Sin límite']],G.time)}</div>
+ <button class="btn" data-a="start">Empezar partida</button><button class="btn g" data-a="rules">Cómo se juega</button>`;
+}
+function headHTML(){
+ const act=G.phase==='place'?G.ch:G.phase==='answer'?1-G.ch:-1;
+ return `<div class="top"><h2>Ajedrez Lógico</h2><button class="ib" data-a="rules" aria-label="Reglas">?</button></div>
+ <div class="score">${[0,1].map(i=>`<div class="pl${i===act?' act':''}"><b><span class="dot o${i}"></span>${ESC(G.names[i])} · ${i===G.ch?'retador':'responde'}</b><span>${G.scores[i]}</span></div>`).join('')}</div>
+ <p class="hint" style="margin:8px 2px 0">Meta: ${G.goal===1?'muerte súbita':G.goal+' puntos'} · ${G.free?'Libre':'Clásico'}</p>`;
+}
+function placeHTML(){
+ const pw=pawns(),cn=conn();
+ const miss=!pw.length?'Coloca al menos un peón.':!cn?'Coloca una pieza de conectiva.':'';
+ const L={P:'Variable',K:'¬ Negación',R:'∧ Conjunción',B:'∨ Disyunción',N:'→ Condicional',Q:'↔ Bicondic.'};
+ return `<div class="card"><h3>${ESC(G.names[G.ch])}, coloca tu reto</h3>
+ <p class="hint">Elige una pieza y toca una casilla: el valor lo da la casilla (clara = V, oscura = F). Los peones son variables; la pieza de conectiva marca el valor que debe tener la fórmula. Toca una pieza para quitarla.</p>
+ 
+ <div class="pal">${['P','K','R','B','N','Q'].map(t=>`<button class="pb${G.sel.t===t?' on':''}" data-a="type" data-v="${t}"><span class="pc o${G.ch}">${gl(t)}</span><small>${L[t]}</small></button>`).join('')}</div>
+ <div class="chips">${pw.map(p=>`<span class="chip">${lab(p)} = ${VF(p.v)}</span>`).join('')}${cn?`<span class="chip t">${OPS[cn.t].sym} debe valer ${VFL(cn.v)}</span>`:''}</div>
+ ${miss?`<p class="hint">${miss}</p>`:''}
+ <div class="row"><button class="btn g" data-a="rand">Al azar</button><button class="btn g" data-a="clear">Limpiar</button></div>
+ <button class="btn" data-a="launch"${miss?' disabled':''}>Lanzar reto</button></div>`;
+}
+function kbtn(k){const t='pqr'.includes(k)?'P':{'¬':'K','∧':'R','∨':'B','→':'N','↔':'Q'}[k];
+ return `<button data-a="ins" data-v="${k}">${t?`<span class="pc o${1-G.ch}" style="font-size:24px;display:block">${gl(t)}</span><small>${k}</small>`:k}</button>`}
+const upd=()=>{const r=$('#rail');if(r)r.innerHTML=railHTML($('#fi').value,1-G.ch)};
+function answerHTML(){
+ const c=G.c,o=OPS[c.op];
+ const keys=[...c.vars.map(x=>x[0]),...(G.free?['¬','∧','∨','→','↔']:[o.sym]),'(',')'];
+ return `<div class="card"><h3>${ESC(G.names[1-G.ch])}, es tu turno</h3>
+ <p>Escribe una fórmula con <b>${o.sym} ${o.name.toLowerCase()}</b> como conectiva principal que valga <b>${VFL(c.target)}</b>.</p>
+ <div class="chips">${c.vars.map(([n,v])=>`<span class="chip">${n} = ${VF(v)}</span>`).join('')}</div>
+ <p class="hint">${G.free?'Libre: dentro puedes usar cualquier conectiva.':'Clásico: solo puedes usar '+o.sym+'.'}</p>
+ ${G.time?`<div class="tm"><i id="tb"></i></div><div id="tn">${G.time} s</div>`:''}
+ <input class="f" id="fi" autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false" placeholder="Tu fórmula" aria-label="Fórmula">
+ <div class="rail" id="rail">${railHTML('',1-G.ch)}</div>
+ <div class="kp">${keys.map(kbtn).join('')}<button data-a="del" aria-label="Borrar">⌫</button></div>
+ <div class="err" id="er"></div>
+ <button class="btn" data-a="check">Comprobar</button>
+ ${G.free?'':'<button class="btn r" data-a="imp">Es imposible</button>'}</div>`;
+}
+function resultHTML(){
+ const r=G.res,c=G.c,o=OPS[c.op];
+ const winner=G.over?G.names[G.scores[0]>G.scores[1]?0:1]:'';
+ const sol=solve(c);
+ let ic='✓',cls='',title='',txt='',extra='';
+ const rp=G.names[1-G.ch],cp=G.names[G.ch];
+ if(r.kind==='ok'){title='¡Correcto!';txt=`${ESC(rp)} suma un punto.`}
+ if(r.kind==='bad'){ic='✕';cls='bad';title='No cumple el reto';txt=`Tu fórmula vale ${VFL(r.v)} y se pedía ${VFL(c.target)}. ${ESC(cp)} suma un punto.`}
+ if(r.kind==='time'){ic='⏱';cls='bad';title='Se acabó el tiempo';txt=`${ESC(cp)} suma un punto.`}
+ if(r.kind==='impOk'){ic='◎';cls='mid';title='¡Bien visto!';txt=`Era imposible: con solo ${o.sym} y esas variables nunca se obtiene ${VFL(c.target)}. ${ESC(rp)} suma un punto.`}
+ if(r.kind==='impBad'){ic='✕';cls='bad';title='Sí tenía solución';txt=`${ESC(cp)} suma un punto.`}
+ if(r.f)extra=`<div class="rail">${railHTML(r.f,1-G.ch)}</div>`;if(r.steps)extra+=`<ul class="st">${r.steps.map(([k,v])=>`<li><span>${ESC(k)}</span><span>= ${VF(v)}</span></li>`).join('')}</ul>`;
+ if(r.kind!=='ok'&&r.kind!=='impOk'&&sol)extra+=`<p class="hint">Una solución posible: <code>${ESC(sol)}</code></p>`;
+ if(r.kind==='time'&&!sol)extra+='<p class="hint">Este reto era imposible.</p>';
+ return `<div class="card res"><div class="ic ${cls}">${ic}</div><h3>${title}</h3><p>${txt}</p>${extra}
+ ${G.over?`<div class="win">${ESC(winner)} gana la partida</div><button class="btn" data-a="again">Nueva partida</button>`:`<button class="btn" data-a="next">Siguiente turno</button>`}</div>`;
+}
+function render(){
+ let h;
+ if(G.phase==='setup')h=setupHTML();
+ else h=headHTML()+boardHTML(G.phase==='place')+(G.phase==='place'?placeHTML():G.phase==='answer'?answerHTML():resultHTML());
+ $('#app').innerHTML=h;
+}
+
+/* ---------- acciones ---------- */
+function place(i){
+ const ex=G.pieces.findIndex(p=>p.sq===i);
+ if(ex>=0){G.pieces.splice(ex,1);return render()}
+ const t=G.sel.t;
+ if(t==='P'){if(pawns().length>=3)return toast('Máximo 3 variables: p, q, r')}
+ else G.pieces=G.pieces.filter(p=>p.t==='P');
+ G.pieces.push({sq:i,t,v:isV(i)});render();
+}
+function rnd(){
+ const ks=Object.keys(OPS),op=ks[Math.random()*5|0],n=1+(Math.random()*3|0);
+ const sq=[...Array(64).keys()].sort(()=>Math.random()-.5);
+ G.pieces=[];
+ for(let i=0;i<n;i++)G.pieces.push({sq:sq[i],t:'P',v:isV(sq[i])});
+ G.pieces.push({sq:sq[n],t:op,v:isV(sq[n])});render();
+}
+function startTimer(){
+ clearInterval(tm);G.left=G.time;if(!G.time)return;
+ tm=setInterval(()=>{
+  G.left--;const b=$('#tb'),n=$('#tn');
+  if(b)b.style.width=Math.max(0,G.left/G.time*100)+'%';
+  if(n)n.textContent=G.left+' s';
+  if(G.left<=0){clearInterval(tm);finish({kind:'time'})}
+ },1000);
+ requestAnimationFrame(()=>{const b=$('#tb');if(b)b.style.width=((G.time-1)/G.time*100)+'%'});
+}
+function finish(r){
+ clearInterval(tm);G.res=r;
+ const respWins=r.kind==='ok'||r.kind==='impOk';
+ G.scores[respWins?1-G.ch:G.ch]++;
+ G.over=G.scores.some(s=>s>=G.goal);
+ G.phase='result';render();
+}
+function check(){
+ const c=G.c;let t;
+ try{t=parseF($('#fi').value);validate(t,c)}catch(e){$('#er').textContent=e.message;return}
+ const env=Object.fromEntries(c.vars),v=ev(t,env);
+ finish({kind:v===c.target?'ok':'bad',v,f:show(t,true),steps:steps(t,env)});
+}
+function act(a,v){
+ switch(a){
+  case'mode':G.free=v==='free';return render();
+  case'goal':G.goal=+v;return render();
+  case'time':G.time=+v;return render();
+  case'start':G.scores=[0,0];G.ch=0;G.over=false;G.pieces=[];G.phase='place';return render();
+  case'rules':$('#sh').hidden=false;return;
+  case'close':$('#sh').hidden=true;return;
+  case'col':G.sel.v=v==='1';return render();
+  case'type':G.sel.t=v;return render();
+  case'sq':return place(+v);
+  case'rand':return rnd();
+  case'clear':G.pieces=[];return render();
+  case'launch':{const cn=conn();
+   G.c={op:cn.t,target:cn.v,vars:pawns().map(p=>[lab(p),p.v])};
+   G.phase='answer';render();startTimer();return}
+  case'ins':{const i=$('#fi'),s=i.selectionStart??i.value.length,e=i.selectionEnd??s;
+   i.value=i.value.slice(0,s)+v+i.value.slice(e);i.setSelectionRange(s+v.length,s+v.length);$('#er').textContent='';upd();return}
+  case'del':{const i=$('#fi');let s=i.selectionStart??i.value.length,e=i.selectionEnd??s;
+   if(s===e&&s>0)s--;i.value=i.value.slice(0,s)+i.value.slice(e);i.setSelectionRange(s,s);upd();return}
+  case'check':return check();
+  case'imp':return finish({kind:solve(G.c)===null?'impOk':'impBad'});
+  case'next':G.ch=1-G.ch;G.pieces=[];G.phase='place';return render();
+  case'again':G.phase='setup';return render();
+ }
+}
+$('#app').addEventListener('click',e=>{const el=e.target.closest('[data-a]');if(el)act(el.dataset.a,el.dataset.v)});
+$('#sh').addEventListener('click',e=>{if(e.target.id==='sh')$('#sh').hidden=true;else{const el=e.target.closest('[data-a]');if(el)act(el.dataset.a)}});
+$('#app').addEventListener('input',e=>{if(e.target.id==='fi')upd();const n=e.target.dataset.name;if(n!==undefined)G.names[+n]=e.target.value.trim()||('Jugador '+(+n+1))});
+$('#app').addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.id==='fi')check()});
+render();
+</script>
+</body>
+</html>

@@ -1,0 +1,2605 @@
+<!DOCTYPE html>
+<html lang="es"><head><script>(function(){
+function slug(s){
+  try{return s.trim().toLowerCase().replace(/[^\p{L}\p{N}\s_-]/gu,'').replace(/\s+/g,'-');}
+  catch(e){return s.trim().toLowerCase().replace(/[^a-z0-9\s_-]/g,'').replace(/\s+/g,'-');}
+}
+function findHashTarget(hash){
+  if(!hash||hash==='#')return null;
+  var raw=hash.charAt(0)==='#'?hash.slice(1):hash;
+  var dec=raw;
+  try{dec=decodeURIComponent(raw);}catch(e){}
+  var el=document.getElementById(raw)||document.getElementById(dec);
+  if(el)return el;
+  try{
+    if(typeof CSS!=='undefined'&&CSS.escape){
+      el=document.querySelector('[name="'+CSS.escape(raw)+'"]')||
+         document.querySelector('[name="'+CSS.escape(dec)+'"]');
+    }else{
+      var named=document.getElementsByName(raw);
+      if(named&&named.length>0)return named[0];
+    }
+  }catch(e){}
+  if(el)return el;
+  var targetSlug=slug(dec);
+  if(targetSlug){
+    var headings=document.querySelectorAll('h1,h2,h3,h4,h5,h6');
+    for(var i=0;i<headings.length;i++){
+      if(slug(headings[i].textContent||'')===targetSlug)return headings[i];
+    }
+  }
+  return null;
+}
+function getInPageHash(a,href){
+  if(href.charAt(0)==='#')return href;
+  try{
+    var u=new URL(href,window.location.href);
+    if(u.hash&&u.origin===window.location.origin&&u.pathname===window.location.pathname){
+      return u.hash;
+    }
+  }catch(e){}
+  return null;
+}
+function findAnchor(target){
+  var el=target instanceof Element?target:(target&&target.parentElement?target.parentElement:null);
+  return el&&typeof el.closest==='function'?el.closest('a'):null;
+}
+function configureAnchor(a){
+  var href=a.getAttribute('href');
+  if(!href||href.trim().toLowerCase().indexOf('javascript:')===0||a.hasAttribute('download'))return;
+  if(getInPageHash(a,href)!==null)return;
+  var t=a.getAttribute('target');
+  if(!t||t.toLowerCase()!=='_blank'){a.setAttribute('target','_blank');}
+  if(!a.getAttribute('rel')){a.setAttribute('rel','noopener noreferrer');}
+}
+function configureAllAnchors(){
+  var anchors=document.querySelectorAll('a[href]');
+  for(var i=0;i<anchors.length;i++){configureAnchor(anchors[i]);}
+}
+if(document.readyState==='loading'){
+  document.addEventListener('DOMContentLoaded',configureAllAnchors,{once:true});
+}else{
+  configureAllAnchors();
+}
+document.addEventListener('click',function(event){
+  var a=findAnchor(event.target);
+  if(a)configureAnchor(a);
+},{capture:true});
+document.addEventListener('click',function(event){
+  if(event.defaultPrevented)return;
+  var a=findAnchor(event.target);
+  if(!a)return;
+  var href=a.getAttribute('href');
+  if(!href||href.trim().toLowerCase().indexOf('javascript:')===0||a.hasAttribute('download'))return;
+  var hash=getInPageHash(a,href);
+  if(hash===null)return;
+  event.preventDefault();
+  if(hash==='#'){window.scrollTo({top:0,behavior:'smooth'});return;}
+  var targetEl=findHashTarget(hash);
+  if(targetEl){targetEl.scrollIntoView({behavior:'smooth',block:'start'});}
+});
+})();</script>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Lógica Gatuna — Tablas de Verdad con Michis</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin="">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&amp;display=swap" rel="stylesheet">
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'system-ui', '-apple-system', 'sans-serif'],
+          },
+          colors: {
+            cream: {
+              50: '#FFFDF9',
+              100: '#FFF8EE',
+              200: '#FDEED9',
+            },
+            michi: {
+              500: '#EA580C',
+              600: '#C2410C',
+              700: '#9A3412',
+            },
+            yarn: {
+              500: '#4F46E5',
+              600: '#4338CA',
+            }
+          },
+          boxShadow: {
+            soft: '0 10px 30px -10px rgba(124, 45, 18, 0.12)',
+            card: '0 4px 20px -4px rgba(30, 27, 75, 0.07)',
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    @keyframes floatSlow {
+      0%, 100% { transform: translateY(0px); }
+      50% { transform: translateY(-4px); }
+    }
+    @keyframes popIn {
+      0% { opacity: 0; transform: translateY(6px) scale(0.98); }
+      100% { opacity: 1; transform: translateY(0) scale(1); }
+    }
+    .animate-float-slow {
+      animation: floatSlow 3.4s ease-in-out infinite;
+    }
+    .animate-pop-in {
+      animation: popIn 0.28s ease-out forwards;
+    }
+    /* Custom scrollbar for wide truth tables on mobile */
+    .table-scroll::-webkit-scrollbar {
+      height: 8px;
+      width: 8px;
+    }
+    .table-scroll::-webkit-scrollbar-track {
+      background: #FFF8EE;
+      border-radius: 9999px;
+    }
+    .table-scroll::-webkit-scrollbar-thumb {
+      background: #FDBA74;
+      border-radius: 9999px;
+    }
+    .table-scroll::-webkit-scrollbar-thumb:hover {
+      background: #FB923C;
+    }
+  </style>
+<style>*, ::before, ::after{--tw-border-spacing-x:0;--tw-border-spacing-y:0;--tw-translate-x:0;--tw-translate-y:0;--tw-rotate:0;--tw-skew-x:0;--tw-skew-y:0;--tw-scale-x:1;--tw-scale-y:1;--tw-pan-x: ;--tw-pan-y: ;--tw-pinch-zoom: ;--tw-scroll-snap-strictness:proximity;--tw-gradient-from-position: ;--tw-gradient-via-position: ;--tw-gradient-to-position: ;--tw-ordinal: ;--tw-slashed-zero: ;--tw-numeric-figure: ;--tw-numeric-spacing: ;--tw-numeric-fraction: ;--tw-ring-inset: ;--tw-ring-offset-width:0px;--tw-ring-offset-color:#fff;--tw-ring-color:rgb(59 130 246 / 0.5);--tw-ring-offset-shadow:0 0 #0000;--tw-ring-shadow:0 0 #0000;--tw-shadow:0 0 #0000;--tw-shadow-colored:0 0 #0000;--tw-blur: ;--tw-brightness: ;--tw-contrast: ;--tw-grayscale: ;--tw-hue-rotate: ;--tw-invert: ;--tw-saturate: ;--tw-sepia: ;--tw-drop-shadow: ;--tw-backdrop-blur: ;--tw-backdrop-brightness: ;--tw-backdrop-contrast: ;--tw-backdrop-grayscale: ;--tw-backdrop-hue-rotate: ;--tw-backdrop-invert: ;--tw-backdrop-opacity: ;--tw-backdrop-saturate: ;--tw-backdrop-sepia: ;--tw-contain-size: ;--tw-contain-layout: ;--tw-contain-paint: ;--tw-contain-style: }::backdrop{--tw-border-spacing-x:0;--tw-border-spacing-y:0;--tw-translate-x:0;--tw-translate-y:0;--tw-rotate:0;--tw-skew-x:0;--tw-skew-y:0;--tw-scale-x:1;--tw-scale-y:1;--tw-pan-x: ;--tw-pan-y: ;--tw-pinch-zoom: ;--tw-scroll-snap-strictness:proximity;--tw-gradient-from-position: ;--tw-gradient-via-position: ;--tw-gradient-to-position: ;--tw-ordinal: ;--tw-slashed-zero: ;--tw-numeric-figure: ;--tw-numeric-spacing: ;--tw-numeric-fraction: ;--tw-ring-inset: ;--tw-ring-offset-width:0px;--tw-ring-offset-color:#fff;--tw-ring-color:rgb(59 130 246 / 0.5);--tw-ring-offset-shadow:0 0 #0000;--tw-ring-shadow:0 0 #0000;--tw-shadow:0 0 #0000;--tw-shadow-colored:0 0 #0000;--tw-blur: ;--tw-brightness: ;--tw-contrast: ;--tw-grayscale: ;--tw-hue-rotate: ;--tw-invert: ;--tw-saturate: ;--tw-sepia: ;--tw-drop-shadow: ;--tw-backdrop-blur: ;--tw-backdrop-brightness: ;--tw-backdrop-contrast: ;--tw-backdrop-grayscale: ;--tw-backdrop-hue-rotate: ;--tw-backdrop-invert: ;--tw-backdrop-opacity: ;--tw-backdrop-saturate: ;--tw-backdrop-sepia: ;--tw-contain-size: ;--tw-contain-layout: ;--tw-contain-paint: ;--tw-contain-style: }/* ! tailwindcss v3.4.17 | MIT License | https://tailwindcss.com */*,::after,::before{box-sizing:border-box;border-width:0;border-style:solid;border-color:#e5e7eb}::after,::before{--tw-content:''}:host,html{line-height:1.5;-webkit-text-size-adjust:100%;-moz-tab-size:4;tab-size:4;font-family:Inter, system-ui, -apple-system, sans-serif;font-feature-settings:normal;font-variation-settings:normal;-webkit-tap-highlight-color:transparent}body{margin:0;line-height:inherit}hr{height:0;color:inherit;border-top-width:1px}abbr:where([title]){-webkit-text-decoration:underline dotted;text-decoration:underline dotted}h1,h2,h3,h4,h5,h6{font-size:inherit;font-weight:inherit}a{color:inherit;text-decoration:inherit}b,strong{font-weight:bolder}code,kbd,pre,samp{font-family:ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;font-feature-settings:normal;font-variation-settings:normal;font-size:1em}small{font-size:80%}sub,sup{font-size:75%;line-height:0;position:relative;vertical-align:baseline}sub{bottom:-.25em}sup{top:-.5em}table{text-indent:0;border-color:inherit;border-collapse:collapse}button,input,optgroup,select,textarea{font-family:inherit;font-feature-settings:inherit;font-variation-settings:inherit;font-size:100%;font-weight:inherit;line-height:inherit;letter-spacing:inherit;color:inherit;margin:0;padding:0}button,select{text-transform:none}button,input:where([type=button]),input:where([type=reset]),input:where([type=submit]){-webkit-appearance:button;background-color:transparent;background-image:none}:-moz-focusring{outline:auto}:-moz-ui-invalid{box-shadow:none}progress{vertical-align:baseline}::-webkit-inner-spin-button,::-webkit-outer-spin-button{height:auto}[type=search]{-webkit-appearance:textfield;outline-offset:-2px}::-webkit-search-decoration{-webkit-appearance:none}::-webkit-file-upload-button{-webkit-appearance:button;font:inherit}summary{display:list-item}blockquote,dd,dl,figure,h1,h2,h3,h4,h5,h6,hr,p,pre{margin:0}fieldset{margin:0;padding:0}legend{padding:0}menu,ol,ul{list-style:none;margin:0;padding:0}dialog{padding:0}textarea{resize:vertical}input::placeholder,textarea::placeholder{opacity:1;color:#9ca3af}[role=button],button{cursor:pointer}:disabled{cursor:default}audio,canvas,embed,iframe,img,object,svg,video{display:block;vertical-align:middle}img,video{max-width:100%;height:auto}[hidden]:where(:not([hidden=until-found])){display:none}.pointer-events-none{pointer-events:none}.fixed{position:fixed}.absolute{position:absolute}.relative{position:relative}.inset-0{inset:0px}.bottom-14{bottom:3.5rem}.bottom-28{bottom:7rem}.left-12{left:3rem}.left-6{left:1.5rem}.right-10{right:2.5rem}.right-3\.5{right:0.875rem}.right-8{right:2rem}.top-1\/2{top:50%}.top-12{top:3rem}.top-36{top:9rem}.z-0{z-index:0}.z-10{z-index:10}.mx-auto{margin-left:auto;margin-right:auto}.mb-1{margin-bottom:0.25rem}.mb-1\.5{margin-bottom:0.375rem}.mb-2{margin-bottom:0.5rem}.mb-2\.5{margin-bottom:0.625rem}.mb-3{margin-bottom:0.75rem}.mb-4{margin-bottom:1rem}.mb-5{margin-bottom:1.25rem}.mb-6{margin-bottom:1.5rem}.mt-10{margin-top:2.5rem}.mt-4{margin-top:1rem}.mt-6{margin-top:1.5rem}.inline-block{display:inline-block}.flex{display:flex}.inline-flex{display:inline-flex}.grid{display:grid}.hidden{display:none}.h-16{height:4rem}.min-h-screen{min-height:100vh}.w-16{width:4rem}.w-full{width:100%}.min-w-\[100px\]{min-width:100px}.min-w-\[105px\]{min-width:105px}.min-w-0{min-width:0px}.max-w-2xl{max-width:42rem}.max-w-6xl{max-width:72rem}.flex-1{flex:1 1 0%}.shrink-0{flex-shrink:0}.border-collapse{border-collapse:collapse}.-translate-y-1\/2{--tw-translate-y:-50%;transform:translate(var(--tw-translate-x), var(--tw-translate-y)) rotate(var(--tw-rotate)) skewX(var(--tw-skew-x)) skewY(var(--tw-skew-y)) scaleX(var(--tw-scale-x)) scaleY(var(--tw-scale-y))}.rotate-\[-18deg\]{--tw-rotate:-18deg;transform:translate(var(--tw-translate-x), var(--tw-translate-y)) rotate(var(--tw-rotate)) skewX(var(--tw-skew-x)) skewY(var(--tw-skew-y)) scaleX(var(--tw-scale-x)) scaleY(var(--tw-scale-y))}.rotate-\[-22deg\]{--tw-rotate:-22deg;transform:translate(var(--tw-translate-x), var(--tw-translate-y)) rotate(var(--tw-rotate)) skewX(var(--tw-skew-x)) skewY(var(--tw-skew-y)) scaleX(var(--tw-scale-x)) scaleY(var(--tw-scale-y))}.rotate-\[12deg\]{--tw-rotate:12deg;transform:translate(var(--tw-translate-x), var(--tw-translate-y)) rotate(var(--tw-rotate)) skewX(var(--tw-skew-x)) skewY(var(--tw-skew-y)) scaleX(var(--tw-scale-x)) scaleY(var(--tw-scale-y))}.rotate-\[16deg\]{--tw-rotate:16deg;transform:translate(var(--tw-translate-x), var(--tw-translate-y)) rotate(var(--tw-rotate)) skewX(var(--tw-skew-x)) skewY(var(--tw-skew-y)) scaleX(var(--tw-scale-x)) scaleY(var(--tw-scale-y))}.cursor-pointer{cursor:pointer}.select-none{-webkit-user-select:none;user-select:none}.grid-cols-1{grid-template-columns:repeat(1, minmax(0, 1fr))}.flex-col{flex-direction:column}.flex-wrap{flex-wrap:wrap}.items-start{align-items:flex-start}.items-center{align-items:center}.justify-center{justify-content:center}.justify-between{justify-content:space-between}.gap-1\.5{gap:0.375rem}.gap-2{gap:0.5rem}.gap-2\.5{gap:0.625rem}.gap-3{gap:0.75rem}.gap-4{gap:1rem}.gap-5{gap:1.25rem}.gap-6{gap:1.5rem}.gap-1{gap:0.25rem}.space-y-1 > :not([hidden]) ~ :not([hidden]){--tw-space-y-reverse:0;margin-top:calc(0.25rem * calc(1 - var(--tw-space-y-reverse)));margin-bottom:calc(0.25rem * var(--tw-space-y-reverse))}.space-y-1\.5 > :not([hidden]) ~ :not([hidden]){--tw-space-y-reverse:0;margin-top:calc(0.375rem * calc(1 - var(--tw-space-y-reverse)));margin-bottom:calc(0.375rem * var(--tw-space-y-reverse))}.space-y-2 > :not([hidden]) ~ :not([hidden]){--tw-space-y-reverse:0;margin-top:calc(0.5rem * calc(1 - var(--tw-space-y-reverse)));margin-bottom:calc(0.5rem * var(--tw-space-y-reverse))}.space-y-2\.5 > :not([hidden]) ~ :not([hidden]){--tw-space-y-reverse:0;margin-top:calc(0.625rem * calc(1 - var(--tw-space-y-reverse)));margin-bottom:calc(0.625rem * var(--tw-space-y-reverse))}.space-y-3 > :not([hidden]) ~ :not([hidden]){--tw-space-y-reverse:0;margin-top:calc(0.75rem * calc(1 - var(--tw-space-y-reverse)));margin-bottom:calc(0.75rem * var(--tw-space-y-reverse))}.space-y-4 > :not([hidden]) ~ :not([hidden]){--tw-space-y-reverse:0;margin-top:calc(1rem * calc(1 - var(--tw-space-y-reverse)));margin-bottom:calc(1rem * var(--tw-space-y-reverse))}.space-y-5 > :not([hidden]) ~ :not([hidden]){--tw-space-y-reverse:0;margin-top:calc(1.25rem * calc(1 - var(--tw-space-y-reverse)));margin-bottom:calc(1.25rem * var(--tw-space-y-reverse))}.space-y-6 > :not([hidden]) ~ :not([hidden]){--tw-space-y-reverse:0;margin-top:calc(1.5rem * calc(1 - var(--tw-space-y-reverse)));margin-bottom:calc(1.5rem * var(--tw-space-y-reverse))}.self-start{align-self:flex-start}.overflow-hidden{overflow:hidden}.overflow-x-auto{overflow-x:auto}.truncate{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.whitespace-nowrap{white-space:nowrap}.break-words{overflow-wrap:break-word}.rounded-2xl{border-radius:1rem}.rounded-3xl{border-radius:1.5rem}.rounded-full{border-radius:9999px}.rounded-xl{border-radius:0.75rem}.rounded-lg{border-radius:0.5rem}.border{border-width:1px}.border-2{border-width:2px}.border-t{border-top-width:1px}.border-b{border-bottom-width:1px}.border-b-2{border-bottom-width:2px}.border-l{border-left-width:1px}.border-amber-200{--tw-border-opacity:1;border-color:rgb(253 230 138 / var(--tw-border-opacity, 1))}.border-amber-300{--tw-border-opacity:1;border-color:rgb(252 211 77 / var(--tw-border-opacity, 1))}.border-black\/10{border-color:rgb(0 0 0 / 0.1)}.border-emerald-200{--tw-border-opacity:1;border-color:rgb(167 243 208 / var(--tw-border-opacity, 1))}.border-indigo-200{--tw-border-opacity:1;border-color:rgb(199 210 254 / var(--tw-border-opacity, 1))}.border-orange-100{--tw-border-opacity:1;border-color:rgb(255 237 213 / var(--tw-border-opacity, 1))}.border-orange-200{--tw-border-opacity:1;border-color:rgb(254 215 170 / var(--tw-border-opacity, 1))}.border-orange-200\/70{border-color:rgb(254 215 170 / 0.7)}.border-orange-200\/80{border-color:rgb(254 215 170 / 0.8)}.border-orange-200\/90{border-color:rgb(254 215 170 / 0.9)}.border-orange-300{--tw-border-opacity:1;border-color:rgb(253 186 116 / var(--tw-border-opacity, 1))}.border-orange-600{--tw-border-opacity:1;border-color:rgb(234 88 12 / var(--tw-border-opacity, 1))}.border-rose-200{--tw-border-opacity:1;border-color:rgb(254 205 211 / var(--tw-border-opacity, 1))}.border-rose-300{--tw-border-opacity:1;border-color:rgb(253 164 175 / var(--tw-border-opacity, 1))}.bg-amber-100{--tw-bg-opacity:1;background-color:rgb(254 243 199 / var(--tw-bg-opacity, 1))}.bg-amber-50\/90{background-color:rgb(255 251 235 / 0.9)}.bg-cream-100{--tw-bg-opacity:1;background-color:rgb(255 248 238 / var(--tw-bg-opacity, 1))}.bg-cream-50{--tw-bg-opacity:1;background-color:rgb(255 253 249 / var(--tw-bg-opacity, 1))}.bg-emerald-100{--tw-bg-opacity:1;background-color:rgb(209 250 229 / var(--tw-bg-opacity, 1))}.bg-emerald-50{--tw-bg-opacity:1;background-color:rgb(236 253 245 / var(--tw-bg-opacity, 1))}.bg-indigo-100{--tw-bg-opacity:1;background-color:rgb(224 231 255 / var(--tw-bg-opacity, 1))}.bg-indigo-50{--tw-bg-opacity:1;background-color:rgb(238 242 255 / var(--tw-bg-opacity, 1))}.bg-orange-100{--tw-bg-opacity:1;background-color:rgb(255 237 213 / var(--tw-bg-opacity, 1))}.bg-orange-100\/80{background-color:rgb(255 237 213 / 0.8)}.bg-orange-50\/80{background-color:rgb(255 247 237 / 0.8)}.bg-orange-600{--tw-bg-opacity:1;background-color:rgb(234 88 12 / var(--tw-bg-opacity, 1))}.bg-rose-50{--tw-bg-opacity:1;background-color:rgb(255 241 242 / var(--tw-bg-opacity, 1))}.bg-slate-900{--tw-bg-opacity:1;background-color:rgb(15 23 42 / var(--tw-bg-opacity, 1))}.bg-white{--tw-bg-opacity:1;background-color:rgb(255 255 255 / var(--tw-bg-opacity, 1))}.bg-white\/20{background-color:rgb(255 255 255 / 0.2)}.bg-white\/80{background-color:rgb(255 255 255 / 0.8)}.bg-white\/90{background-color:rgb(255 255 255 / 0.9)}.bg-amber-200\/80{background-color:rgb(253 230 138 / 0.8)}.bg-amber-50\/95{background-color:rgb(255 251 235 / 0.95)}.bg-emerald-100\/80{background-color:rgb(209 250 229 / 0.8)}.bg-emerald-50\/40{background-color:rgb(236 253 245 / 0.4)}.bg-rose-100\/80{background-color:rgb(255 228 230 / 0.8)}.bg-rose-50\/40{background-color:rgb(255 241 242 / 0.4)}.bg-gradient-to-br{background-image:linear-gradient(to bottom right, var(--tw-gradient-stops))}.bg-gradient-to-r{background-image:linear-gradient(to right, var(--tw-gradient-stops))}.from-indigo-600{--tw-gradient-from:#4f46e5 var(--tw-gradient-from-position);--tw-gradient-to:rgb(79 70 229 / 0) var(--tw-gradient-to-position);--tw-gradient-stops:var(--tw-gradient-from), var(--tw-gradient-to)}.from-orange-50{--tw-gradient-from:#fff7ed var(--tw-gradient-from-position);--tw-gradient-to:rgb(255 247 237 / 0) var(--tw-gradient-to-position);--tw-gradient-stops:var(--tw-gradient-from), var(--tw-gradient-to)}.from-orange-600{--tw-gradient-from:#ea580c var(--tw-gradient-from-position);--tw-gradient-to:rgb(234 88 12 / 0) var(--tw-gradient-to-position);--tw-gradient-stops:var(--tw-gradient-from), var(--tw-gradient-to)}.via-orange-500{--tw-gradient-to:rgb(249 115 22 / 0)  var(--tw-gradient-to-position);--tw-gradient-stops:var(--tw-gradient-from), #f97316 var(--tw-gradient-via-position), var(--tw-gradient-to)}.to-amber-50\/80{--tw-gradient-to:rgb(255 251 235 / 0.8) var(--tw-gradient-to-position)}.to-amber-500{--tw-gradient-to:#f59e0b var(--tw-gradient-to-position)}.to-purple-600{--tw-gradient-to:#9333ea var(--tw-gradient-to-position)}.p-1\.5{padding:0.375rem}.p-3\.5{padding:0.875rem}.p-4{padding:1rem}.p-5{padding:1.25rem}.p-3{padding:0.75rem}.px-2{padding-left:0.5rem;padding-right:0.5rem}.px-2\.5{padding-left:0.625rem;padding-right:0.625rem}.px-3{padding-left:0.75rem;padding-right:0.75rem}.px-3\.5{padding-left:0.875rem;padding-right:0.875rem}.px-4{padding-left:1rem;padding-right:1rem}.px-6{padding-left:1.5rem;padding-right:1.5rem}.py-0\.5{padding-top:0.125rem;padding-bottom:0.125rem}.py-1{padding-top:0.25rem;padding-bottom:0.25rem}.py-1\.5{padding-top:0.375rem;padding-bottom:0.375rem}.py-2{padding-top:0.5rem;padding-bottom:0.5rem}.py-2\.5{padding-top:0.625rem;padding-bottom:0.625rem}.py-3{padding-top:0.75rem;padding-bottom:0.75rem}.py-3\.5{padding-top:0.875rem;padding-bottom:0.875rem}.py-6{padding-top:1.5rem;padding-bottom:1.5rem}.pb-4{padding-bottom:1rem}.pr-12{padding-right:3rem}.pt-1{padding-top:0.25rem}.pt-2{padding-top:0.5rem}.pt-5{padding-top:1.25rem}.text-left{text-align:left}.text-center{text-align:center}.font-mono{font-family:ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace}.font-sans{font-family:Inter, system-ui, -apple-system, sans-serif}.text-2xl{font-size:1.5rem;line-height:2rem}.text-3xl{font-size:1.875rem;line-height:2.25rem}.text-4xl{font-size:2.25rem;line-height:2.5rem}.text-5xl{font-size:3rem;line-height:1}.text-\[11px\]{font-size:11px}.text-base{font-size:1rem;line-height:1.5rem}.text-lg{font-size:1.125rem;line-height:1.75rem}.text-sm{font-size:0.875rem;line-height:1.25rem}.text-xl{font-size:1.25rem;line-height:1.75rem}.text-xs{font-size:0.75rem;line-height:1rem}.font-bold{font-weight:700}.font-extrabold{font-weight:800}.font-medium{font-weight:500}.font-semibold{font-weight:600}.uppercase{text-transform:uppercase}.leading-relaxed{line-height:1.625}.leading-snug{line-height:1.375}.tracking-tight{letter-spacing:-0.025em}.tracking-wider{letter-spacing:0.05em}.text-amber-600{--tw-text-opacity:1;color:rgb(217 119 6 / var(--tw-text-opacity, 1))}.text-amber-900{--tw-text-opacity:1;color:rgb(120 53 15 / var(--tw-text-opacity, 1))}.text-amber-950{--tw-text-opacity:1;color:rgb(69 26 3 / var(--tw-text-opacity, 1))}.text-emerald-700{--tw-text-opacity:1;color:rgb(4 120 87 / var(--tw-text-opacity, 1))}.text-emerald-800{--tw-text-opacity:1;color:rgb(6 95 70 / var(--tw-text-opacity, 1))}.text-emerald-900{--tw-text-opacity:1;color:rgb(6 78 59 / var(--tw-text-opacity, 1))}.text-indigo-700{--tw-text-opacity:1;color:rgb(67 56 202 / var(--tw-text-opacity, 1))}.text-indigo-900{--tw-text-opacity:1;color:rgb(49 46 129 / var(--tw-text-opacity, 1))}.text-indigo-950{--tw-text-opacity:1;color:rgb(30 27 75 / var(--tw-text-opacity, 1))}.text-orange-600{--tw-text-opacity:1;color:rgb(234 88 12 / var(--tw-text-opacity, 1))}.text-orange-700{--tw-text-opacity:1;color:rgb(194 65 12 / var(--tw-text-opacity, 1))}.text-orange-800{--tw-text-opacity:1;color:rgb(154 52 18 / var(--tw-text-opacity, 1))}.text-rose-500{--tw-text-opacity:1;color:rgb(244 63 94 / var(--tw-text-opacity, 1))}.text-rose-700{--tw-text-opacity:1;color:rgb(190 18 60 / var(--tw-text-opacity, 1))}.text-rose-800{--tw-text-opacity:1;color:rgb(159 18 57 / var(--tw-text-opacity, 1))}.text-rose-900{--tw-text-opacity:1;color:rgb(136 19 55 / var(--tw-text-opacity, 1))}.text-rose-900\/90{color:rgb(136 19 55 / 0.9)}.text-slate-300{--tw-text-opacity:1;color:rgb(203 213 225 / var(--tw-text-opacity, 1))}.text-slate-400{--tw-text-opacity:1;color:rgb(148 163 184 / var(--tw-text-opacity, 1))}.text-slate-500{--tw-text-opacity:1;color:rgb(100 116 139 / var(--tw-text-opacity, 1))}.text-slate-600{--tw-text-opacity:1;color:rgb(71 85 105 / var(--tw-text-opacity, 1))}.text-slate-700{--tw-text-opacity:1;color:rgb(51 65 85 / var(--tw-text-opacity, 1))}.text-slate-800{--tw-text-opacity:1;color:rgb(30 41 59 / var(--tw-text-opacity, 1))}.text-slate-900{--tw-text-opacity:1;color:rgb(15 23 42 / var(--tw-text-opacity, 1))}.text-white{--tw-text-opacity:1;color:rgb(255 255 255 / var(--tw-text-opacity, 1))}.text-emerald-950{--tw-text-opacity:1;color:rgb(2 44 34 / var(--tw-text-opacity, 1))}.text-indigo-800{--tw-text-opacity:1;color:rgb(55 48 163 / var(--tw-text-opacity, 1))}.text-rose-950{--tw-text-opacity:1;color:rgb(76 5 25 / var(--tw-text-opacity, 1))}.antialiased{-webkit-font-smoothing:antialiased;-moz-osx-font-smoothing:grayscale}.placeholder-slate-400::placeholder{--tw-placeholder-opacity:1;color:rgb(148 163 184 / var(--tw-placeholder-opacity, 1))}.opacity-30{opacity:0.3}.shadow-card{--tw-shadow:0 4px 20px -4px rgba(30, 27, 75, 0.07);--tw-shadow-colored:0 4px 20px -4px var(--tw-shadow-color);box-shadow:var(--tw-ring-offset-shadow, 0 0 #0000), var(--tw-ring-shadow, 0 0 #0000), var(--tw-shadow)}.shadow-md{--tw-shadow:0 4px 6px -1px rgb(0 0 0 / 0.1), 0 2px 4px -2px rgb(0 0 0 / 0.1);--tw-shadow-colored:0 4px 6px -1px var(--tw-shadow-color), 0 2px 4px -2px var(--tw-shadow-color);box-shadow:var(--tw-ring-offset-shadow, 0 0 #0000), var(--tw-ring-shadow, 0 0 #0000), var(--tw-shadow)}.shadow-sm{--tw-shadow:0 1px 2px 0 rgb(0 0 0 / 0.05);--tw-shadow-colored:0 1px 2px 0 var(--tw-shadow-color);box-shadow:var(--tw-ring-offset-shadow, 0 0 #0000), var(--tw-ring-shadow, 0 0 #0000), var(--tw-shadow)}.shadow-soft{--tw-shadow:0 10px 30px -10px rgba(124, 45, 18, 0.12);--tw-shadow-colored:0 10px 30px -10px var(--tw-shadow-color);box-shadow:var(--tw-ring-offset-shadow, 0 0 #0000), var(--tw-ring-shadow, 0 0 #0000), var(--tw-shadow)}.outline-none{outline:2px solid transparent;outline-offset:2px}.transition{transition-property:color, background-color, border-color, fill, stroke, opacity, box-shadow, transform, filter, -webkit-text-decoration-color, -webkit-backdrop-filter;transition-property:color, background-color, border-color, text-decoration-color, fill, stroke, opacity, box-shadow, transform, filter, backdrop-filter;transition-property:color, background-color, border-color, text-decoration-color, fill, stroke, opacity, box-shadow, transform, filter, backdrop-filter, -webkit-text-decoration-color, -webkit-backdrop-filter;transition-timing-function:cubic-bezier(0.4, 0, 0.2, 1);transition-duration:150ms}.selection\:bg-orange-200 *::selection{--tw-bg-opacity:1;background-color:rgb(254 215 170 / var(--tw-bg-opacity, 1))}.selection\:text-orange-950 *::selection{--tw-text-opacity:1;color:rgb(67 20 7 / var(--tw-text-opacity, 1))}.selection\:bg-orange-200::selection{--tw-bg-opacity:1;background-color:rgb(254 215 170 / var(--tw-bg-opacity, 1))}.selection\:text-orange-950::selection{--tw-text-opacity:1;color:rgb(67 20 7 / var(--tw-text-opacity, 1))}.last\:border-b-0:last-child{border-bottom-width:0px}.hover\:border-orange-300:hover{--tw-border-opacity:1;border-color:rgb(253 186 116 / var(--tw-border-opacity, 1))}.hover\:border-orange-400:hover{--tw-border-opacity:1;border-color:rgb(251 146 60 / var(--tw-border-opacity, 1))}.hover\:bg-orange-50:hover{--tw-bg-opacity:1;background-color:rgb(255 247 237 / var(--tw-bg-opacity, 1))}.hover\:bg-orange-700:hover{--tw-bg-opacity:1;background-color:rgb(194 65 12 / var(--tw-bg-opacity, 1))}.hover\:bg-rose-100:hover{--tw-bg-opacity:1;background-color:rgb(255 228 230 / var(--tw-bg-opacity, 1))}.hover\:bg-slate-800:hover{--tw-bg-opacity:1;background-color:rgb(30 41 59 / var(--tw-bg-opacity, 1))}.hover\:bg-indigo-50:hover{--tw-bg-opacity:1;background-color:rgb(238 242 255 / var(--tw-bg-opacity, 1))}.hover\:bg-orange-100:hover{--tw-bg-opacity:1;background-color:rgb(255 237 213 / var(--tw-bg-opacity, 1))}.hover\:bg-orange-50\/50:hover{background-color:rgb(255 247 237 / 0.5)}.hover\:from-indigo-700:hover{--tw-gradient-from:#4338ca var(--tw-gradient-from-position);--tw-gradient-to:rgb(67 56 202 / 0) var(--tw-gradient-to-position);--tw-gradient-stops:var(--tw-gradient-from), var(--tw-gradient-to)}.hover\:from-orange-700:hover{--tw-gradient-from:#c2410c var(--tw-gradient-from-position);--tw-gradient-to:rgb(194 65 12 / 0) var(--tw-gradient-to-position);--tw-gradient-stops:var(--tw-gradient-from), var(--tw-gradient-to)}.hover\:to-amber-600:hover{--tw-gradient-to:#d97706 var(--tw-gradient-to-position)}.hover\:to-purple-700:hover{--tw-gradient-to:#7e22ce var(--tw-gradient-to-position)}.hover\:text-orange-700:hover{--tw-text-opacity:1;color:rgb(194 65 12 / var(--tw-text-opacity, 1))}.hover\:shadow-lg:hover{--tw-shadow:0 10px 15px -3px rgb(0 0 0 / 0.1), 0 4px 6px -4px rgb(0 0 0 / 0.1);--tw-shadow-colored:0 10px 15px -3px var(--tw-shadow-color), 0 4px 6px -4px var(--tw-shadow-color);box-shadow:var(--tw-ring-offset-shadow, 0 0 #0000), var(--tw-ring-shadow, 0 0 #0000), var(--tw-shadow)}.focus\:border-orange-500:focus{--tw-border-opacity:1;border-color:rgb(249 115 22 / var(--tw-border-opacity, 1))}.focus\:ring-4:focus{--tw-ring-offset-shadow:var(--tw-ring-inset) 0 0 0 var(--tw-ring-offset-width) var(--tw-ring-offset-color);--tw-ring-shadow:var(--tw-ring-inset) 0 0 0 calc(4px + var(--tw-ring-offset-width)) var(--tw-ring-color);box-shadow:var(--tw-ring-offset-shadow), var(--tw-ring-shadow), var(--tw-shadow, 0 0 #0000)}.focus\:ring-orange-500\/15:focus{--tw-ring-color:rgb(249 115 22 / 0.15)}.active\:scale-95:active{--tw-scale-x:.95;--tw-scale-y:.95;transform:translate(var(--tw-translate-x), var(--tw-translate-y)) rotate(var(--tw-rotate)) skewX(var(--tw-skew-x)) skewY(var(--tw-skew-y)) scaleX(var(--tw-scale-x)) scaleY(var(--tw-scale-y))}.active\:scale-\[0\.99\]:active{--tw-scale-x:0.99;--tw-scale-y:0.99;transform:translate(var(--tw-translate-x), var(--tw-translate-y)) rotate(var(--tw-rotate)) skewX(var(--tw-skew-x)) skewY(var(--tw-skew-y)) scaleX(var(--tw-scale-x)) scaleY(var(--tw-scale-y))}@media (min-width: 640px){.sm\:mb-8{margin-bottom:2rem}.sm\:grid-cols-2{grid-template-columns:repeat(2, minmax(0, 1fr))}.sm\:flex-row{flex-direction:row}.sm\:flex-col{flex-direction:column}.sm\:items-center{align-items:center}.sm\:justify-between{justify-content:space-between}.sm\:gap-3{gap:0.75rem}.sm\:p-5{padding:1.25rem}.sm\:p-6{padding:1.5rem}.sm\:p-7{padding:1.75rem}.sm\:p-8{padding:2rem}.sm\:px-6{padding-left:1.5rem;padding-right:1.5rem}.sm\:py-10{padding-top:2.5rem;padding-bottom:2.5rem}.sm\:text-2xl{font-size:1.5rem;line-height:2rem}.sm\:text-3xl{font-size:1.875rem;line-height:2.25rem}.sm\:text-4xl{font-size:2.25rem;line-height:2.5rem}.sm\:text-base{font-size:1rem;line-height:1.5rem}.sm\:text-lg{font-size:1.125rem;line-height:1.75rem}.sm\:text-sm{font-size:0.875rem;line-height:1.25rem}.sm\:text-xl{font-size:1.25rem;line-height:1.75rem}}@media (min-width: 768px){.md\:flex-row{flex-direction:row}.md\:items-center{align-items:center}.md\:justify-between{justify-content:space-between}}@media (min-width: 1024px){.lg\:col-span-4{grid-column:span 4 / span 4}.lg\:col-span-5{grid-column:span 5 / span 5}.lg\:col-span-7{grid-column:span 7 / span 7}.lg\:col-span-8{grid-column:span 8 / span 8}.lg\:grid-cols-12{grid-template-columns:repeat(12, minmax(0, 1fr))}.lg\:flex-row{flex-direction:row}.lg\:items-center{align-items:center}.lg\:justify-between{justify-content:space-between}.lg\:px-8{padding-left:2rem;padding-right:2rem}.lg\:text-5xl{font-size:3rem;line-height:1}}</style></head>
+<body class="bg-cream-100 text-slate-800 font-sans antialiased min-h-screen selection:bg-orange-200 selection:text-orange-950">
+  <!-- Decorative subtle paw background -->
+  <div class="fixed inset-0 pointer-events-none overflow-hidden opacity-30 select-none z-0" aria-hidden="true">
+    <div class="absolute top-12 left-6 text-4xl rotate-[-18deg]">🐾</div>
+    <div class="absolute top-36 right-10 text-5xl rotate-[16deg]">🧶</div>
+    <div class="absolute bottom-28 left-12 text-5xl rotate-[12deg]">🐟</div>
+    <div class="absolute bottom-14 right-8 text-4xl rotate-[-22deg]">🐾</div>
+  </div>
+
+  <div class="relative z-10 max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-10">
+    <!-- Header -->
+    <header class="bg-cream-50 border border-orange-200/80 rounded-3xl p-5 sm:p-8 shadow-soft mb-6 sm:mb-8">
+      <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-5">
+        <div class="space-y-2">
+          <div class="inline-flex items-center gap-2 bg-orange-100 text-orange-800 text-xs sm:text-sm font-semibold px-3.5 py-1.5 rounded-full border border-orange-200">
+            <span>🐱</span>
+            <span>Laboratorio Real de Lógica Proposicional</span>
+            <span>🐾</span>
+          </div>
+          <h1 class="text-3xl sm:text-4xl lg:text-5xl font-extrabold tracking-tight text-slate-900 flex items-center gap-3">
+            <span class="animate-float-slow inline-block">🐈</span>
+            <span>Lógica <span class="text-orange-600">Gatuna</span></span>
+          </h1>
+          <p class="text-slate-600 text-sm sm:text-base max-w-2xl leading-relaxed">
+            Escribe una expresión con <strong class="text-slate-800">P, Q, R</strong> y conectores (<strong>¬, ∧, ∨, →, ↔</strong>). Cada parte tiene su emoji gatuno y verás su tabla de verdad en segundos.
+          </p>
+        </div>
+
+        <!-- Quick Legend Pills & Standalone HTML Download -->
+        <div class="space-y-3 shrink-0">
+          <div class="bg-white/90 border border-orange-100 rounded-2xl p-4 shadow-card">
+            <p class="text-xs font-bold uppercase tracking-wider text-slate-400 mb-2.5">Valores de Verdad</p>
+            <div class="flex sm:flex-col gap-2.5 text-sm font-semibold">
+              <div class="flex items-center gap-2 bg-emerald-50 text-emerald-800 border border-emerald-200 px-3 py-1.5 rounded-xl">
+                <span class="text-base">😻</span>
+                <span>V = Verdadero (¡Miau-sí!)</span>
+              </div>
+              <div class="flex items-center gap-2 bg-rose-50 text-rose-800 border border-rose-200 px-3 py-1.5 rounded-xl">
+                <span class="text-base">😿</span>
+                <span>F = Falso (¡Hisss-no!)</span>
+              </div>
+            </div>
+          </div>
+
+          <button type="button" id="download-html-btn" class="w-full inline-flex items-center justify-center gap-2 bg-slate-900 hover:bg-slate-800 active:scale-[0.99] text-white font-bold text-xs sm:text-sm px-4 py-2.5 rounded-2xl shadow-xs transition cursor-pointer" title="Descargar archivo HTML listo para subir y compartir en Google Drive">
+            <span>📥</span>
+            <span>Descargar .HTML para Drive</span>
+          </button>
+          <p id="download-status-msg" class="hidden text-[11px] font-semibold text-emerald-800 bg-emerald-50 border border-emerald-200 rounded-xl px-3 py-1.5 text-center">
+            ¡Listo! Se descargó <strong>logica-gatuna.html</strong> para subir a Drive. 🐾
+          </p>
+        </div>
+      </div>
+
+      <!-- Mode Switcher Bar -->
+      <div class="mt-6 pt-5 border-t border-orange-200/70 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+        <div class="inline-flex bg-orange-100/80 p-1.5 rounded-2xl border border-orange-200/90 self-start" role="tablist" aria-label="Modos de la aplicación">
+          <button type="button" id="tab-lab" role="tab" aria-selected="true" class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl text-xs sm:text-sm font-extrabold transition cursor-pointer bg-white text-orange-700 shadow-xs">
+            <span>🔬</span>
+            <span>Laboratorio Libre</span>
+          </button>
+          <button type="button" id="tab-practice" role="tab" aria-selected="false" class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl text-xs sm:text-sm font-extrabold transition cursor-pointer text-slate-700 hover:text-orange-700">
+            <span>🏆</span>
+            <span>Modo Práctica y Puntuación</span>
+          </button>
+        </div>
+
+        <div id="header-score-pill" class="inline-flex items-center gap-2 bg-white border border-orange-200 px-3.5 py-2 rounded-2xl text-xs sm:text-sm font-bold text-slate-700 shadow-xs">
+          <span>🐱</span>
+          <span>Rango:</span>
+          <span id="header-rank-badge" class="text-orange-700 font-extrabold">Gatito Curioso 🐱</span>
+          <span class="text-slate-300">•</span>
+          <span id="header-points-text" class="text-indigo-700 font-extrabold">0 pts</span>
+        </div>
+      </div>
+    </header>
+
+    <!-- ===================================================================== -->
+    <!-- MODO 1: LABORATORIO LIBRE                                             -->
+    <!-- ===================================================================== -->
+    <div id="lab-mode-container" class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+      <!-- Left Column: Dictionary & Examples (5 cols on lg) -->
+      <section class="lg:col-span-5 space-y-6">
+        <!-- Variables Dictionary Card -->
+        <div class="bg-cream-50 border border-orange-200/80 rounded-3xl p-5 sm:p-6 shadow-card">
+          <div class="flex items-center justify-between mb-4">
+            <h2 class="text-lg sm:text-xl font-bold text-slate-900 flex items-center gap-2">
+              <span>📚</span>
+              <span>Guía Rápida de Michis</span>
+            </h2>
+            <span class="text-xs font-medium bg-indigo-50 text-indigo-700 px-2.5 py-1 rounded-full border border-indigo-200">
+              A–Z admitidas
+            </span>
+          </div>
+          <p class="text-xs sm:text-sm text-slate-600 mb-4">
+            Cada letra representa una acción del michi y usa su propio emoji. ¡También puedes escribir cualquier letra de la A a la Z!
+          </p>
+
+          <div id="variables-dictionary" class="space-y-2.5">
+            <div class="flex items-center justify-between gap-3 bg-white border border-orange-100 rounded-2xl px-3.5 py-2.5 shadow-2xs">
+              <div class="flex items-center gap-2.5 min-w-0">
+                <span class="text-xl shrink-0">😴💤</span>
+                <div class="min-w-0">
+                  <p class="text-xs sm:text-sm font-bold text-slate-900 truncate">El michi duerme</p>
+                  <p class="text-[11px] text-slate-500 truncate">Si es falso: no duerme 🥱👀</p>
+                </div>
+              </div>
+              <span class="text-xs font-extrabold bg-orange-100 text-orange-800 border border-orange-200 px-2.5 py-1 rounded-xl shrink-0">
+                P
+              </span>
+            </div>
+          
+            <div class="flex items-center justify-between gap-3 bg-white border border-orange-100 rounded-2xl px-3.5 py-2.5 shadow-2xs">
+              <div class="flex items-center gap-2.5 min-w-0">
+                <span class="text-xl shrink-0">🧶🐾</span>
+                <div class="min-w-0">
+                  <p class="text-xs sm:text-sm font-bold text-slate-900 truncate">El michi juega con su ovillo</p>
+                  <p class="text-[11px] text-slate-500 truncate">Si es falso: no juega con el ovillo 😿🧶</p>
+                </div>
+              </div>
+              <span class="text-xs font-extrabold bg-orange-100 text-orange-800 border border-orange-200 px-2.5 py-1 rounded-xl shrink-0">
+                Q
+              </span>
+            </div>
+          
+            <div class="flex items-center justify-between gap-3 bg-white border border-orange-100 rounded-2xl px-3.5 py-2.5 shadow-2xs">
+              <div class="flex items-center gap-2.5 min-w-0">
+                <span class="text-xl shrink-0">🐭🎯</span>
+                <div class="min-w-0">
+                  <p class="text-xs sm:text-sm font-bold text-slate-900 truncate">El michi caza un ratón</p>
+                  <p class="text-[11px] text-slate-500 truncate">Si es falso: no caza ningún ratón 🐭💨</p>
+                </div>
+              </div>
+              <span class="text-xs font-extrabold bg-orange-100 text-orange-800 border border-orange-200 px-2.5 py-1 rounded-xl shrink-0">
+                R
+              </span>
+            </div>
+          
+            <div class="flex items-center justify-between gap-3 bg-white border border-orange-100 rounded-2xl px-3.5 py-2.5 shadow-2xs">
+              <div class="flex items-center gap-2.5 min-w-0">
+                <span class="text-xl shrink-0">🥛😻</span>
+                <div class="min-w-0">
+                  <p class="text-xs sm:text-sm font-bold text-slate-900 truncate">El michi toma leche</p>
+                  <p class="text-[11px] text-slate-500 truncate">Si es falso: no toma leche 🥛😿</p>
+                </div>
+              </div>
+              <span class="text-xs font-extrabold bg-orange-100 text-orange-800 border border-orange-200 px-2.5 py-1 rounded-xl shrink-0">
+                S
+              </span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Connectors Card -->
+        <div class="bg-cream-50 border border-orange-200/80 rounded-3xl p-5 sm:p-6 shadow-card">
+          <h2 class="text-lg sm:text-xl font-bold text-slate-900 flex items-center gap-2 mb-3">
+            <span>🔗</span>
+            <span>Conectores con su Emoji</span>
+          </h2>
+          <p class="text-xs sm:text-sm text-slate-600 mb-4">
+            Orden de lectura: primero <span class="font-semibold text-slate-800">NO (¬)</span>, luego <span class="font-semibold text-slate-800">Y (∧)</span>, <span class="font-semibold text-slate-800">O (∨)</span>, <span class="font-semibold text-slate-800">ENTONCES (→)</span> y al final <span class="font-semibold text-slate-800">SI Y SOLO SI (↔)</span>.
+          </p>
+          <div id="connectors-reference" class="space-y-2 text-sm">
+          <div class="bg-white border border-orange-100 rounded-2xl p-3 space-y-1 shadow-2xs">
+            <div class="flex items-center justify-between gap-2">
+              <span class="font-extrabold text-slate-900 flex items-center gap-1.5">
+                <span>🚫😿</span>
+                <span>Negación (¬)</span>
+              </span>
+              <span class="text-[11px] font-bold bg-indigo-50 text-indigo-800 border border-indigo-200 px-2 py-0.5 rounded-lg">
+                NO
+              </span>
+            </div>
+            <p class="text-xs text-slate-600 leading-relaxed">Cambia lo contrario: lo que pasa (😻) pasa a no pasar (😿) y viceversa.</p>
+          </div>
+        
+          <div class="bg-white border border-orange-100 rounded-2xl p-3 space-y-1 shadow-2xs">
+            <div class="flex items-center justify-between gap-2">
+              <span class="font-extrabold text-slate-900 flex items-center gap-1.5">
+                <span>🤝🐾</span>
+                <span>Conjunción (∧)</span>
+              </span>
+              <span class="text-[11px] font-bold bg-indigo-50 text-indigo-800 border border-indigo-200 px-2 py-0.5 rounded-lg">
+                Y
+              </span>
+            </div>
+            <p class="text-xs text-slate-600 leading-relaxed">Es Verdadero (😻) solo cuando se cumplen las dos cosas a la vez.</p>
+          </div>
+        
+          <div class="bg-white border border-orange-100 rounded-2xl p-3 space-y-1 shadow-2xs">
+            <div class="flex items-center justify-between gap-2">
+              <span class="font-extrabold text-slate-900 flex items-center gap-1.5">
+                <span>🔀🐟</span>
+                <span>Disyunción (∨)</span>
+              </span>
+              <span class="text-[11px] font-bold bg-indigo-50 text-indigo-800 border border-indigo-200 px-2 py-0.5 rounded-lg">
+                O
+              </span>
+            </div>
+            <p class="text-xs text-slate-600 leading-relaxed">Es Verdadero (😻) si ocurre al menos una de las dos cosas.</p>
+          </div>
+        
+          <div class="bg-white border border-orange-100 rounded-2xl p-3 space-y-1 shadow-2xs">
+            <div class="flex items-center justify-between gap-2">
+              <span class="font-extrabold text-slate-900 flex items-center gap-1.5">
+                <span>➡️💨</span>
+                <span>Condicional (→)</span>
+              </span>
+              <span class="text-[11px] font-bold bg-indigo-50 text-indigo-800 border border-indigo-200 px-2 py-0.5 rounded-lg">
+                SI... ENTONCES
+              </span>
+            </div>
+            <p class="text-xs text-slate-600 leading-relaxed">Solo es Falso (😿) si pasa lo primero (😻) y no pasa lo segundo (😿).</p>
+          </div>
+        
+          <div class="bg-white border border-orange-100 rounded-2xl p-3 space-y-1 shadow-2xs">
+            <div class="flex items-center justify-between gap-2">
+              <span class="font-extrabold text-slate-900 flex items-center gap-1.5">
+                <span>⚖️💞</span>
+                <span>Bicondicional (↔)</span>
+              </span>
+              <span class="text-[11px] font-bold bg-indigo-50 text-indigo-800 border border-indigo-200 px-2 py-0.5 rounded-lg">
+                SI Y SOLO SI
+              </span>
+            </div>
+            <p class="text-xs text-slate-600 leading-relaxed">Es Verdadero (😻) cuando ambas partes tienen el mismo valor (ambas V o ambas F).</p>
+          </div>
+        </div>
+        </div>
+
+        <!-- Preset Stories Card -->
+        <div class="bg-cream-50 border border-orange-200/80 rounded-3xl p-5 sm:p-6 shadow-card">
+          <h2 class="text-lg sm:text-xl font-bold text-slate-900 flex items-center gap-2 mb-2">
+            <span>🎭</span>
+            <span>Historias Listas para Probar</span>
+          </h2>
+          <p class="text-xs sm:text-sm text-slate-600 mb-4">
+            Toca cualquier historia para cargarla y evaluar su tabla de verdad al instante:
+          </p>
+          <div id="presets-container" class="space-y-2.5">
+          <button type="button" data-preset-expr="(P ∧ Q) → (R ∨ ¬P)" class="preset-story-btn w-full text-left bg-white hover:bg-orange-50 active:scale-[0.99] border border-orange-200 hover:border-orange-400 rounded-2xl p-3.5 transition cursor-pointer shadow-2xs space-y-1">
+            <div class="flex items-center justify-between gap-2">
+              <span class="font-extrabold text-xs sm:text-sm text-slate-900">Aventura de Siesta, Ovillo y Ratón</span>
+              <span class="text-[11px] font-bold bg-amber-100 text-amber-900 px-2 py-0.5 rounded-full shrink-0">Contingencia 🎲😺</span>
+            </div>
+            <p class="text-xs font-mono font-semibold text-indigo-800">(P ∧ Q) → (R ∨ ¬P)</p>
+            <p class="text-xs text-slate-600 leading-snug">¿Qué pasa si el michi duerme y juega con su ovillo a la vez?</p>
+          </button>
+        
+          <button type="button" data-preset-expr="P ∨ ¬P" class="preset-story-btn w-full text-left bg-white hover:bg-orange-50 active:scale-[0.99] border border-orange-200 hover:border-orange-400 rounded-2xl p-3.5 transition cursor-pointer shadow-2xs space-y-1">
+            <div class="flex items-center justify-between gap-2">
+              <span class="font-extrabold text-xs sm:text-sm text-slate-900">Ley Suprema del Michi (Tautología)</span>
+              <span class="text-[11px] font-bold bg-amber-100 text-amber-900 px-2 py-0.5 rounded-full shrink-0">Tautología 👑😻</span>
+            </div>
+            <p class="text-xs font-mono font-semibold text-indigo-800">P ∨ ¬P</p>
+            <p class="text-xs text-slate-600 leading-snug">El michi duerme o no duerme: ¡siempre verdadero en cualquier universo gatuno!</p>
+          </button>
+        
+          <button type="button" data-preset-expr="Q ∧ ¬Q" class="preset-story-btn w-full text-left bg-white hover:bg-orange-50 active:scale-[0.99] border border-orange-200 hover:border-orange-400 rounded-2xl p-3.5 transition cursor-pointer shadow-2xs space-y-1">
+            <div class="flex items-center justify-between gap-2">
+              <span class="font-extrabold text-xs sm:text-sm text-slate-900">Paradoja Imposible del Michi (Contradicción)</span>
+              <span class="text-[11px] font-bold bg-amber-100 text-amber-900 px-2 py-0.5 rounded-full shrink-0">Contradicción 🙀💣</span>
+            </div>
+            <p class="text-xs font-mono font-semibold text-indigo-800">Q ∧ ¬Q</p>
+            <p class="text-xs text-slate-600 leading-snug">Jugar con el ovillo y no jugar con el ovillo al mismo tiempo: ¡nunca se cumple!</p>
+          </button>
+        
+          <button type="button" data-preset-expr="(P → S) ↔ (¬S → ¬P)" class="preset-story-btn w-full text-left bg-white hover:bg-orange-50 active:scale-[0.99] border border-orange-200 hover:border-orange-400 rounded-2xl p-3.5 transition cursor-pointer shadow-2xs space-y-1">
+            <div class="flex items-center justify-between gap-2">
+              <span class="font-extrabold text-xs sm:text-sm text-slate-900">Premio de Leche y Siesta</span>
+              <span class="text-[11px] font-bold bg-amber-100 text-amber-900 px-2 py-0.5 rounded-full shrink-0">Tautología 👑😻</span>
+            </div>
+            <p class="text-xs font-mono font-semibold text-indigo-800">(P → S) ↔ (¬S → ¬P)</p>
+            <p class="text-xs text-slate-600 leading-snug">Equivalencia lógica clásica (contrapositiva) con siesta 😴 y leche 🥛.</p>
+          </button>
+        </div>
+        </div>
+      </section>
+
+      <!-- Right Column: Interactive Evaluator & Truth Table (7 cols on lg) -->
+      <section class="lg:col-span-7 space-y-6">
+        <!-- Input & Keypad Card -->
+        <div class="bg-cream-50 border border-orange-200/80 rounded-3xl p-5 sm:p-6 shadow-soft">
+          <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+            <label for="logic-input" class="text-lg sm:text-xl font-bold text-slate-900 flex items-center gap-2">
+              <span>✍️</span>
+              <span>Escribe tu Expresión Lógica</span>
+            </label>
+            <button type="button" id="clear-btn" class="inline-flex items-center gap-1.5 text-xs sm:text-sm font-semibold text-rose-700 bg-rose-50 hover:bg-rose-100 active:scale-95 border border-rose-200 px-3 py-1.5 rounded-xl transition cursor-pointer">
+              <span>🧹</span>
+              <span>Limpiar</span>
+            </button>
+          </div>
+
+          <!-- Input Field -->
+          <div class="relative mb-4">
+            <input type="text" id="logic-input" spellcheck="false" autocomplete="off" placeholder="Ej: (P ∧ Q) → (R ∨ ¬P) o 'SI P Y Q ENTONCES R O NO P'" class="w-full bg-white text-slate-900 placeholder-slate-400 font-medium text-base sm:text-lg px-4 py-3.5 pr-12 rounded-2xl border-2 border-orange-200 focus:border-orange-500 focus:ring-4 focus:ring-orange-500/15 outline-none transition">
+            <span class="absolute right-3.5 top-1/2 -translate-y-1/2 text-xl pointer-events-none" aria-hidden="true">🐱</span>
+          </div>
+
+          <!-- Interactive Keypad for Variables -->
+          <div class="mb-3">
+            <p class="text-xs font-bold uppercase tracking-wider text-slate-500 mb-2 flex items-center gap-1.5">
+              <span>🐾</span>
+              <span>Insertar Variables de Michis</span>
+            </p>
+            <div class="flex flex-wrap gap-2" id="var-keypad">
+            <button type="button" data-insert="P" class="keypad-insert-btn inline-flex items-center gap-1.5 bg-white hover:bg-orange-100 active:scale-95 border border-orange-200 text-slate-900 font-extrabold text-xs sm:text-sm px-3 py-2 rounded-xl transition cursor-pointer shadow-2xs" title="El michi duerme">
+              <span>😴💤</span>
+              <span>P</span>
+            </button>
+          
+            <button type="button" data-insert="Q" class="keypad-insert-btn inline-flex items-center gap-1.5 bg-white hover:bg-orange-100 active:scale-95 border border-orange-200 text-slate-900 font-extrabold text-xs sm:text-sm px-3 py-2 rounded-xl transition cursor-pointer shadow-2xs" title="El michi juega con su ovillo">
+              <span>🧶🐾</span>
+              <span>Q</span>
+            </button>
+          
+            <button type="button" data-insert="R" class="keypad-insert-btn inline-flex items-center gap-1.5 bg-white hover:bg-orange-100 active:scale-95 border border-orange-200 text-slate-900 font-extrabold text-xs sm:text-sm px-3 py-2 rounded-xl transition cursor-pointer shadow-2xs" title="El michi caza un ratón">
+              <span>🐭🎯</span>
+              <span>R</span>
+            </button>
+          
+            <button type="button" data-insert="S" class="keypad-insert-btn inline-flex items-center gap-1.5 bg-white hover:bg-orange-100 active:scale-95 border border-orange-200 text-slate-900 font-extrabold text-xs sm:text-sm px-3 py-2 rounded-xl transition cursor-pointer shadow-2xs" title="El michi toma leche">
+              <span>🥛😻</span>
+              <span>S</span>
+            </button>
+          </div>
+          </div>
+
+          <!-- Interactive Keypad for Connectors & Parentheses -->
+          <div class="mb-5">
+            <p class="text-xs font-bold uppercase tracking-wider text-slate-500 mb-2 flex items-center gap-1.5">
+              <span>🧩</span>
+              <span>Insertar Conectores y Paréntesis</span>
+            </p>
+            <div class="flex flex-wrap gap-2" id="op-keypad">
+          <button type="button" data-insert="¬" class="keypad-insert-btn inline-flex items-center gap-1 bg-white hover:bg-indigo-50 active:scale-95 border border-indigo-200 text-indigo-950 font-bold text-xs sm:text-sm px-3 py-2 rounded-xl transition cursor-pointer shadow-2xs">
+            <span>🚫😿 ¬ (NO)</span>
+          </button>
+        
+          <button type="button" data-insert=" ∧ " class="keypad-insert-btn inline-flex items-center gap-1 bg-white hover:bg-indigo-50 active:scale-95 border border-indigo-200 text-indigo-950 font-bold text-xs sm:text-sm px-3 py-2 rounded-xl transition cursor-pointer shadow-2xs">
+            <span>🤝🐾 ∧ (Y)</span>
+          </button>
+        
+          <button type="button" data-insert=" ∨ " class="keypad-insert-btn inline-flex items-center gap-1 bg-white hover:bg-indigo-50 active:scale-95 border border-indigo-200 text-indigo-950 font-bold text-xs sm:text-sm px-3 py-2 rounded-xl transition cursor-pointer shadow-2xs">
+            <span>🔀🐟 ∨ (O)</span>
+          </button>
+        
+          <button type="button" data-insert=" → " class="keypad-insert-btn inline-flex items-center gap-1 bg-white hover:bg-indigo-50 active:scale-95 border border-indigo-200 text-indigo-950 font-bold text-xs sm:text-sm px-3 py-2 rounded-xl transition cursor-pointer shadow-2xs">
+            <span>➡️💨 → (ENTONCES)</span>
+          </button>
+        
+          <button type="button" data-insert=" ↔ " class="keypad-insert-btn inline-flex items-center gap-1 bg-white hover:bg-indigo-50 active:scale-95 border border-indigo-200 text-indigo-950 font-bold text-xs sm:text-sm px-3 py-2 rounded-xl transition cursor-pointer shadow-2xs">
+            <span>⚖️💞 ↔ (SI Y SOLO SI)</span>
+          </button>
+        
+          <button type="button" data-insert="(" class="keypad-insert-btn inline-flex items-center gap-1 bg-white hover:bg-indigo-50 active:scale-95 border border-indigo-200 text-indigo-950 font-bold text-xs sm:text-sm px-3 py-2 rounded-xl transition cursor-pointer shadow-2xs">
+            <span>(</span>
+          </button>
+        
+          <button type="button" data-insert=")" class="keypad-insert-btn inline-flex items-center gap-1 bg-white hover:bg-indigo-50 active:scale-95 border border-indigo-200 text-indigo-950 font-bold text-xs sm:text-sm px-3 py-2 rounded-xl transition cursor-pointer shadow-2xs">
+            <span>)</span>
+          </button>
+        </div>
+          </div>
+
+          <!-- Primary Evaluate Button -->
+          <button type="button" id="evaluate-btn" class="w-full bg-gradient-to-r from-orange-600 via-orange-500 to-amber-500 hover:from-orange-700 hover:to-amber-600 active:scale-[0.99] text-white font-bold text-base sm:text-lg py-3.5 px-6 rounded-2xl shadow-md hover:shadow-lg transition flex items-center justify-center gap-2.5 cursor-pointer">
+            <span class="text-xl">🔎</span>
+            <span>Evaluar Expresión y Generar Tabla de Verdad</span>
+            <span class="text-xl">✨</span>
+          </button>
+
+          <!-- Error / Syntax Message Box (No alert() used) -->
+          <div id="error-box" class="hidden mt-4 bg-rose-50 border-2 border-rose-300 text-rose-900 rounded-2xl p-4 animate-pop-in" role="alert">
+            <div class="flex items-start gap-3">
+              <span class="text-2xl shrink-0">😿</span>
+              <div class="space-y-1">
+                <p class="font-extrabold text-sm sm:text-base text-rose-800" id="error-title">¡Miau-error de sintaxis!</p>
+                <p class="text-xs sm:text-sm leading-relaxed text-rose-900/90" id="error-detail"></p>
+                <p class="text-xs font-medium text-rose-700 pt-1" id="error-tip"></p>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Results Container (Shown when expression is valid) -->
+        <div id="results-section" class="space-y-6 animate-pop-in">
+          <!-- Normalized Expression & Story Card -->
+          <div class="bg-cream-50 border border-orange-200/80 rounded-3xl p-5 sm:p-6 shadow-card space-y-4">
+            <div class="flex items-center justify-between flex-wrap gap-2">
+              <h2 class="text-lg sm:text-xl font-bold text-slate-900 flex items-center gap-2">
+                <span>📖</span>
+                <span>Traducción Gatuna de tu Expresión</span>
+              </h2>
+              <span id="var-count-badge" class="text-xs font-bold bg-amber-100 text-amber-900 px-3 py-1 rounded-full border border-amber-200">3 variables • 8 filas</span>
+            </div>
+
+            <!-- Symbolic + Emoji Representation -->
+            <div class="bg-white border border-orange-200 rounded-2xl p-4">
+              <p class="text-xs font-bold uppercase tracking-wider text-slate-400 mb-1.5">Expresión Formal con Emojis</p>
+              <p id="formatted-expr" class="text-lg sm:text-xl font-extrabold text-indigo-950 break-words leading-relaxed">(P 😴💤 ∧ 🤝🐾 Q 🧶🐾) → ➡️💨 (R 🐭🎯 ∨ 🔀🐟 ¬ 🚫😿 P 😴💤)</p>
+            </div>
+
+            <!-- Cat Story Narrative -->
+            <div class="bg-gradient-to-br from-orange-50 to-amber-50/80 border border-orange-200/90 rounded-2xl p-4">
+              <p class="text-xs font-bold uppercase tracking-wider text-orange-700 mb-1.5 flex items-center gap-1.5">
+                <span>🐾</span>
+                <span>La Historia de los Michis</span>
+              </p>
+              <p id="cat-story-text" class="text-sm sm:text-base text-slate-800 leading-relaxed font-medium">🐱 Historia: Si el michi duerme 😴💤 🤝🐾 y el michi juega con su ovillo 🧶🐾 ➡️💨, entonces el michi caza un ratón 🐭🎯 🔀🐟 o el michi no duerme 🥱👀.</p>
+            </div>
+          </div>
+
+          <!-- Classification Card (Tautology / Contradiction / Contingency) -->
+          <div id="classification-card" class="rounded-3xl p-5 sm:p-6 shadow-card border-2 transition bg-amber-50/95 border-amber-300 text-amber-950">
+            <div class="flex flex-col sm:flex-row sm:items-center gap-4">
+              <div id="classification-icon" class="w-16 h-16 rounded-2xl flex items-center justify-center text-3xl shrink-0 shadow-sm bg-amber-200/80 text-amber-900">🎲😺</div>
+              <div class="space-y-1.5 flex-1">
+                <div class="flex flex-wrap items-center gap-2">
+                  <span class="text-xs font-bold uppercase tracking-wider px-2.5 py-0.5 rounded-full bg-white/80 text-slate-700 border border-black/10">
+                    Clasificación Lógica
+                  </span>
+                  <span id="truth-ratio-pill" class="text-xs font-bold px-2.5 py-0.5 rounded-full bg-white/80 text-slate-700 border border-black/10">7/8 filas Verdaderas</span>
+                </div>
+                <h3 id="classification-title" class="text-2xl font-extrabold">¡Es una CONTINGENCIA! 🎲😺</h3>
+                <p id="classification-explanation" class="text-sm leading-relaxed">¡Qué sorpresa gatuna! Esta proposición es VERDADERA (😻) en 7 escenarios y FALSA (😿) en 1. Su resultado depende de cómo actúen los michis en cada fila de la tabla.</p>
+              </div>
+            </div>
+          </div>
+
+          <!-- Truth Table Card -->
+          <div class="bg-cream-50 border border-orange-200/80 rounded-3xl p-5 sm:p-6 shadow-soft">
+            <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 mb-4">
+              <div>
+                <h2 class="text-lg sm:text-xl font-bold text-slate-900 flex items-center gap-2">
+                  <span>📊</span>
+                  <span>Tabla de Verdad Completa</span>
+                </h2>
+                <p class="text-xs sm:text-sm text-slate-600">
+                  Incluye cada combinación posible de los michis, subexpresiones con emojis y el resultado final.
+                </p>
+              </div>
+            </div>
+
+            <div class="table-scroll overflow-x-auto rounded-2xl border border-orange-200 bg-white">
+              <table id="truth-table" class="w-full text-left border-collapse text-sm">
+        <thead class="bg-orange-100/80 text-slate-900 border-b-2 border-orange-200">
+          <tr>
+            
+              <th scope="col" class="px-3.5 py-3 font-extrabold text-xs sm:text-sm whitespace-nowrap ">P 😴💤</th>
+            
+              <th scope="col" class="px-3.5 py-3 font-extrabold text-xs sm:text-sm whitespace-nowrap ">Q 🧶🐾</th>
+            
+              <th scope="col" class="px-3.5 py-3 font-extrabold text-xs sm:text-sm whitespace-nowrap ">R 🐭🎯</th>
+            
+              <th scope="col" class="px-3.5 py-3 font-extrabold text-xs sm:text-sm whitespace-nowrap ">P 😴💤 ∧ 🤝🐾 Q 🧶🐾</th>
+            
+              <th scope="col" class="px-3.5 py-3 font-extrabold text-xs sm:text-sm whitespace-nowrap ">¬ 🚫😿 P 😴💤</th>
+            
+              <th scope="col" class="px-3.5 py-3 font-extrabold text-xs sm:text-sm whitespace-nowrap ">R 🐭🎯 ∨ 🔀🐟 ¬ 🚫😿 P 😴💤</th>
+            
+              <th scope="col" class="px-3.5 py-3 font-extrabold text-xs sm:text-sm whitespace-nowrap ">(P 😴💤 ∧ 🤝🐾 Q 🧶🐾) → ➡️💨 (R 🐭🎯 ∨ 🔀🐟 ¬ 🚫😿 P 😴💤)</th>
+            
+              <th scope="col" class="px-3.5 py-3 font-extrabold text-xs sm:text-sm whitespace-nowrap bg-amber-200/80 text-amber-950">✨ (P 😴💤 ∧ 🤝🐾 Q 🧶🐾) → ➡️💨 (R 🐭🎯 ∨ 🔀🐟 ¬ 🚫😿 P 😴💤)</th>
+            
+          </tr>
+        </thead>
+      <tbody><tr class="border-b border-orange-100 last:border-b-0 hover:bg-orange-50/50 transition">
+              <td class="px-3.5 py-2.5 font-bold whitespace-nowrap text-emerald-800 bg-emerald-50/40">
+                😻 V
+              </td>
+            
+              <td class="px-3.5 py-2.5 font-bold whitespace-nowrap text-emerald-800 bg-emerald-50/40">
+                😻 V
+              </td>
+            
+              <td class="px-3.5 py-2.5 font-bold whitespace-nowrap text-emerald-800 bg-emerald-50/40">
+                😻 V
+              </td>
+            
+              <td class="px-3.5 py-2.5 font-semibold whitespace-nowrap text-emerald-700">
+                😻 V
+              </td>
+            
+              <td class="px-3.5 py-2.5 font-semibold whitespace-nowrap text-rose-700">
+                😿 F
+              </td>
+            
+              <td class="px-3.5 py-2.5 font-semibold whitespace-nowrap text-emerald-700">
+                😻 V
+              </td>
+            
+              <td class="px-3.5 py-2.5 font-semibold whitespace-nowrap text-emerald-700">
+                😻 V
+              </td>
+            
+            <td class="px-3.5 py-2.5 font-extrabold whitespace-nowrap border-l border-orange-200 bg-emerald-100/80 text-emerald-950">
+              😻 V
+            </td>
+          </tr><tr class="border-b border-orange-100 last:border-b-0 hover:bg-orange-50/50 transition">
+              <td class="px-3.5 py-2.5 font-bold whitespace-nowrap text-emerald-800 bg-emerald-50/40">
+                😻 V
+              </td>
+            
+              <td class="px-3.5 py-2.5 font-bold whitespace-nowrap text-emerald-800 bg-emerald-50/40">
+                😻 V
+              </td>
+            
+              <td class="px-3.5 py-2.5 font-bold whitespace-nowrap text-rose-800 bg-rose-50/40">
+                😿 F
+              </td>
+            
+              <td class="px-3.5 py-2.5 font-semibold whitespace-nowrap text-emerald-700">
+                😻 V
+              </td>
+            
+              <td class="px-3.5 py-2.5 font-semibold whitespace-nowrap text-rose-700">
+                😿 F
+              </td>
+            
+              <td class="px-3.5 py-2.5 font-semibold whitespace-nowrap text-rose-700">
+                😿 F
+              </td>
+            
+              <td class="px-3.5 py-2.5 font-semibold whitespace-nowrap text-rose-700">
+                😿 F
+              </td>
+            
+            <td class="px-3.5 py-2.5 font-extrabold whitespace-nowrap border-l border-orange-200 bg-rose-100/80 text-rose-950">
+              😿 F
+            </td>
+          </tr><tr class="border-b border-orange-100 last:border-b-0 hover:bg-orange-50/50 transition">
+              <td class="px-3.5 py-2.5 font-bold whitespace-nowrap text-emerald-800 bg-emerald-50/40">
+                😻 V
+              </td>
+            
+              <td class="px-3.5 py-2.5 font-bold whitespace-nowrap text-rose-800 bg-rose-50/40">
+                😿 F
+              </td>
+            
+              <td class="px-3.5 py-2.5 font-bold whitespace-nowrap text-emerald-800 bg-emerald-50/40">
+                😻 V
+              </td>
+            
+              <td class="px-3.5 py-2.5 font-semibold whitespace-nowrap text-rose-700">
+                😿 F
+              </td>
+            
+              <td class="px-3.5 py-2.5 font-semibold whitespace-nowrap text-rose-700">
+                😿 F
+              </td>
+            
+              <td class="px-3.5 py-2.5 font-semibold whitespace-nowrap text-emerald-700">
+                😻 V
+              </td>
+            
+              <td class="px-3.5 py-2.5 font-semibold whitespace-nowrap text-emerald-700">
+                😻 V
+              </td>
+            
+            <td class="px-3.5 py-2.5 font-extrabold whitespace-nowrap border-l border-orange-200 bg-emerald-100/80 text-emerald-950">
+              😻 V
+            </td>
+          </tr><tr class="border-b border-orange-100 last:border-b-0 hover:bg-orange-50/50 transition">
+              <td class="px-3.5 py-2.5 font-bold whitespace-nowrap text-emerald-800 bg-emerald-50/40">
+                😻 V
+              </td>
+            
+              <td class="px-3.5 py-2.5 font-bold whitespace-nowrap text-rose-800 bg-rose-50/40">
+                😿 F
+              </td>
+            
+              <td class="px-3.5 py-2.5 font-bold whitespace-nowrap text-rose-800 bg-rose-50/40">
+                😿 F
+              </td>
+            
+              <td class="px-3.5 py-2.5 font-semibold whitespace-nowrap text-rose-700">
+                😿 F
+              </td>
+            
+              <td class="px-3.5 py-2.5 font-semibold whitespace-nowrap text-rose-700">
+                😿 F
+              </td>
+            
+              <td class="px-3.5 py-2.5 font-semibold whitespace-nowrap text-rose-700">
+                😿 F
+              </td>
+            
+              <td class="px-3.5 py-2.5 font-semibold whitespace-nowrap text-emerald-700">
+                😻 V
+              </td>
+            
+            <td class="px-3.5 py-2.5 font-extrabold whitespace-nowrap border-l border-orange-200 bg-emerald-100/80 text-emerald-950">
+              😻 V
+            </td>
+          </tr><tr class="border-b border-orange-100 last:border-b-0 hover:bg-orange-50/50 transition">
+              <td class="px-3.5 py-2.5 font-bold whitespace-nowrap text-rose-800 bg-rose-50/40">
+                😿 F
+              </td>
+            
+              <td class="px-3.5 py-2.5 font-bold whitespace-nowrap text-emerald-800 bg-emerald-50/40">
+                😻 V
+              </td>
+            
+              <td class="px-3.5 py-2.5 font-bold whitespace-nowrap text-emerald-800 bg-emerald-50/40">
+                😻 V
+              </td>
+            
+              <td class="px-3.5 py-2.5 font-semibold whitespace-nowrap text-rose-700">
+                😿 F
+              </td>
+            
+              <td class="px-3.5 py-2.5 font-semibold whitespace-nowrap text-emerald-700">
+                😻 V
+              </td>
+            
+              <td class="px-3.5 py-2.5 font-semibold whitespace-nowrap text-emerald-700">
+                😻 V
+              </td>
+            
+              <td class="px-3.5 py-2.5 font-semibold whitespace-nowrap text-emerald-700">
+                😻 V
+              </td>
+            
+            <td class="px-3.5 py-2.5 font-extrabold whitespace-nowrap border-l border-orange-200 bg-emerald-100/80 text-emerald-950">
+              😻 V
+            </td>
+          </tr><tr class="border-b border-orange-100 last:border-b-0 hover:bg-orange-50/50 transition">
+              <td class="px-3.5 py-2.5 font-bold whitespace-nowrap text-rose-800 bg-rose-50/40">
+                😿 F
+              </td>
+            
+              <td class="px-3.5 py-2.5 font-bold whitespace-nowrap text-emerald-800 bg-emerald-50/40">
+                😻 V
+              </td>
+            
+              <td class="px-3.5 py-2.5 font-bold whitespace-nowrap text-rose-800 bg-rose-50/40">
+                😿 F
+              </td>
+            
+              <td class="px-3.5 py-2.5 font-semibold whitespace-nowrap text-rose-700">
+                😿 F
+              </td>
+            
+              <td class="px-3.5 py-2.5 font-semibold whitespace-nowrap text-emerald-700">
+                😻 V
+              </td>
+            
+              <td class="px-3.5 py-2.5 font-semibold whitespace-nowrap text-emerald-700">
+                😻 V
+              </td>
+            
+              <td class="px-3.5 py-2.5 font-semibold whitespace-nowrap text-emerald-700">
+                😻 V
+              </td>
+            
+            <td class="px-3.5 py-2.5 font-extrabold whitespace-nowrap border-l border-orange-200 bg-emerald-100/80 text-emerald-950">
+              😻 V
+            </td>
+          </tr><tr class="border-b border-orange-100 last:border-b-0 hover:bg-orange-50/50 transition">
+              <td class="px-3.5 py-2.5 font-bold whitespace-nowrap text-rose-800 bg-rose-50/40">
+                😿 F
+              </td>
+            
+              <td class="px-3.5 py-2.5 font-bold whitespace-nowrap text-rose-800 bg-rose-50/40">
+                😿 F
+              </td>
+            
+              <td class="px-3.5 py-2.5 font-bold whitespace-nowrap text-emerald-800 bg-emerald-50/40">
+                😻 V
+              </td>
+            
+              <td class="px-3.5 py-2.5 font-semibold whitespace-nowrap text-rose-700">
+                😿 F
+              </td>
+            
+              <td class="px-3.5 py-2.5 font-semibold whitespace-nowrap text-emerald-700">
+                😻 V
+              </td>
+            
+              <td class="px-3.5 py-2.5 font-semibold whitespace-nowrap text-emerald-700">
+                😻 V
+              </td>
+            
+              <td class="px-3.5 py-2.5 font-semibold whitespace-nowrap text-emerald-700">
+                😻 V
+              </td>
+            
+            <td class="px-3.5 py-2.5 font-extrabold whitespace-nowrap border-l border-orange-200 bg-emerald-100/80 text-emerald-950">
+              😻 V
+            </td>
+          </tr><tr class="border-b border-orange-100 last:border-b-0 hover:bg-orange-50/50 transition">
+              <td class="px-3.5 py-2.5 font-bold whitespace-nowrap text-rose-800 bg-rose-50/40">
+                😿 F
+              </td>
+            
+              <td class="px-3.5 py-2.5 font-bold whitespace-nowrap text-rose-800 bg-rose-50/40">
+                😿 F
+              </td>
+            
+              <td class="px-3.5 py-2.5 font-bold whitespace-nowrap text-rose-800 bg-rose-50/40">
+                😿 F
+              </td>
+            
+              <td class="px-3.5 py-2.5 font-semibold whitespace-nowrap text-rose-700">
+                😿 F
+              </td>
+            
+              <td class="px-3.5 py-2.5 font-semibold whitespace-nowrap text-emerald-700">
+                😻 V
+              </td>
+            
+              <td class="px-3.5 py-2.5 font-semibold whitespace-nowrap text-emerald-700">
+                😻 V
+              </td>
+            
+              <td class="px-3.5 py-2.5 font-semibold whitespace-nowrap text-emerald-700">
+                😻 V
+              </td>
+            
+            <td class="px-3.5 py-2.5 font-extrabold whitespace-nowrap border-l border-orange-200 bg-emerald-100/80 text-emerald-950">
+              😻 V
+            </td>
+          </tr></tbody></table>
+            </div>
+          </div>
+        </div>
+      </section>
+    </div>
+
+    <!-- ===================================================================== -->
+    <!-- MODO 2: PRÁCTICA Y PUNTUACIÓN                                         -->
+    <!-- ===================================================================== -->
+    <section id="practice-mode-container" class="hidden space-y-6 animate-pop-in">
+      <!-- Scoreboard & Cat Rank Banner -->
+      <div class="bg-cream-50 border border-orange-200/80 rounded-3xl p-5 sm:p-6 shadow-soft">
+        <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-5">
+          <div class="space-y-1.5">
+            <div class="inline-flex items-center gap-2 bg-amber-100 text-amber-900 text-xs font-extrabold px-3 py-1 rounded-full border border-amber-300">
+              <span>🏅</span>
+              <span>Academia Gatuna de Lógica</span>
+            </div>
+            <h2 class="text-2xl sm:text-3xl font-extrabold text-slate-900 flex items-center gap-2.5 flex-wrap">
+              <span>Rango actual:</span>
+              <span id="practice-rank-title" class="text-orange-600">Gatito Curioso 🐱</span>
+            </h2>
+            <p id="practice-rank-subtitle" class="text-xs sm:text-sm text-slate-600">Explora los desafíos gatunos y suma puntos para desbloquear nuevos rangos.</p>
+          </div>
+
+          <div class="flex flex-wrap items-center gap-2.5 sm:gap-3">
+            <div class="bg-white border border-orange-200 rounded-2xl px-4 py-2.5 text-center min-w-[100px] shadow-xs">
+              <p class="text-[11px] font-bold uppercase tracking-wider text-slate-400">Puntos</p>
+              <p id="stat-points" class="text-xl sm:text-2xl font-extrabold text-orange-600">0</p>
+            </div>
+            <div class="bg-white border border-orange-200 rounded-2xl px-4 py-2.5 text-center min-w-[100px] shadow-xs">
+              <p class="text-[11px] font-bold uppercase tracking-wider text-slate-400">Racha 🔥</p>
+              <p id="stat-streak" class="text-xl sm:text-2xl font-extrabold text-amber-600">0</p>
+            </div>
+            <div class="bg-white border border-orange-200 rounded-2xl px-4 py-2.5 text-center min-w-[100px] shadow-xs">
+              <p class="text-[11px] font-bold uppercase tracking-wider text-slate-400">Mejor Racha</p>
+              <p id="stat-best-streak" class="text-xl sm:text-2xl font-extrabold text-indigo-700">0</p>
+            </div>
+            <div class="bg-white border border-orange-200 rounded-2xl px-4 py-2.5 text-center min-w-[105px] shadow-xs">
+              <p class="text-[11px] font-bold uppercase tracking-wider text-slate-400">Aciertos</p>
+              <p id="stat-accuracy" class="text-xl sm:text-2xl font-extrabold text-emerald-700">0/0</p>
+            </div>
+            <button type="button" id="reset-score-btn" class="inline-flex items-center gap-1.5 text-xs font-bold text-rose-700 bg-rose-50 hover:bg-rose-100 active:scale-95 border border-rose-200 px-3.5 py-2.5 rounded-2xl transition cursor-pointer" title="Reiniciar puntuación y estadísticas">
+              <span>🔄</span>
+              <span>Reiniciar</span>
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Exercise Generator & Active Card -->
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+        <!-- Left: Topic Filter & Controls (4 cols) -->
+        <div class="lg:col-span-4 bg-cream-50 border border-orange-200/80 rounded-3xl p-5 sm:p-6 shadow-card space-y-5">
+          <div>
+            <h3 class="text-lg font-extrabold text-slate-900 flex items-center gap-2 mb-1">
+              <span>🎯</span>
+              <span>Tipo de Desafío</span>
+            </h3>
+            <p class="text-xs text-slate-600">
+              Elige un tema específico o mezcla todos los tipos de ejercicios gatunos.
+            </p>
+          </div>
+
+          <div id="topic-filters" class="space-y-2">
+            <button type="button" data-topic="ALL" class="topic-btn w-full text-left flex items-center justify-between px-3.5 py-2.5 rounded-2xl border-2 font-bold text-sm transition cursor-pointer bg-orange-600 text-white border-orange-600 shadow-xs">
+              <span class="flex items-center gap-2"><span>🐾</span><span>Todos los Desafíos</span></span>
+              <span class="text-xs bg-white/20 px-2 py-0.5 rounded-full">Mix</span>
+            </button>
+            <button type="button" data-topic="CLASSIFICATION" class="topic-btn w-full text-left flex items-center justify-between px-3.5 py-2.5 rounded-2xl border-2 font-bold text-sm transition cursor-pointer bg-white text-slate-800 border-orange-100 hover:border-orange-300">
+              <span class="flex items-center gap-2"><span>👑</span><span>Clasificación</span></span>
+              <span class="text-xs text-slate-500">Tau / Con / Ctg</span>
+            </button>
+            <button type="button" data-topic="SCENARIO" class="topic-btn w-full text-left flex items-center justify-between px-3.5 py-2.5 rounded-2xl border-2 font-bold text-sm transition cursor-pointer bg-white text-slate-800 border-orange-100 hover:border-orange-300">
+              <span class="flex items-center gap-2"><span>🎭</span><span>Escenarios V / F</span></span>
+              <span class="text-xs text-slate-500">Valores P, Q, R</span>
+            </button>
+            <button type="button" data-topic="TRUTH_TABLE" class="topic-btn w-full text-left flex items-center justify-between px-3.5 py-2.5 rounded-2xl border-2 font-bold text-sm transition cursor-pointer bg-white text-slate-800 border-orange-100 hover:border-orange-300">
+              <span class="flex items-center gap-2"><span>📊</span><span>Tablas de Verdad</span></span>
+              <span class="text-xs text-slate-500">Filas y Conteo</span>
+            </button>
+          </div>
+
+          <button type="button" id="new-exercise-btn" class="w-full bg-gradient-to-r from-indigo-600 to-purple-600 hover:from-indigo-700 hover:to-purple-700 active:scale-[0.99] text-white font-extrabold text-sm sm:text-base py-3 px-4 rounded-2xl shadow-md transition flex items-center justify-center gap-2 cursor-pointer">
+            <span>🎲</span>
+            <span>Nuevo ejercicio</span>
+          </button>
+
+          <div class="bg-amber-50/90 border border-amber-200 rounded-2xl p-3.5 text-xs text-amber-950 space-y-1">
+            <p class="font-extrabold flex items-center gap-1.5">
+              <span>💡</span>
+              <span>¿Cómo se calculan los puntos?</span>
+            </p>
+            <p class="leading-relaxed">
+              Cada respuesta correcta suma <strong>+100 pts</strong> más un bono de racha (<strong>+20 pts × racha actual</strong>). ¡Cero respuestas aleatorias: cada solución se verifica con el motor real de lógica proposicional!
+            </p>
+          </div>
+        </div>
+
+        <!-- Right: Active Exercise Card & Feedback (8 cols) -->
+        <div class="lg:col-span-8 bg-cream-50 border border-orange-200/80 rounded-3xl p-5 sm:p-7 shadow-soft space-y-6">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <span id="exercise-type-badge" class="inline-flex items-center gap-1.5 text-xs font-extrabold uppercase tracking-wider px-3 py-1.5 rounded-full bg-indigo-100 text-indigo-900 border border-indigo-200">
+              <span>🎭</span>
+              <span>Escenario Gatuno</span>
+            </span>
+            <span id="exercise-reward-pill" class="text-xs font-extrabold px-3 py-1.5 rounded-full bg-emerald-100 text-emerald-900 border border-emerald-200">
+              Recompensa: +100 pts
+            </span>
+          </div>
+
+          <!-- Question & Cat Story -->
+          <div class="space-y-3">
+            <h3 id="exercise-prompt" class="text-xl sm:text-2xl font-extrabold text-slate-900 leading-snug"></h3>
+            <p id="exercise-story-context" class="text-sm text-slate-600 leading-relaxed"></p>
+          </div>
+
+          <!-- Expression Display Box with Emojis -->
+          <div class="bg-white border-2 border-orange-200 rounded-2xl p-4 sm:p-5 space-y-2">
+            <p class="text-[11px] font-bold uppercase tracking-wider text-slate-400">Expresión Lógica Gatuna</p>
+            <p id="exercise-emoji-expr" class="text-xl sm:text-2xl font-extrabold text-indigo-950 break-words leading-relaxed"></p>
+            <p id="exercise-raw-expr" class="text-xs font-mono font-semibold text-slate-500"></p>
+          </div>
+
+          <!-- Scenario / Row Details Box (populated dynamically when applicable) -->
+          <div id="exercise-details-box" class="hidden bg-orange-50/80 border border-orange-200 rounded-2xl p-4">
+            <!-- Populated dynamically -->
+          </div>
+
+          <!-- Answer Options Grid -->
+          <div id="exercise-options-grid" class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <!-- Populated dynamically -->
+          </div>
+
+          <!-- Immediate Feedback Panel -->
+          <div id="exercise-feedback-box" class="hidden rounded-2xl p-4 sm:p-5 border-2 animate-pop-in space-y-3">
+            <div class="flex items-start gap-3">
+              <span id="feedback-emoji" class="text-3xl shrink-0">😻</span>
+              <div class="space-y-1 flex-1">
+                <p id="feedback-headline" class="text-base sm:text-lg font-extrabold"></p>
+                <p id="feedback-explanation" class="text-xs sm:text-sm leading-relaxed"></p>
+              </div>
+            </div>
+
+            <div class="pt-2 flex flex-wrap items-center gap-3">
+              <button type="button" id="next-exercise-btn" class="inline-flex items-center gap-2 bg-orange-600 hover:bg-orange-700 active:scale-95 text-white font-extrabold text-xs sm:text-sm px-4 py-2.5 rounded-xl shadow-xs transition cursor-pointer">
+                <span>Siguiente ejercicio</span>
+                <span>➡️🐱</span>
+              </button>
+              <button type="button" id="open-in-lab-btn" class="inline-flex items-center gap-2 bg-white hover:bg-orange-50 active:scale-95 text-slate-800 font-bold text-xs sm:text-sm px-4 py-2.5 rounded-xl border border-orange-300 transition cursor-pointer">
+                <span>📊</span>
+                <span>Ver tabla de verdad completa</span>
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Footer -->
+    <footer class="mt-10 text-center text-xs sm:text-sm text-slate-500 pb-4">
+      <p>
+        Hecho con <span class="text-rose-500">♥</span> y ronroneos para aprender lógica proposicional real • <strong>Lógica Gatuna</strong> 🐈🧶🐟
+      </p>
+    </footer>
+  </div>
+
+  <script>
+    /**
+     * =========================================================================
+     * LÓGICA GATUNA — PARSER, EVALUADOR, HISTORIA CON EMOJIS Y TABLA DE VERDAD
+     * =========================================================================
+     * Todo el motor lógico se construye de forma real y determinista:
+     * 1. Normalización de texto y tokenización (soporta símbolos y palabras en español).
+     * 2. Validación estricta de sintaxis con mensajes amigables de michis.
+     * 3. Construcción de AST (Árbol de Sintaxis Abstracta) respetando precedencia:
+     *    NOT (¬) > AND (∧) > OR (∨) > IMPLIES (→) > BICONDITIONAL (↔)
+     * 4. Generación de 2^n filas de verdad, evaluación de subexpresiones y
+     *    clasificación en Tautología, Contradicción o Contingencia.
+     */
+
+    // --- Diccionario Base de Variables Gatunas ---
+    const BASE_VARIABLES = {
+      P: { emoji: '😴💤', label: 'El michi duerme', short: 'duerme 😴💤', negated: 'no duerme 🥱👀' },
+      Q: { emoji: '🧶🐾', label: 'El michi juega con su ovillo', short: 'juega con su ovillo 🧶🐾', negated: 'no juega con el ovillo 😿🧶' },
+      R: { emoji: '🐭🎯', label: 'El michi caza un ratón', short: 'caza un ratón 🐭🎯', negated: 'no caza ningún ratón 🐭💨' },
+      S: { emoji: '🥛😻', label: 'El michi toma leche', short: 'toma leche 🥛😻', negated: 'no toma leche 🥛😿' },
+    };
+
+    // Emojis extra específicos para otras letras A-Z que el usuario escriba
+    const EXTRA_CAT_EMOJIS = [
+      '🐟🎣', '🐾🐈', '📦🙈', '🌿😸', '☀️🛋️', '🦋👀',
+      '🔔✨', '💤🛏️', '👑😼', '🍤😋', '🌙🌌', '🎾🏃'
+    ];
+
+    // Catálogo de Conectores Lógicos con emojis específicos por operación
+    const CONNECTORS_INFO = [
+      {
+        type: 'NOT',
+        symbol: '¬',
+        name: 'Negación',
+        wordLabel: 'NO',
+        emoji: '🚫😿',
+        insertText: '¬',
+        desc: 'Cambia lo contrario: lo que pasa (😻) pasa a no pasar (😿) y viceversa.',
+        storyConnector: (rightStory) => `no pasa que ${rightStory}`
+      },
+      {
+        type: 'AND',
+        symbol: '∧',
+        name: 'Conjunción',
+        wordLabel: 'Y',
+        emoji: '🤝🐾',
+        insertText: ' ∧ ',
+        desc: 'Es Verdadero (😻) solo cuando se cumplen las dos cosas a la vez.',
+        storyConnector: (leftStory, rightStory) => `${leftStory} y a la vez ${rightStory}`
+      },
+      {
+        type: 'OR',
+        symbol: '∨',
+        name: 'Disyunción',
+        wordLabel: 'O',
+        emoji: '🔀🐟',
+        insertText: ' ∨ ',
+        desc: 'Es Verdadero (😻) si ocurre al menos una de las dos cosas.',
+        storyConnector: (leftStory, rightStory) => `${leftStory} o ${rightStory}`
+      },
+      {
+        type: 'IMPLIES',
+        symbol: '→',
+        name: 'Condicional',
+        wordLabel: 'SI... ENTONCES',
+        emoji: '➡️💨',
+        insertText: ' → ',
+        desc: 'Solo es Falso (😿) si pasa lo primero (😻) y no pasa lo segundo (😿).',
+        storyConnector: (leftStory, rightStory) => `si ${leftStory}, entonces ${rightStory}`
+      },
+      {
+        type: 'BICONDITIONAL',
+        symbol: '↔',
+        name: 'Bicondicional',
+        wordLabel: 'SI Y SOLO SI',
+        emoji: '⚖️💞',
+        insertText: ' ↔ ',
+        desc: 'Es Verdadero (😻) cuando ambas partes tienen el mismo valor (ambas V o ambas F).',
+        storyConnector: (leftStory, rightStory) => `${leftStory} si y solo si ${rightStory}`
+      }
+    ];
+
+    // Ejemplos predefinidos (incluyen Contingencia, Tautología y Contradicción)
+    const PRESET_STORIES = [
+      {
+        title: 'Aventura de Siesta, Ovillo y Ratón',
+        expr: '(P ∧ Q) → (R ∨ ¬P)',
+        expectedType: 'Contingencia 🎲😺',
+        blurb: '¿Qué pasa si el michi duerme y juega con su ovillo a la vez?'
+      },
+      {
+        title: 'Ley Suprema del Michi (Tautología)',
+        expr: 'P ∨ ¬P',
+        expectedType: 'Tautología 👑😻',
+        blurb: 'El michi duerme o no duerme: ¡siempre verdadero en cualquier universo gatuno!'
+      },
+      {
+        title: 'Paradoja Imposible del Michi (Contradicción)',
+        expr: 'Q ∧ ¬Q',
+        expectedType: 'Contradicción 🙀💣',
+        blurb: 'Jugar con el ovillo y no jugar con el ovillo al mismo tiempo: ¡nunca se cumple!'
+      },
+      {
+        title: 'Premio de Leche y Siesta',
+        expr: '(P → S) ↔ (¬S → ¬P)',
+        expectedType: 'Tautología 👑😻',
+        blurb: 'Equivalencia lógica clásica (contrapositiva) con siesta 😴 y leche 🥛.'
+      }
+    ];
+
+    /**
+     * Obtiene o genera la definición gatuna de una variable proposicional (A-Z).
+     */
+    function getVariableMeta(letter) {
+      const upper = letter.toUpperCase();
+      if (BASE_VARIABLES[upper]) {
+        return { letter: upper, ...BASE_VARIABLES[upper] };
+      }
+      const code = upper.charCodeAt(0) - 65;
+      const emoji = EXTRA_CAT_EMOJIS[Math.abs(code) % EXTRA_CAT_EMOJIS.length] || '🐱🐾';
+      return {
+        letter: upper,
+        emoji,
+        label: `El michi hace ${upper}`,
+        short: `hace ${upper} ${emoji}`,
+        negated: `no hace ${upper} 🚫😿`
+      };
+    }
+
+    /**
+     * Clase de error personalizada para errores de sintaxis con mensaje amigable gatuno.
+     */
+    class SyntaxCatError extends Error {
+      constructor(title, detail, tip = 'Revisa los paréntesis, las variables (P, Q, R...) y los conectores (¬, ∧, ∨, →, ↔).') {
+        super(detail);
+        this.name = 'SyntaxCatError';
+        this.title = title;
+        this.detail = detail;
+        this.tip = tip;
+      }
+    }
+
+    /**
+     * Convierte expresiones escritas con palabras en español o atajos ASCII
+     * a tokens limpios para el parser.
+     * Soporta:
+     * - "SI Y SOLO SI" / "<->" / "<=>" / "↔"
+     * - "SI ... ENTONCES ..." / "->" / "=>" / "→"
+     * - "NO" / "~" / "!" / "¬"
+     * - "Y" / "&&" / "&" / "∧"
+     * - "O" / "||" / "|" / "∨"
+     */
+    function tokenizeExpression(rawInput) {
+      if (typeof rawInput !== 'string' || rawInput.trim().length === 0) {
+        throw new SyntaxCatError(
+          '¡Miau-vacío! La pizarra está en blanco',
+          'No escribiste ninguna proposición lógica. ¡Los michis necesitan una expresión para calcular su tabla de verdad!',
+          'Prueba escribiendo algo como: P ∧ Q o haz clic en cualquiera de las historias de ejemplo.'
+        );
+      }
+
+      // Reemplazamos símbolos compuestos primero para evitar colisiones
+      let normalized = rawInput
+        .replace(/<->|<=>|↔/g, ' ↔ ')
+        .replace(/->|=>|→/g, ' → ')
+        .replace(/&&|&|∧/g, ' ∧ ')
+        .replace(/\|\||\||∨/g, ' ∨ ')
+        .replace(/[~!¬]/g, ' ¬ ')
+        .replace(/\(|\)/g, (m) => ` ${m} `);
+
+      // Tokenizamos separando palabras, símbolos y paréntesis
+      // Mantenemos posición aproximada para diagnósticos claros
+      const rawParts = normalized.trim().split(/\s+/);
+      const tokens = [];
+
+      let i = 0;
+      while (i < rawParts.length) {
+        const part = rawParts[i];
+        const upper = part.toUpperCase();
+
+        // Detectar "SI Y SOLO SI"
+        if (
+          upper === 'SI' &&
+          rawParts[i + 1]?.toUpperCase() === 'Y' &&
+          rawParts[i + 2]?.toUpperCase() === 'SOLO' &&
+          rawParts[i + 3]?.toUpperCase() === 'SI'
+        ) {
+          tokens.push({ type: 'BICONDITIONAL', value: '↔', raw: 'SI Y SOLO SI' });
+          i += 4;
+          continue;
+        }
+
+        // Detectar "SI ... ENTONCES ..." -> convertimos "SI <cond> ENTONCES <cons>" en "(<cond>) → (<cons>)"
+        // o si aparece "ENTONCES" solo, lo tratamos como condicional
+        if (upper === 'ENTONCES') {
+          tokens.push({ type: 'IMPLIES', value: '→', raw: 'ENTONCES' });
+          i += 1;
+          continue;
+        }
+
+        if (upper === 'SI') {
+          // Buscamos si existe un "ENTONCES" más adelante en el mismo nivel de paréntesis
+          let depth = 0;
+          let entoncesIndex = -1;
+          for (let j = i + 1; j < rawParts.length; j++) {
+            if (rawParts[j] === '(') depth++;
+            else if (rawParts[j] === ')') depth--;
+            else if (depth === 0 && rawParts[j].toUpperCase() === 'ENTONCES') {
+              entoncesIndex = j;
+              break;
+            }
+          }
+
+          if (entoncesIndex !== -1) {
+            // Traducimos "SI A ENTONCES B" como "( A ) → ( B )"
+            const antecedentParts = rawParts.slice(i + 1, entoncesIndex);
+            const consequentParts = rawParts.slice(entoncesIndex + 1);
+
+            if (antecedentParts.length === 0) {
+              throw new SyntaxCatError(
+                '¡Miau-error en "SI ... ENTONCES"!',
+                'Escribiste "SI" seguido directamente de "ENTONCES" sin ninguna condición intermedia.',
+                'Ejemplo válido: SI P ENTONCES Q o (P → Q).'
+              );
+            }
+
+            tokens.push({ type: 'LPAREN', value: '(', raw: '(' });
+            for (const ap of antecedentParts) {
+              tokens.push(...convertSingleAtomToken(ap));
+            }
+            tokens.push({ type: 'RPAREN', value: ')', raw: ')' });
+            tokens.push({ type: 'IMPLIES', value: '→', raw: 'SI...ENTONCES' });
+
+            // Si hay más "ENTONCES" encadenados, dejamos que el bucle los procese naturalmente
+            const nextEntIdx = consequentParts.findIndex((p) => p.toUpperCase() === 'ENTONCES');
+            if (nextEntIdx === -1) {
+              if (consequentParts.length === 0) {
+                throw new SyntaxCatError(
+                  '¡Miau-frase incompleta!',
+                  'Escribiste "ENTONCES" pero falta la consecuencia después del conector.',
+                  'Ejemplo válido: SI P ENTONCES Q.'
+                );
+              }
+              tokens.push({ type: 'LPAREN', value: '(', raw: '(' });
+              for (const cp of consequentParts) {
+                tokens.push(...convertSingleAtomToken(cp));
+              }
+              tokens.push({ type: 'RPAREN', value: ')', raw: ')' });
+              break;
+            } else {
+              // Avanza hasta el primer elemento de consequentParts y continúa
+              i = entoncesIndex + 1;
+              continue;
+            }
+          } else {
+            throw new SyntaxCatError(
+              '¡Miau-falta "ENTONCES"!',
+              'Iniciaste una oración condicional con "SI", pero no encontramos la palabra "ENTONCES".',
+              'Usa "SI P ENTONCES Q" o el símbolo "→" (por ejemplo: P → Q).'
+            );
+          }
+        }
+
+        tokens.push(...convertSingleAtomToken(part));
+        i += 1;
+      }
+
+      return tokens;
+    }
+
+    /**
+     * Convierte un fragmento individual en uno o más tokens válidos o lanza SyntaxCatError.
+     */
+    function convertSingleAtomToken(part) {
+      const upper = part.toUpperCase();
+
+      if (part === '(') return [{ type: 'LPAREN', value: '(', raw: part }];
+      if (part === ')') return [{ type: 'RPAREN', value: ')', raw: part }];
+      if (part === '¬' || upper === 'NO') return [{ type: 'NOT', value: '¬', raw: part }];
+      if (part === '∧' || upper === 'Y') return [{ type: 'AND', value: '∧', raw: part }];
+      if (part === '∨' || upper === 'O') return [{ type: 'OR', value: '∨', raw: part }];
+      if (part === '→') return [{ type: 'IMPLIES', value: '→', raw: part }];
+      if (part === '↔') return [{ type: 'BICONDITIONAL', value: '↔', raw: part }];
+
+      // Una sola letra A-Z es una variable proposicional
+      if (/^[A-Za-z]$/.test(part)) {
+        return [{ type: 'VAR', value: upper, raw: part }];
+      }
+
+      // Si el usuario escribió varias letras juntas sin espacios, p.ej. "PQ" o "PQR",
+      // verificamos si quiso escribir variables consecutivas (inválido en lógica sin conector)
+      if (/^[A-Za-z]{2,}$/.test(part)) {
+        throw new SyntaxCatError(
+          `¡Miau-conector faltante entre "${part}"!`,
+          `Escribiste "${part}" junto sin un conector lógico entre las variables. En lógica proposicional cada variable debe ir separada por un conector (∧, ∨, →, ↔).`,
+          `Por ejemplo, escribe "${upper.split('').join(' ∧ ')}" en lugar de "${part}".`
+        );
+      }
+
+      // Cualquier otro carácter o símbolo extraño
+      throw new SyntaxCatError(
+        `¡Hisss! Símbolo o palabra no reconocida: "${part}"`,
+        `El carácter o palabra "${part}" no es una variable (A-Z), paréntesis ni conector lógico válido.`,
+        'Usa variables como P, Q, R y conectores como NO (¬), Y (∧), O (∨), SI... ENTONCES (→) o SI Y SOLO SI (↔).'
+      );
+    }
+
+    /**
+     * Parser descendente recursivo que construye el AST y valida estrictamente la sintaxis.
+     * Gramática:
+     *   expr        -> biconditional EOF
+     *   biconditional -> implies ( '↔' implies )*
+     *   implies     -> orExpr ( '→' orExpr )*
+     *   orExpr      -> andExpr ( '∨' andExpr )*
+     *   andExpr     -> unary ( '∧' unary )*
+     *   unary       -> '¬' unary | primary
+     *   primary     -> VAR | '(' biconditional ')'
+     */
+    function parseTokensToAST(tokens) {
+      if (!tokens || tokens.length === 0) {
+        throw new SyntaxCatError(
+          '¡Miau-vacío!',
+          'No se detectaron elementos lógicos válidos para analizar.'
+        );
+      }
+
+      // Validación previa de balance de paréntesis para dar mensajes muy claros
+      let balance = 0;
+      for (const t of tokens) {
+        if (t.type === 'LPAREN') balance++;
+        if (t.type === 'RPAREN') balance--;
+        if (balance < 0) {
+          throw new SyntaxCatError(
+            '¡Miau-paréntesis ")" sobrante!',
+            'Cerraste un paréntesis ")" que nunca se había abierto con "(".',
+            'Revisa que cada ")" tenga su correspondiente "(" antes.'
+          );
+        }
+      }
+      if (balance > 0) {
+        throw new SyntaxCatError(
+          '¡Miau-paréntesis "(" sin cerrar!',
+          `Abriste ${balance} paréntesis "(" y olvidaste cerrarlo${balance > 1 ? 's' : ''} con ")".`,
+          'Añade los paréntesis de cierre ")" correspondientes al final o donde agrupes tu subexpresión.'
+        );
+      }
+
+      let pos = 0;
+
+      function peek() {
+        return tokens[pos] || null;
+      }
+
+      function consume() {
+        return tokens[pos++] || null;
+      }
+
+      function isBinaryOp(tok) {
+        return tok && ['AND', 'OR', 'IMPLIES', 'BICONDITIONAL'].includes(tok.type);
+      }
+
+      function parseBiconditional() {
+        let left = parseImplies();
+        while (peek() && peek().type === 'BICONDITIONAL') {
+          const op = consume();
+          const right = parseImplies();
+          left = { kind: 'binary', op: op.type, symbol: '↔', left, right };
+        }
+        return left;
+      }
+
+      function parseImplies() {
+        let left = parseOr();
+        while (peek() && peek().type === 'IMPLIES') {
+          const op = consume();
+          const right = parseOr();
+          left = { kind: 'binary', op: op.type, symbol: '→', left, right };
+        }
+        return left;
+      }
+
+      function parseOr() {
+        let left = parseAnd();
+        while (peek() && peek().type === 'OR') {
+          const op = consume();
+          const right = parseAnd();
+          left = { kind: 'binary', op: op.type, symbol: '∨', left, right };
+        }
+        return left;
+      }
+
+      function parseAnd() {
+        let left = parseUnary();
+        while (peek() && peek().type === 'AND') {
+          const op = consume();
+          const right = parseUnary();
+          left = { kind: 'binary', op: op.type, symbol: '∧', left, right };
+        }
+        return left;
+      }
+
+      function parseUnary() {
+        const current = peek();
+        if (current && current.type === 'NOT') {
+          consume();
+          const operand = parseUnary();
+          return { kind: 'unary', op: 'NOT', symbol: '¬', operand };
+        }
+        return parsePrimary();
+      }
+
+      function parsePrimary() {
+        const current = peek();
+
+        if (!current) {
+          throw new SyntaxCatError(
+            '¡Miau-expresión cortada al final!',
+            'La expresión termina de forma incompleta (por ejemplo, justo después de un conector como Y, O, NO o →).',
+            'Asegúrate de completar la expresión con una variable (como P, Q, R) o un paréntesis.'
+          );
+        }
+
+        if (current.type === 'VAR') {
+          consume();
+          const meta = getVariableMeta(current.value);
+          return { kind: 'var', name: current.value, meta };
+        }
+
+        if (current.type === 'LPAREN') {
+          consume(); // consume '('
+          if (peek() && peek().type === 'RPAREN') {
+            throw new SyntaxCatError(
+              '¡Miau-paréntesis vacíos "()"!',
+              'Encontraste un par de paréntesis "()" sin nada adentro.',
+              'Escribe una expresión dentro de los paréntesis, por ejemplo: (P ∨ Q).'
+            );
+          }
+          const inner = parseBiconditional();
+          const closing = peek();
+          if (!closing || closing.type !== 'RPAREN') {
+            throw new SyntaxCatError(
+              '¡Miau-falta cerrar paréntesis ")"!',
+              'Se esperaba un paréntesis de cierre ")" para completar el grupo.',
+              'Verifica que todos tus grupos entre paréntesis estén bien cerrados.'
+            );
+          }
+          consume(); // consume ')'
+          return { kind: 'group', child: inner };
+        }
+
+        if (isBinaryOp(current)) {
+          throw new SyntaxCatError(
+            `¡Miau-conector "${current.raw}" mal colocado!`,
+            `El conector "${current.raw}" no puede ir al inicio de una expresión, justo después de "(" ni pegado a otro conector binario.`,
+            'Si quieres negar algo al inicio, usa NO (¬). Los conectores binarios van entre dos proposiciones: P ∧ Q.'
+          );
+        }
+
+        if (current.type === 'RPAREN') {
+          throw new SyntaxCatError(
+            '¡Miau-paréntesis ")" inesperado!',
+            'Apareció un ")" donde se esperaba una variable, una negación (¬) o un "(".',
+            'Revisa el orden de tus conectores y paréntesis.'
+          );
+        }
+
+        throw new SyntaxCatError(
+          '¡Miau-error de sintaxis!',
+          `No se pudo interpretar "${current.raw}" en la posición esperada.`
+        );
+      }
+
+      const ast = parseBiconditional();
+
+      // Si quedan tokens sin consumir, significa que faltó un conector entre dos bloques (ej. "(P) (Q)" o "P (Q)")
+      if (pos < tokens.length) {
+        const leftover = tokens[pos];
+        throw new SyntaxCatError(
+          `¡Miau-falta un conector antes de "${leftover.raw}"!`,
+          `Hay dos proposiciones o paréntesis seguidos sin un conector lógico (como Y, O, →, ↔) entre ellos.`,
+          'Une las partes con un conector, por ejemplo: (P ∧ Q) → R.'
+        );
+      }
+
+      return ast;
+    }
+
+    /**
+     * Extrae todas las variables únicas del AST ordenadas alfabéticamente.
+     */
+    function collectVariables(node, set = new Set()) {
+      if (!node) return [];
+      if (node.kind === 'var') {
+        set.add(node.name);
+      } else if (node.kind === 'unary') {
+        collectVariables(node.operand, set);
+      } else if (node.kind === 'binary') {
+        collectVariables(node.left, set);
+        collectVariables(node.right, set);
+      } else if (node.kind === 'group') {
+        collectVariables(node.child, set);
+      }
+      return Array.from(set).sort();
+    }
+
+    /**
+     * Formatea un nodo AST con emojis gatunos para mostrar en expresiones o columnas.
+     * @param {object} node
+     * @param {boolean} wrapGroup - si debe envolver en paréntesis cuando es grupo
+     */
+    function formatNodeWithEmojis(node, wrapGroup = true) {
+      if (!node) return '';
+      if (node.kind === 'var') {
+        return `${node.name} ${node.meta.emoji}`;
+      }
+      if (node.kind === 'unary') {
+        const childStr = formatNodeWithEmojis(node.operand, true);
+        return `¬ 🚫😿 ${childStr}`;
+      }
+      if (node.kind === 'binary') {
+        const leftStr = formatNodeWithEmojis(node.left, true);
+        const rightStr = formatNodeWithEmojis(node.right, true);
+        const info = CONNECTORS_INFO.find((c) => c.type === node.op);
+        const connEmoji = info ? info.emoji : '';
+        return `${leftStr} ${node.symbol} ${connEmoji} ${rightStr}`;
+      }
+      if (node.kind === 'group') {
+        const inner = formatNodeWithEmojis(node.child, false);
+        return wrapGroup ? `(${inner})` : inner;
+      }
+      return '';
+    }
+
+    /**
+     * Genera una representación limpia sin redundancia de paréntesis externos para el título.
+     */
+    function formatRootExpression(node) {
+      if (node.kind === 'group') {
+        return formatRootExpression(node.child);
+      }
+      return formatNodeWithEmojis(node, true);
+    }
+
+    /**
+     * Construye una historia narrativa en español con emojis basada en la expresión lógica.
+     */
+    function buildCatStory(node) {
+      function nodeToStory(n) {
+        if (n.kind === 'var') {
+          return `${n.meta.label.charAt(0).toLowerCase() + n.meta.label.slice(1)} ${n.meta.emoji}`;
+        }
+        if (n.kind === 'group') {
+          return nodeToStory(n.child);
+        }
+        if (n.kind === 'unary') {
+          // Si niega una variable directamente, usamos la frase negada específica
+          if (n.operand.kind === 'var') {
+            return `el michi ${n.operand.meta.negated}`;
+          }
+          if (n.operand.kind === 'group' && n.operand.child.kind === 'var') {
+            return `el michi ${n.operand.child.meta.negated}`;
+          }
+          return `no ocurre que ${nodeToStory(n.operand)} 🚫😿`;
+        }
+        if (n.kind === 'binary') {
+          const l = nodeToStory(n.left);
+          const r = nodeToStory(n.right);
+          if (n.op === 'AND') return `${l} 🤝🐾 y ${r}`;
+          if (n.op === 'OR') return `${l} 🔀🐟 o ${r}`;
+          if (n.op === 'IMPLIES') return `si ${l} ➡️💨, entonces ${r}`;
+          if (n.op === 'BICONDITIONAL') return `${l} ⚖️💞 si y solo si ${r}`;
+        }
+        return '';
+      }
+
+      const rawStory = nodeToStory(node);
+      const capitalized = rawStory.charAt(0).toUpperCase() + rawStory.slice(1);
+      return `🐱 Historia: ${capitalized}.`;
+    }
+
+    /**
+     * Evalúa un nodo AST dado un diccionario de valores { P: true, Q: false, ... }.
+     */
+    function evaluateAST(node, assignment) {
+      if (node.kind === 'var') {
+        return Boolean(assignment[node.name]);
+      }
+      if (node.kind === 'group') {
+        return evaluateAST(node.child, assignment);
+      }
+      if (node.kind === 'unary') {
+        return !evaluateAST(node.operand, assignment);
+      }
+      if (node.kind === 'binary') {
+        const a = evaluateAST(node.left, assignment);
+        const b = evaluateAST(node.right, assignment);
+        switch (node.op) {
+          case 'AND':
+            return a && b;
+          case 'OR':
+            return a || b;
+          case 'IMPLIES':
+            return !a || b;
+          case 'BICONDITIONAL':
+            return a === b;
+          default:
+            return false;
+        }
+      }
+      return false;
+    }
+
+    /**
+     * Recolecta subexpresiones significativas (no triviales de una sola variable)
+     * en orden post-orden para mostrar como columnas intermedias en la tabla de verdad.
+     */
+    function collectSubexpressions(node, list = [], seen = new Set()) {
+      if (!node) return list;
+      if (node.kind === 'group') {
+        collectSubexpressions(node.child, list, seen);
+        return list;
+      }
+      if (node.kind === 'unary') {
+        collectSubexpressions(node.operand, list, seen);
+      } else if (node.kind === 'binary') {
+        collectSubexpressions(node.left, list, seen);
+        collectSubexpressions(node.right, list, seen);
+      }
+
+      if (node.kind === 'unary' || node.kind === 'binary') {
+        const label = formatNodeWithEmojis(node, false);
+        if (!seen.has(label)) {
+          seen.add(label);
+          list.push({ label, node });
+        }
+      }
+      return list;
+    }
+
+    /**
+     * Genera todas las 2^n combinaciones de verdad para las variables dadas.
+     * Orden estándar binario descendente (V primero, F después).
+     */
+    function generateTruthCombinations(variables) {
+      const n = variables.length;
+      const totalRows = Math.pow(2, n);
+      const rows = [];
+
+      for (let i = 0; i < totalRows; i++) {
+        const assignment = {};
+        for (let bit = 0; bit < n; bit++) {
+          const varName = variables[bit];
+          // Para n=2: fila 0 -> (1,1), fila 1 -> (1,0), fila 2 -> (0,1), fila 3 -> (0,0)
+          const shift = n - 1 - bit;
+          const isTrue = ((i >> shift) & 1) === 0;
+          assignment[varName] = isTrue;
+        }
+        rows.push(assignment);
+      }
+
+      return rows;
+    }
+
+    /**
+     * Clasifica el resultado final de la tabla de verdad en:
+     * - Tautología (siempre verdadera)
+     * - Contradicción (siempre falsa)
+     * - Contingencia (mezcla de verdaderas y falsas)
+     */
+    function classifyTruthTable(finalValues) {
+      const trueCount = finalValues.filter(Boolean).length;
+      const total = finalValues.length;
+
+      if (trueCount === total) {
+        return {
+          type: 'TAUTOLOGY',
+          badge: '👑😻 Tautología',
+          title: '¡Es una TAUTOLOGÍA! 👑😻',
+          ratioText: `${trueCount}/${total} filas Verdaderas (100%)`,
+          cardClasses: 'bg-emerald-50/90 border-emerald-300 text-emerald-950',
+          iconClasses: 'bg-emerald-200/80 text-emerald-900',
+          icon: '👑😻',
+          explanation:
+            '¡Ronroneo de victoria! Esta proposición es VERDADERA (😻) en todas las combinaciones posibles. No importa qué hagan los michis (dormir, jugar o cazar), la regla lógica siempre se cumple.'
+        };
+      }
+
+      if (trueCount === 0) {
+        return {
+          type: 'CONTRADICTION',
+          badge: '🙀💣 Contradicción',
+          title: '¡Es una CONTRADICCIÓN! 🙀💣',
+          ratioText: `0/${total} filas Verdaderas (0%)`,
+          cardClasses: 'bg-rose-50/90 border-rose-300 text-rose-950',
+          iconClasses: 'bg-rose-200/80 text-rose-900',
+          icon: '🙀💣',
+          explanation:
+            '¡Cuidado con los petardos gatunos! Esta proposición es FALSA (😿) en todas las combinaciones posibles. Sus condiciones chocan entre sí y nunca pueden hacerse realidad en la historia de los gatos.'
+        };
+      }
+
+      return {
+        type: 'CONTINGENCY',
+        badge: '🎲😺 Contingencia',
+        title: '¡Es una CONTINGENCIA! 🎲😺',
+        ratioText: `${trueCount}/${total} filas Verdaderas`,
+        cardClasses: 'bg-amber-50/95 border-amber-300 text-amber-950',
+        iconClasses: 'bg-amber-200/80 text-amber-900',
+        icon: '🎲😺',
+        explanation:
+          `¡Qué sorpresa gatuna! Esta proposición es VERDADERA (😻) en ${trueCount} escenario${trueCount === 1 ? '' : 's'} y FALSA (😿) en ${total - trueCount}. Su resultado depende de cómo actúen los michis en cada fila de la tabla.`
+      };
+    }
+
+    /**
+     * Muestra el panel de error de sintaxis con mensaje amigable de michis.
+     */
+    function showSyntaxError(title, detail, tip) {
+      els.errorTitle.textContent = title;
+      els.errorDetail.textContent = detail;
+      els.errorTip.textContent = tip || 'Revisa paréntesis, variables (P, Q, R...) y conectores (¬, ∧, ∨, →, ↔).';
+      els.errorBox.classList.remove('hidden');
+      els.resultsSection.classList.add('hidden');
+    }
+
+    /**
+     * Oculta el panel de error de sintaxis.
+     */
+    function hideSyntaxError() {
+      els.errorBox.classList.add('hidden');
+    }
+
+    /**
+     * Inserta texto en la posición actual del cursor del input de lógica.
+     */
+    function insertIntoInput(snippet) {
+      const input = els.input;
+      const start = input.selectionStart ?? input.value.length;
+      const end = input.selectionEnd ?? input.value.length;
+      const current = input.value;
+      input.value = current.slice(0, start) + snippet + current.slice(end);
+      const nextPos = start + snippet.length;
+      input.focus();
+      try {
+        input.setSelectionRange(nextPos, nextPos);
+      } catch (_) {
+        // Ignorado en entornos que no soportan selección de rango
+      }
+    }
+
+    /**
+     * Renderiza las guías estáticas: diccionario de variables, conectores,
+     * historias predefinidas y teclados interactivos.
+     */
+    function renderStaticGuides() {
+      // 1. Diccionario de variables base
+      els.variablesDictionary.innerHTML = Object.keys(BASE_VARIABLES)
+        .map((letter) => {
+          const meta = getVariableMeta(letter);
+          return `
+            <div class="flex items-center justify-between gap-3 bg-white border border-orange-100 rounded-2xl px-3.5 py-2.5 shadow-2xs">
+              <div class="flex items-center gap-2.5 min-w-0">
+                <span class="text-xl shrink-0">${meta.emoji}</span>
+                <div class="min-w-0">
+                  <p class="text-xs sm:text-sm font-bold text-slate-900 truncate">${meta.label}</p>
+                  <p class="text-[11px] text-slate-500 truncate">Si es falso: ${meta.negated}</p>
+                </div>
+              </div>
+              <span class="text-xs font-extrabold bg-orange-100 text-orange-800 border border-orange-200 px-2.5 py-1 rounded-xl shrink-0">
+                ${letter}
+              </span>
+            </div>
+          `;
+        })
+        .join('');
+
+      // 2. Referencia de conectores lógicos
+      els.connectorsReference.innerHTML = CONNECTORS_INFO.map(
+        (conn) => `
+          <div class="bg-white border border-orange-100 rounded-2xl p-3 space-y-1 shadow-2xs">
+            <div class="flex items-center justify-between gap-2">
+              <span class="font-extrabold text-slate-900 flex items-center gap-1.5">
+                <span>${conn.emoji}</span>
+                <span>${conn.name} (${conn.symbol})</span>
+              </span>
+              <span class="text-[11px] font-bold bg-indigo-50 text-indigo-800 border border-indigo-200 px-2 py-0.5 rounded-lg">
+                ${conn.wordLabel}
+              </span>
+            </div>
+            <p class="text-xs text-slate-600 leading-relaxed">${conn.desc}</p>
+          </div>
+        `
+      ).join('');
+
+      // 3. Historias predefinidas
+      els.presetsContainer.innerHTML = PRESET_STORIES.map(
+        (preset) => `
+          <button
+            type="button"
+            data-preset-expr="${preset.expr.replace(/"/g, '&quot;')}"
+            class="preset-story-btn w-full text-left bg-white hover:bg-orange-50 active:scale-[0.99] border border-orange-200 hover:border-orange-400 rounded-2xl p-3.5 transition cursor-pointer shadow-2xs space-y-1"
+          >
+            <div class="flex items-center justify-between gap-2">
+              <span class="font-extrabold text-xs sm:text-sm text-slate-900">${preset.title}</span>
+              <span class="text-[11px] font-bold bg-amber-100 text-amber-900 px-2 py-0.5 rounded-full shrink-0">${preset.expectedType}</span>
+            </div>
+            <p class="text-xs font-mono font-semibold text-indigo-800">${preset.expr}</p>
+            <p class="text-xs text-slate-600 leading-snug">${preset.blurb}</p>
+          </button>
+        `
+      ).join('');
+
+      document.querySelectorAll('.preset-story-btn').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          els.input.value = btn.getAttribute('data-preset-expr') || '';
+          runEvaluation();
+        });
+      });
+
+      // 4. Teclado de variables (P, Q, R, S)
+      els.varKeypad.innerHTML = ['P', 'Q', 'R', 'S']
+        .map((v) => {
+          const meta = getVariableMeta(v);
+          return `
+            <button
+              type="button"
+              data-insert="${v}"
+              class="keypad-insert-btn inline-flex items-center gap-1.5 bg-white hover:bg-orange-100 active:scale-95 border border-orange-200 text-slate-900 font-extrabold text-xs sm:text-sm px-3 py-2 rounded-xl transition cursor-pointer shadow-2xs"
+              title="${meta.label}"
+            >
+              <span>${meta.emoji}</span>
+              <span>${v}</span>
+            </button>
+          `;
+        })
+        .join('');
+
+      // 5. Teclado de conectores y paréntesis con emojis específicos
+      const opButtons = [
+        { label: '🚫😿 ¬ (NO)', insert: '¬' },
+        { label: '🤝🐾 ∧ (Y)', insert: ' ∧ ' },
+        { label: '🔀🐟 ∨ (O)', insert: ' ∨ ' },
+        { label: '➡️💨 → (ENTONCES)', insert: ' → ' },
+        { label: '⚖️💞 ↔ (SI Y SOLO SI)', insert: ' ↔ ' },
+        { label: '(', insert: '(' },
+        { label: ')', insert: ')' },
+      ];
+
+      els.opKeypad.innerHTML = opButtons
+        .map(
+          (b) => `
+          <button
+            type="button"
+            data-insert="${b.insert}"
+            class="keypad-insert-btn inline-flex items-center gap-1 bg-white hover:bg-indigo-50 active:scale-95 border border-indigo-200 text-indigo-950 font-bold text-xs sm:text-sm px-3 py-2 rounded-xl transition cursor-pointer shadow-2xs"
+          >
+            <span>${b.label}</span>
+          </button>
+        `
+        )
+        .join('');
+
+      document.querySelectorAll('.keypad-insert-btn').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          insertIntoInput(btn.getAttribute('data-insert') || '');
+        });
+      });
+    }
+
+    /**
+     * Renderiza la tabla de verdad completa en HTML con emojis gatunos.
+     */
+    function renderTruthTable(variables, subexpressions, rootNode, combinations) {
+      const headers = [
+        ...variables.map((v) => {
+          const meta = getVariableMeta(v);
+          return `${v} ${meta.emoji}`;
+        }),
+        ...subexpressions.map((s) => s.label),
+        `✨ ${formatRootExpression(rootNode)}`,
+      ];
+
+      const theadHtml = `
+        <thead class="bg-orange-100/80 text-slate-900 border-b-2 border-orange-200">
+          <tr>
+            ${headers
+              .map(
+                (h, idx) => `
+              <th scope="col" class="px-3.5 py-3 font-extrabold text-xs sm:text-sm whitespace-nowrap ${
+                idx === headers.length - 1 ? 'bg-amber-200/80 text-amber-950' : ''
+              }">${h}</th>
+            `
+              )
+              .join('')}
+          </tr>
+        </thead>
+      `;
+
+      const tbodyRowsHtml = combinations
+        .map((assignment) => {
+          const varCells = variables.map((v) => {
+            const val = Boolean(assignment[v]);
+            return `
+              <td class="px-3.5 py-2.5 font-bold whitespace-nowrap ${
+                val ? 'text-emerald-800 bg-emerald-50/40' : 'text-rose-800 bg-rose-50/40'
+              }">
+                ${val ? '😻 V' : '😿 F'}
+              </td>
+            `;
+          });
+
+          const subCells = subexpressions.map((s) => {
+            const val = evaluateAST(s.node, assignment);
+            return `
+              <td class="px-3.5 py-2.5 font-semibold whitespace-nowrap ${
+                val ? 'text-emerald-700' : 'text-rose-700'
+              }">
+                ${val ? '😻 V' : '😿 F'}
+              </td>
+            `;
+          });
+
+          const finalVal = evaluateAST(rootNode, assignment);
+          const finalCell = `
+            <td class="px-3.5 py-2.5 font-extrabold whitespace-nowrap border-l border-orange-200 ${
+              finalVal
+                ? 'bg-emerald-100/80 text-emerald-950'
+                : 'bg-rose-100/80 text-rose-950'
+            }">
+              ${finalVal ? '😻 V' : '😿 F'}
+            </td>
+          `;
+
+          return `<tr class="border-b border-orange-100 last:border-b-0 hover:bg-orange-50/50 transition">${varCells.join('')}${subCells.join('')}${finalCell}</tr>`;
+        })
+        .join('');
+
+      els.truthTable.innerHTML = `${theadHtml}<tbody>${tbodyRowsHtml}</tbody>`;
+    }
+
+    /**
+     * Evalúa la expresión actual en el input, valida sintaxis y muestra resultados.
+     */
+    function runEvaluation() {
+      hideSyntaxError();
+      const rawExpr = els.input.value;
+
+      try {
+        const tokens = tokenizeExpression(rawExpr);
+        const ast = parseTokensToAST(tokens);
+        const variables = collectVariables(ast);
+        const combinations = generateTruthCombinations(variables);
+        const finalValues = combinations.map((assignment) => evaluateAST(ast, assignment));
+        const subexpressions = collectSubexpressions(ast);
+        const classification = classifyTruthTable(finalValues);
+
+        els.formattedExpr.textContent = formatRootExpression(ast);
+        els.catStoryText.textContent = buildCatStory(ast);
+        els.varCountBadge.textContent = `${variables.length} ${variables.length === 1 ? 'variable' : 'variables'} • ${combinations.length} ${combinations.length === 1 ? 'fila' : 'filas'}`;
+
+        els.classificationCard.className = `rounded-3xl p-5 sm:p-6 shadow-card border-2 transition ${classification.cardClasses}`;
+        els.classificationIcon.className = `w-16 h-16 rounded-2xl flex items-center justify-center text-3xl shrink-0 shadow-sm ${classification.iconClasses}`;
+        els.classificationIcon.textContent = classification.icon;
+        els.classificationTitle.textContent = classification.title;
+        els.classificationExplanation.textContent = classification.explanation;
+        els.truthRatioPill.textContent = classification.ratioText;
+
+        renderTruthTable(variables, subexpressions, ast, combinations);
+        els.resultsSection.classList.remove('hidden');
+      } catch (err) {
+        if (err instanceof SyntaxCatError) {
+          showSyntaxError(err.title, err.detail, err.tip);
+        } else {
+          showSyntaxError(
+            '¡Miau-inesperado! Error al procesar la expresión',
+            err && err.message ? err.message : 'Ocurrió un error al analizar la proposición lógica.'
+          );
+        }
+      }
+    }
+
+    // =========================================================================
+    // RENDERIZADO DE INTERFAZ Y MANEJO DE EVENTOS
+    // =========================================================================
+
+    const els = {
+      input: document.getElementById('logic-input'),
+      evaluateBtn: document.getElementById('evaluate-btn'),
+      clearBtn: document.getElementById('clear-btn'),
+      errorBox: document.getElementById('error-box'),
+      errorTitle: document.getElementById('error-title'),
+      errorDetail: document.getElementById('error-detail'),
+      errorTip: document.getElementById('error-tip'),
+      resultsSection: document.getElementById('results-section'),
+      formattedExpr: document.getElementById('formatted-expr'),
+      catStoryText: document.getElementById('cat-story-text'),
+      varCountBadge: document.getElementById('var-count-badge'),
+      classificationCard: document.getElementById('classification-card'),
+      classificationIcon: document.getElementById('classification-icon'),
+      classificationTitle: document.getElementById('classification-title'),
+      classificationExplanation: document.getElementById('classification-explanation'),
+      truthRatioPill: document.getElementById('truth-ratio-pill'),
+      truthTable: document.getElementById('truth-table'),
+      varKeypad: document.getElementById('var-keypad'),
+      opKeypad: document.getElementById('op-keypad'),
+      variablesDictionary: document.getElementById('variables-dictionary'),
+      connectorsReference: document.getElementById('connectors-reference'),
+      presetsContainer: document.getElementById('presets-container'),
+      // Mode & Practice elements
+      tabLab: document.getElementById('tab-lab'),
+      tabPractice: document.getElementById('tab-practice'),
+      labModeContainer: document.getElementById('lab-mode-container'),
+      practiceModeContainer: document.getElementById('practice-mode-container'),
+      headerRankBadge: document.getElementById('header-rank-badge'),
+      headerPointsText: document.getElementById('header-points-text'),
+      practiceRankTitle: document.getElementById('practice-rank-title'),
+      practiceRankSubtitle: document.getElementById('practice-rank-subtitle'),
+      statPoints: document.getElementById('stat-points'),
+      statStreak: document.getElementById('stat-streak'),
+      statBestStreak: document.getElementById('stat-best-streak'),
+      statAccuracy: document.getElementById('stat-accuracy'),
+      resetScoreBtn: document.getElementById('reset-score-btn'),
+      newExerciseBtn: document.getElementById('new-exercise-btn'),
+      exerciseTypeBadge: document.getElementById('exercise-type-badge'),
+      exerciseRewardPill: document.getElementById('exercise-reward-pill'),
+      exercisePrompt: document.getElementById('exercise-prompt'),
+      exerciseStoryContext: document.getElementById('exercise-story-context'),
+      exerciseEmojiExpr: document.getElementById('exercise-emoji-expr'),
+      exerciseRawExpr: document.getElementById('exercise-raw-expr'),
+      exerciseDetailsBox: document.getElementById('exercise-details-box'),
+      exerciseOptionsGrid: document.getElementById('exercise-options-grid'),
+      exerciseFeedbackBox: document.getElementById('exercise-feedback-box'),
+      feedbackEmoji: document.getElementById('feedback-emoji'),
+      feedbackHeadline: document.getElementById('feedback-headline'),
+      feedbackExplanation: document.getElementById('feedback-explanation'),
+      nextExerciseBtn: document.getElementById('next-exercise-btn'),
+      openInLabBtn: document.getElementById('open-in-lab-btn'),
+      downloadHtmlBtn: document.getElementById('download-html-btn'),
+      downloadStatusMsg: document.getElementById('download-status-msg'),
+    };
+
+    /**
+     * Genera y descarga una copia autocontenida de este archivo HTML
+     * para poder guardarlo localmente y subirlo/compartirlo en Google Drive.
+     */
+    function downloadStandaloneHtml() {
+      try {
+        const htmlContent = '<!DOCTYPE html>\n' + document.documentElement.outerHTML;
+        const blob = new Blob([htmlContent], { type: 'text/html;charset=utf-8' });
+        const url = URL.createObjectURL(blob);
+        const link = document.createElement('a');
+        link.href = url;
+        link.download = 'logica-gatuna.html';
+        document.body.appendChild(link);
+        link.click();
+        document.body.removeChild(link);
+        setTimeout(() => URL.revokeObjectURL(url), 1000);
+
+        if (els.downloadStatusMsg) {
+          els.downloadStatusMsg.classList.remove('hidden');
+        }
+      } catch (err) {
+        if (els.downloadStatusMsg) {
+          els.downloadStatusMsg.textContent = 'No se pudo iniciar la descarga directa en este navegador.';
+          els.downloadStatusMsg.className =
+            'text-[11px] font-semibold text-rose-800 bg-rose-50 border border-rose-200 rounded-xl px-3 py-1.5 text-center';
+          els.downloadStatusMsg.classList.remove('hidden');
+        }
+      }
+    }
+
+    // =========================================================================
+    // MODO PRÁCTICA Y PUNTUACIÓN (EJERCICIOS GENERADOS CON LÓGICA REAL)
+    // =========================================================================
+
+    const SCORE_STORAGE_KEY = 'logica_gatuna_practice_stats_v1';
+
+    const EXERCISE_POOL_EXPRESSIONS = [
+      'P ∨ ¬P',
+      'Q ∧ ¬Q',
+      '(P ∧ Q) → (R ∨ ¬P)',
+      '(P → Q) ↔ (¬Q → ¬P)',
+      '¬(P ∧ Q) ↔ (¬P ∨ ¬Q)',
+      '(P ∨ Q) ∧ ¬P',
+      '(P → Q) ∧ (Q → R)',
+      '¬(P → Q) ↔ (P ∧ ¬Q)',
+      '(P ↔ Q) ∨ ¬(P ↔ Q)',
+      '(P ∧ ¬P) → Q',
+      '(P ∨ Q) → R',
+      '¬P → (Q ∨ R)',
+    ];
+
+    let practiceState = {
+      points: 0,
+      streak: 0,
+      bestStreak: 0,
+      correctCount: 0,
+      answeredCount: 0,
+      selectedTopic: 'ALL',
+      currentExercise: null,
+      answeredCurrent: false,
+      lastRawExpr: '(P ∧ Q) → (R ∨ ¬P)',
+    };
+
+    /**
+     * Calcula el rango gatuno según la puntuación acumulada.
+     */
+    function getCatRank(points) {
+      if (points >= 1200) {
+        return {
+          title: 'Maestro Felino de la Verdad 👑🐈',
+          subtitle: '¡Tu sabiduría lógica supera incluso al gato más dormilón del cojín real!'
+        };
+      }
+      if (points >= 600) {
+        return {
+          title: 'Sabio Michi Lógico 🎓🐱',
+          subtitle: 'Domina tautologías, contradicciones, contingencias y tablas de verdad como un pro.'
+        };
+      }
+      if (points >= 250) {
+        return {
+          title: 'Michi Aprendiz 🐾',
+          subtitle: '¡Vas por buen camino! Tus garras lógicas ya atrapan conectores en el aire.'
+        };
+      }
+      return {
+        title: 'Gatito Curioso 🐱',
+        subtitle: 'Explora los desafíos gatunos y suma puntos para desbloquear nuevos rangos.'
+      };
+    }
+
+    /**
+     * Carga estadísticas desde localStorage de forma segura.
+     */
+    function loadPracticeStats() {
+      try {
+        const raw = window.localStorage.getItem(SCORE_STORAGE_KEY);
+        if (!raw) return;
+        const parsed = JSON.parse(raw);
+        if (parsed && typeof parsed === 'object') {
+          practiceState.points = Number.isFinite(parsed.points) ? Math.max(0, parsed.points) : 0;
+          practiceState.streak = Number.isFinite(parsed.streak) ? Math.max(0, parsed.streak) : 0;
+          practiceState.bestStreak = Number.isFinite(parsed.bestStreak) ? Math.max(0, parsed.bestStreak) : 0;
+          practiceState.correctCount = Number.isFinite(parsed.correctCount) ? Math.max(0, parsed.correctCount) : 0;
+          practiceState.answeredCount = Number.isFinite(parsed.answeredCount) ? Math.max(0, parsed.answeredCount) : 0;
+        }
+      } catch (_) {
+        // Ignoramos errores de acceso a localStorage en entornos restringidos
+      }
+    }
+
+    /**
+     * Guarda estadísticas en localStorage.
+     */
+    function savePracticeStats() {
+      try {
+        window.localStorage.setItem(
+          SCORE_STORAGE_KEY,
+          JSON.stringify({
+            points: practiceState.points,
+            streak: practiceState.streak,
+            bestStreak: practiceState.bestStreak,
+            correctCount: practiceState.correctCount,
+            answeredCount: practiceState.answeredCount,
+          })
+        );
+      } catch (_) {
+        // Ignoramos errores de escritura en localStorage
+      }
+    }
+
+    /**
+     * Actualiza la UI del marcador y rango en cabecera y modo práctica.
+     */
+    function renderScoreboard() {
+      const rank = getCatRank(practiceState.points);
+      els.headerRankBadge.textContent = rank.title;
+      els.headerPointsText.textContent = `${practiceState.points} pts`;
+
+      els.practiceRankTitle.textContent = rank.title;
+      els.practiceRankSubtitle.textContent = rank.subtitle;
+      els.statPoints.textContent = String(practiceState.points);
+      els.statStreak.textContent = String(practiceState.streak);
+      els.statBestStreak.textContent = String(practiceState.bestStreak);
+      els.statAccuracy.textContent = `${practiceState.correctCount}/${practiceState.answeredCount}`;
+    }
+
+    /**
+     * Selecciona aleatoriamente una expresión del pool y construye su AST y tabla real.
+     */
+    function buildLogicBundle(rawExpr) {
+      const tokens = tokenizeExpression(rawExpr);
+      const ast = parseTokensToAST(tokens);
+      const variables = collectVariables(ast);
+      const combinations = generateTruthCombinations(variables);
+      const finalValues = combinations.map((assignment) => evaluateAST(ast, assignment));
+      const emojiExpr = formatRootExpression(ast);
+      return { rawExpr, ast, variables, combinations, finalValues, emojiExpr };
+    }
+
+    /**
+     * Genera un ejercicio lógico dinámico según el tópico seleccionado.
+     * Todo se deriva mediante evaluación lógica real.
+     */
+    function generateExercise(topic = 'ALL') {
+      const availableTopics =
+        topic === 'ALL'
+          ? ['CLASSIFICATION', 'SCENARIO', 'TRUTH_TABLE']
+          : [topic];
+      const chosenTopic = availableTopics[Math.floor(Math.random() * availableTopics.length)];
+
+      let bundle = null;
+      for (let attempt = 0; attempt < 8; attempt++) {
+        const candidateExpr = EXERCISE_POOL_EXPRESSIONS[Math.floor(Math.random() * EXERCISE_POOL_EXPRESSIONS.length)];
+        if (!practiceState.currentExercise || candidateExpr !== practiceState.currentExercise.rawExpr || attempt === 7) {
+          bundle = buildLogicBundle(candidateExpr);
+          break;
+        }
+      }
+
+      practiceState.lastRawExpr = bundle.rawExpr;
+
+      if (chosenTopic === 'CLASSIFICATION') {
+        const classification = classifyTruthTable(bundle.finalValues);
+        return {
+          id: `${Date.now()}-${Math.random()}`,
+          topic: 'CLASSIFICATION',
+          badgeLabel: '👑 Clasificación Lógica',
+          rawExpr: bundle.rawExpr,
+          emojiExpr: bundle.emojiExpr,
+          prompt: '¿Qué tipo de proposición lógica es esta expresión gatuna?',
+          storyContext: buildCatStory(bundle.ast),
+          detailsHtml: `
+            <p class="text-xs font-bold uppercase tracking-wider text-orange-800 mb-1">Pista del Sabio Michi 🎓🐱</p>
+            <p class="text-xs sm:text-sm text-slate-700">
+              Evalúa si el resultado es <strong>Verdadero (😻)</strong> en todas las ${bundle.combinations.length} filas, <strong>Falso (😿)</strong> en todas, o si varía según los valores de los michis.
+            </p>
+          `,
+          options: [
+            { id: 'TAUTOLOGY', label: '👑😻 Tautología (siempre verdadera)' },
+            { id: 'CONTRADICTION', label: '🙀💣 Contradicción (siempre falsa)' },
+            { id: 'CONTINGENCY', label: '🎲😺 Contingencia (depende de las variables)' },
+          ],
+          correctId: classification.type,
+          explanation: `En la tabla de verdad (${classification.ratioText}), el resultado es ${classification.title}. ${classification.explanation}`,
+        };
+      }
+
+      if (chosenTopic === 'SCENARIO') {
+        const rowIndex = Math.floor(Math.random() * bundle.combinations.length);
+        const assignment = bundle.combinations[rowIndex];
+        const resultVal = evaluateAST(bundle.ast, assignment);
+        const correctId = resultVal ? 'TRUE' : 'FALSE';
+
+        const scenarioBadges = bundle.variables
+          .map((v) => {
+            const meta = getVariableMeta(v);
+            const val = assignment[v];
+            return `
+              <div class="inline-flex items-center gap-2 bg-white border ${val ? 'border-emerald-300 text-emerald-900' : 'border-rose-300 text-rose-900'} px-3 py-1.5 rounded-xl text-xs sm:text-sm font-bold shadow-2xs">
+                <span>${meta.emoji}</span>
+                <span>${v} (${meta.label}):</span>
+                <span class="px-2 py-0.5 rounded-full text-xs font-extrabold ${val ? 'bg-emerald-100 text-emerald-800' : 'bg-rose-100 text-rose-800'}">
+                  ${val ? '😻 V' : '😿 F'}
+                </span>
+              </div>
+            `;
+          })
+          .join('');
+
+        const stateSummary = bundle.variables
+          .map((v) => `${v}=${assignment[v] ? 'V (😻)' : 'F (😿)'}`)
+          .join(', ');
+
+        return {
+          id: `${Date.now()}-${Math.random()}`,
+          topic: 'SCENARIO',
+          badgeLabel: '🎭 Escenario Gatuno V / F',
+          rawExpr: bundle.rawExpr,
+          emojiExpr: bundle.emojiExpr,
+          prompt: 'Con este escenario de los michis, ¿la expresión resulta Verdadera (V) o Falsa (F)?',
+          storyContext: buildCatStory(bundle.ast),
+          detailsHtml: `
+            <p class="text-xs font-bold uppercase tracking-wider text-orange-800 mb-2">Valores Asignados en Este Escenario</p>
+            <div class="flex flex-wrap gap-2">${scenarioBadges}</div>
+          `,
+          options: [
+            { id: 'TRUE', label: '😻 Verdadero (V) — ¡Miau-sí!' },
+            { id: 'FALSE', label: '😿 Falso (F) — ¡Hisss-no!' },
+          ],
+          correctId,
+          explanation: `Sustituyendo ${stateSummary} en ${bundle.emojiExpr}, la evaluación lógica real produce ${resultVal ? 'Verdadero (😻 V)' : 'Falso (😿 F)'}.`,
+        };
+      }
+
+      // Tipo 3: TRUTH_TABLE (Conteo de filas verdaderas)
+      const trueCount = bundle.finalValues.filter(Boolean).length;
+      const totalRows = bundle.finalValues.length;
+      const candidateSet = new Set([trueCount]);
+      if (trueCount + 1 <= totalRows) candidateSet.add(trueCount + 1);
+      if (trueCount - 1 >= 0) candidateSet.add(trueCount - 1);
+      if (totalRows >= 4 && !candidateSet.has(Math.floor(totalRows / 2))) {
+        candidateSet.add(Math.floor(totalRows / 2));
+      }
+      if (!candidateSet.has(totalRows) && candidateSet.size < 4) {
+        candidateSet.add(totalRows);
+      }
+      if (!candidateSet.has(0) && candidateSet.size < 4) {
+        candidateSet.add(0);
+      }
+
+      const sortedOptions = Array.from(candidateSet)
+        .slice(0, 4)
+        .sort((a, b) => a - b);
+
+      return {
+        id: `${Date.now()}-${Math.random()}`,
+        topic: 'TRUTH_TABLE',
+        badgeLabel: '📊 Tabla de Verdad',
+        rawExpr: bundle.rawExpr,
+        emojiExpr: bundle.emojiExpr,
+        prompt: `¿Cuántas filas de su tabla de verdad (${totalRows} filas en total) resultan Verdaderas (😻 V)?`,
+        storyContext: buildCatStory(bundle.ast),
+        detailsHtml: `
+          <p class="text-xs font-bold uppercase tracking-wider text-orange-800 mb-1">Variables Involucradas (${bundle.variables.length})</p>
+          <p class="text-xs sm:text-sm text-slate-700">
+            Variables: <strong>${bundle.variables.join(', ')}</strong> → 2<sup>${bundle.variables.length}</sup> = <strong>${totalRows}</strong> combinaciones posibles.
+          </p>
+        `,
+        options: sortedOptions.map((num) => ({
+          id: String(num),
+          label: `😻 ${num} ${num === 1 ? 'fila verdadera' : 'filas verdaderas'} de ${totalRows}`,
+        })),
+        correctId: String(trueCount),
+        explanation: `Al evaluar las ${totalRows} combinaciones de ${bundle.emojiExpr}, exactamente ${trueCount} ${trueCount === 1 ? 'fila resulta Verdadera (😻 V)' : 'filas resultan Verdaderas (😻 V)'} y ${totalRows - trueCount} ${totalRows - trueCount === 1 ? 'resulta Falsa (😿 F)' : 'resultan Falsas (😿 F)'}.`,
+      };
+    }
+
+    /**
+     * Renderiza el ejercicio activo en la interfaz.
+     */
+    function renderExercise(exercise) {
+      practiceState.currentExercise = exercise;
+      practiceState.answeredCurrent = false;
+
+      const bonusPreview = practiceState.streak * 20;
+      els.exerciseTypeBadge.textContent = exercise.badgeLabel;
+      els.exerciseRewardPill.textContent =
+        bonusPreview > 0
+          ? `Recompensa: +${100 + bonusPreview} pts (incluye +${bonusPreview} racha 🔥)`
+          : 'Recompensa: +100 pts';
+
+      els.exercisePrompt.textContent = exercise.prompt;
+      els.exerciseStoryContext.textContent = exercise.storyContext;
+      els.exerciseEmojiExpr.textContent = exercise.emojiExpr;
+      els.exerciseRawExpr.textContent = `Expresión simbólica: ${exercise.rawExpr}`;
+
+      if (exercise.detailsHtml) {
+        els.exerciseDetailsBox.innerHTML = exercise.detailsHtml;
+        els.exerciseDetailsBox.classList.remove('hidden');
+      } else {
+        els.exerciseDetailsBox.classList.add('hidden');
+      }
+
+      els.exerciseFeedbackBox.classList.add('hidden');
+
+      els.exerciseOptionsGrid.innerHTML = exercise.options
+        .map(
+          (opt) => `
+          <button
+            type="button"
+            data-option-id="${opt.id}"
+            class="exercise-opt-btn w-full text-left bg-white hover:bg-orange-50 active:scale-[0.99] border-2 border-orange-200 hover:border-orange-400 rounded-2xl px-4 py-3.5 font-bold text-sm text-slate-900 transition cursor-pointer shadow-2xs"
+          >
+            ${opt.label}
+          </button>
+        `
+        )
+        .join('');
+
+      document.querySelectorAll('.exercise-opt-btn').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          handleAnswerSelection(btn.getAttribute('data-option-id'));
+        });
+      });
+    }
+
+    /**
+     * Evalúa la respuesta seleccionada por el usuario, actualiza puntuación/racha
+     * y muestra retroalimentación inmediata.
+     */
+    function handleAnswerSelection(chosenId) {
+      if (practiceState.answeredCurrent || !practiceState.currentExercise) return;
+      practiceState.answeredCurrent = true;
+      practiceState.answeredCount += 1;
+
+      const ex = practiceState.currentExercise;
+      const isCorrect = chosenId === ex.correctId;
+
+      // Deshabilitar y colorear opciones
+      document.querySelectorAll('.exercise-opt-btn').forEach((btn) => {
+        const optId = btn.getAttribute('data-option-id');
+        btn.disabled = true;
+        btn.classList.remove('hover:bg-orange-50', 'hover:border-orange-400', 'cursor-pointer');
+        btn.classList.add('cursor-default');
+
+        if (optId === ex.correctId) {
+          btn.classList.remove('border-orange-200', 'bg-white');
+          btn.classList.add('border-emerald-500', 'bg-emerald-50', 'text-emerald-950');
+        } else if (optId === chosenId && !isCorrect) {
+          btn.classList.remove('border-orange-200', 'bg-white');
+          btn.classList.add('border-rose-500', 'bg-rose-50', 'text-rose-950');
+        } else {
+          btn.classList.add('opacity-65');
+        }
+      });
+
+      els.exerciseFeedbackBox.classList.remove('hidden');
+
+      if (isCorrect) {
+        const earned = 100 + practiceState.streak * 20;
+        practiceState.points += earned;
+        practiceState.streak += 1;
+        practiceState.bestStreak = Math.max(practiceState.bestStreak, practiceState.streak);
+        practiceState.correctCount += 1;
+
+        els.exerciseFeedbackBox.className =
+          'rounded-2xl p-4 sm:p-5 border-2 animate-pop-in space-y-3 bg-emerald-50/90 border-emerald-300 text-emerald-950';
+        els.feedbackEmoji.textContent = '😻🎉';
+        els.feedbackHeadline.textContent = `¡Miau-excelente! Respuesta correcta (+${earned} pts)`;
+        els.feedbackExplanation.textContent = ex.explanation;
+      } else {
+        practiceState.streak = 0;
+
+        els.exerciseFeedbackBox.className =
+          'rounded-2xl p-4 sm:p-5 border-2 animate-pop-in space-y-3 bg-rose-50/90 border-rose-300 text-rose-950';
+        els.feedbackEmoji.textContent = '😿🐾';
+        els.feedbackHeadline.textContent = '¡Hisss! Esta vez el michi se equivocó (racha reiniciada)';
+        els.feedbackExplanation.textContent = ex.explanation;
+      }
+
+      savePracticeStats();
+      renderScoreboard();
+    }
+
+    /**
+     * Cambia entre Modo Laboratorio Libre y Modo Práctica y Puntuación.
+     */
+    function switchMode(mode) {
+      const isPractice = mode === 'practice';
+
+      els.labModeContainer.classList.toggle('hidden', isPractice);
+      els.practiceModeContainer.classList.toggle('hidden', !isPractice);
+
+      els.tabLab.setAttribute('aria-selected', String(!isPractice));
+      els.tabPractice.setAttribute('aria-selected', String(isPractice));
+
+      if (isPractice) {
+        els.tabPractice.className =
+          'inline-flex items-center gap-2 px-4 py-2.5 rounded-xl text-xs sm:text-sm font-extrabold transition cursor-pointer bg-white text-orange-700 shadow-xs';
+        els.tabLab.className =
+          'inline-flex items-center gap-2 px-4 py-2.5 rounded-xl text-xs sm:text-sm font-extrabold transition cursor-pointer text-slate-700 hover:text-orange-700';
+
+        if (!practiceState.currentExercise) {
+          renderExercise(generateExercise(practiceState.selectedTopic));
+        }
+      } else {
+        els.tabLab.className =
+          'inline-flex items-center gap-2 px-4 py-2.5 rounded-xl text-xs sm:text-sm font-extrabold transition cursor-pointer bg-white text-orange-700 shadow-xs';
+        els.tabPractice.className =
+          'inline-flex items-center gap-2 px-4 py-2.5 rounded-xl text-xs sm:text-sm font-extrabold transition cursor-pointer text-slate-700 hover:text-orange-700';
+      }
+    }
+
+    /**
+     * Actualiza el estilo visual de los botones de filtro de tema.
+     */
+    function updateTopicFilterStyles() {
+      document.querySelectorAll('.topic-btn').forEach((btn) => {
+        const t = btn.getAttribute('data-topic');
+        const active = t === practiceState.selectedTopic;
+        btn.className = active
+          ? 'topic-btn w-full text-left flex items-center justify-between px-3.5 py-2.5 rounded-2xl border-2 font-bold text-sm transition cursor-pointer bg-orange-600 text-white border-orange-600 shadow-xs'
+          : 'topic-btn w-full text-left flex items-center justify-between px-3.5 py-2.5 rounded-2xl border-2 font-bold text-sm transition cursor-pointer bg-white text-slate-800 border-orange-100 hover:border-orange-300';
+      });
+    }
+
+    // Event Listeners principales
+    els.evaluateBtn.addEventListener('click', runEvaluation);
+
+    els.input.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter') {
+        e.preventDefault();
+        runEvaluation();
+      }
+    });
+
+    els.clearBtn.addEventListener('click', () => {
+      els.input.value = '';
+      hideSyntaxError();
+      els.resultsSection.classList.add('hidden');
+      els.input.focus();
+    });
+
+    // Event Listeners de Modo Práctica y Puntuación
+    els.tabLab.addEventListener('click', () => switchMode('lab'));
+    els.tabPractice.addEventListener('click', () => switchMode('practice'));
+    if (els.downloadHtmlBtn) {
+      els.downloadHtmlBtn.addEventListener('click', downloadStandaloneHtml);
+    }
+
+    document.querySelectorAll('.topic-btn').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        practiceState.selectedTopic = btn.getAttribute('data-topic') || 'ALL';
+        updateTopicFilterStyles();
+        renderExercise(generateExercise(practiceState.selectedTopic));
+      });
+    });
+
+    els.newExerciseBtn.addEventListener('click', () => {
+      renderExercise(generateExercise(practiceState.selectedTopic));
+    });
+
+    els.nextExerciseBtn.addEventListener('click', () => {
+      renderExercise(generateExercise(practiceState.selectedTopic));
+    });
+
+    els.openInLabBtn.addEventListener('click', () => {
+      if (practiceState.currentExercise) {
+        els.input.value = practiceState.currentExercise.rawExpr;
+        switchMode('lab');
+        runEvaluation();
+      }
+    });
+
+    els.resetScoreBtn.addEventListener('click', () => {
+      practiceState.points = 0;
+      practiceState.streak = 0;
+      practiceState.bestStreak = 0;
+      practiceState.correctCount = 0;
+      practiceState.answeredCount = 0;
+      savePracticeStats();
+      renderScoreboard();
+      if (practiceState.currentExercise && !practiceState.answeredCurrent) {
+        renderExercise(practiceState.currentExercise);
+      }
+    });
+
+    // Inicialización al cargar la página
+    window.addEventListener('DOMContentLoaded', () => {
+      loadPracticeStats();
+      renderScoreboard();
+      renderStaticGuides();
+      // Cargamos un ejemplo inicial atractivo para que la app luzca lista desde el primer segundo
+      els.input.value = '(P ∧ Q) → (R ∨ ¬P)';
+      runEvaluation();
+    });
+  </script>
+
+</body></html>

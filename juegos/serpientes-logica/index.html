@@ -1,0 +1,245 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Serpientes y Lógica</title>
+<style>
+:root{--bg:#f7efe6;--card:#fffaf4;--ink:#3a2a45;--mut:#7d6a85;--c1:#f1e3d3;--c2:#f6dfe9;--line:#e3cfd3;--p1:#d6407f;--p2:#7a3fb5;--ok:#3f9a76;--bad:#c4375f;--btn:#5b2a86;--btnt:#fff7fb;
+box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#231a2b;--card:#2d2236;--ink:#f6e9ef;--mut:#b9a5c2;--c1:#3d3046;--c2:#4a2c40;--line:#4f4059;--p1:#f06ca3;--p2:#b48cf0;--ok:#6fd0a8;--bad:#ff7a98;--btn:#f0b6d2;--btnt:#2a1a33}}
+:root[data-theme="dark"]{--bg:#231a2b;--card:#2d2236;--ink:#f6e9ef;--mut:#b9a5c2;--c1:#3d3046;--c2:#4a2c40;--line:#4f4059;--p1:#f06ca3;--p2:#b48cf0;--ok:#6fd0a8;--bad:#ff7a98;--btn:#f0b6d2;--btnt:#2a1a33}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;padding:14px}
+h1{margin:0 0 4px;font-size:1.5rem}
+.sub{color:var(--mut);margin:0 0 12px;font-size:.95rem}
+.wrap{display:flex;gap:16px;flex-wrap:wrap;max-width:1000px;margin:0 auto;align-items:flex-start}
+.left{flex:1 1 340px;min-width:0}
+.right{flex:1 1 300px;min-width:0}
+#boardwrap{position:relative;width:100%;max-width:580px;aspect-ratio:1;border:3px solid var(--ink);border-radius:10px;overflow:hidden}
+#board{display:grid;grid-template-columns:repeat(10,1fr);width:100%;height:100%}
+.cell{font-size:clamp(7px,1.8vw,11px);padding:2px 3px;color:var(--mut)}
+.cell.a{background:var(--c1)}.cell.b{background:var(--c2)}
+#svg{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+.tok{position:absolute;width:4%;height:4%;border-radius:50%;border:2px solid #fff;box-shadow:0 1px 4px #0006;transition:left .18s,top .18s}
+.tok.t0{background:var(--p1)}.tok.t1{background:var(--p2)}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px;margin-bottom:12px}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+label{font-size:.85rem;color:var(--mut)}
+select{font:inherit;padding:6px 8px;border-radius:8px;border:1px solid var(--line);background:var(--card);color:var(--ink)}
+button{font:inherit;cursor:pointer;border:0;border-radius:10px;padding:10px 16px;background:var(--btn);color:var(--btnt);font-weight:600}
+button:disabled{opacity:.4;cursor:default}
+button.opt{background:var(--card);color:var(--ink);border:2px solid var(--line);text-align:left;width:100%;margin-top:8px;font-weight:500}
+button.opt.ok{border-color:var(--ok);background:color-mix(in srgb,var(--ok) 20%,var(--card))}
+button.opt.bad{border-color:var(--bad);background:color-mix(in srgb,var(--bad) 20%,var(--card))}
+#dice{display:flex}.ic{vertical-align:-3px;margin-right:6px}
+#svg{transition:opacity .28s}#svg.fade{opacity:0}
+.sn{animation:sway 2.4s ease-in-out infinite}@keyframes sway{0%,100%{transform:translate(0,0)}50%{transform:translate(.5px,.4px)}}
+input{font:inherit;padding:6px 8px;border-radius:8px;border:1px solid var(--line);background:var(--card);color:var(--ink);min-width:0;flex:1 1 120px}
+#n1{border-left:5px solid var(--p1)}#n2{border-left:5px solid var(--p2)}
+#over{position:absolute;inset:0;z-index:5;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;text-align:center;padding:16px;background:color-mix(in srgb,var(--btn) 84%,transparent);color:var(--btnt);animation:pop .5s}
+#over[hidden]{display:none}
+#over h2{margin:0;font-size:clamp(2rem,10vw,3.8rem);letter-spacing:.06em}
+#over button{background:var(--p1);color:#fff;margin-top:6px}
+@keyframes pop{from{opacity:0;transform:scale(.9)}to{opacity:1;transform:none}}
+#turn{font-weight:700;display:flex;align-items:center;gap:8px}
+.dot{width:14px;height:14px;border-radius:50%;display:inline-block}
+#q{font-size:1.15rem;margin:0}
+#fb{margin-top:10px;font-size:.95rem;min-height:1.4em}
+.score{color:var(--mut);font-size:.9rem}
+table{border-collapse:collapse;width:100%;text-align:center;font-size:.9rem}
+th,td{border:1px solid var(--line);padding:4px}
+details summary{cursor:pointer;font-weight:600}
+.tw{overflow-x:auto}
+</style>
+</head>
+<body>
+<h1><svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-5px;margin-right:8px"><path d="M4 21L8 3M11 21L15 3M5.6 15h6M7 9.5h6" stroke="var(--p2)" stroke-width="2"/><path d="M19 22c-4.5 0-4.5-4.5-1.2-4.5s3.300-4.500-1.200-4.500" stroke="var(--p1)" stroke-width="2.400"/></svg>Serpientes y Lógica</h1>
+<p class="sub">Tira el dado y responde sobre tablas de verdad. Si aciertas, avanzas. ¡Escaleras suben, serpientes bajan!</p>
+<div class="wrap">
+  <div class="left">
+    <div id="boardwrap"><div id="board"></div><svg id="svg" viewBox="0 0 100 100"></svg><div id="over" hidden><h2>GAME OVER</h2><div id="overname" style="font-size:1.2rem;font-weight:700"></div><div id="oversc" style="opacity:.85"></div><button id="again">Jugar otra vez</button></div></div>
+  </div>
+  <div class="right">
+    <div class="card">
+      <div class="row">
+        <label>Jugadores <select id="np"><option value="1">1</option><option value="2">2</option></select></label>
+        <label>Nivel <select id="lvl"><option value="1">Fácil (¬ ∧ ∨)</option><option value="2">Medio (+ → ↔ ⊕)</option><option value="3">Difícil (compuestas)</option></select></label>
+        <button id="new" style="padding:6px 12px">Reiniciar</button></div><div class="row" style="margin-top:8px"><input id="n1" maxlength="14" placeholder="Nombre jugador 1" aria-label="Nombre jugador 1"><input id="n2" maxlength="14" placeholder="Nombre jugador 2" aria-label="Nombre jugador 2">
+      </div>
+    </div>
+    <div class="card">
+      <div id="turn"></div>
+      <div class="score" id="score"></div>
+      <div class="row" style="margin-top:10px"><span id="dice"></span><button id="roll">Tirar dado</button></div>
+    </div>
+    <div class="card" id="qcard" hidden>
+      <p id="q"></p>
+      <div id="opts"></div>
+      <div id="fb"></div>
+    </div>
+    <div class="card">
+      <details><summary><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="var(--p2)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-3px;margin-right:6px"><path d="M4 5.500C6 4 9.500 4 12 6c2.500-2 6-2 8-.5V19c-2-1.500-5.500-1.500-8 .5-2.500-2-6-2-8-.5z"/><path d="M12 6v13.500"/></svg>Chuleta de tablas de verdad</summary>
+        <div class="tw"><table id="ref" style="margin-top:8px"></table></div>
+        <p class="score">V = verdadero, F = falso. ⊕ es «o exclusivo».</p>
+      </details>
+    </div>
+  </div>
+</div>
+<script>
+const $=s=>document.querySelector(s);
+let LAD={};
+let SNK={};
+const PIPS=[[[26,26]],[[14,14],[38,38]],[[14,14],[26,26],[38,38]],[[14,14],[38,14],[14,38],[38,38]],[[14,14],[38,14],[26,26],[14,38],[38,38]],[[14,14],[14,26],[14,38],[38,14],[38,26],[38,38]]];
+const die=n=>`<svg width="54" height="54" viewBox="0 0 52 52"><rect x="2" y="2" width="48" height="48" rx="13" fill="var(--card)" stroke="var(--p2)" stroke-width="3"/>${PIPS[n-1].map(([x,y])=>`<circle cx="${x}" cy="${y}" r="4.300" fill="var(--p1)"/>`).join('')}</svg>`;
+const IC={ok:['M5 12.500l4.500 4.500L19 7','--ok'],bad:['M6 6l12 12M18 6L6 18','--bad'],up:['M12 19V5M6 11l6-6 6 6','--p2'],down:['M12 5v14M6 13l6 6 6-6','--p1']};
+const ic=k=>k==='star'?'<svg class="ic" width="18" height="18" viewBox="0 0 24 24" fill="var(--p1)"><path d="M12 3l2.700 5.600 6.100.9-4.400 4.300 1 6.100L12 17l-5.400 2.900 1-6.100L3.200 9.500l6.100-.9z"/></svg>':`<svg class="ic" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="var(${IC[k][1]})" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="${IC[k][0]}"/></svg>`;
+const sleep=ms=>new Promise(r=>setTimeout(r,ms));
+const V=b=>b?'V':'F';
+const xy=n=>{const r=Math.floor((n-1)/10);let c=(n-1)%10;if(r%2)c=9-c;return[c*10+5,(9-r)*10+5]};
+
+// Tablero
+const board=$('#board');
+for(let r=9;r>=0;r--)for(let c=0;c<10;c++){
+  const n=r*10+(r%2?10-c:c+1),d=document.createElement('div');
+  d.className='cell '+((r+c)%2?'a':'b');d.textContent=n;board.appendChild(d);
+}
+function ladder(a,b){
+  const[x1,y1]=xy(a),[x2,y2]=xy(b),dx=x2-x1,dy=y2-y1,len=Math.hypot(dx,dy),nx=-dy/len*1.3,ny=dx/len*1.3;
+  let s=`<line x1="${x1+nx}" y1="${y1+ny}" x2="${x2+nx}" y2="${y2+ny}" stroke="#8e4a7a" stroke-width=".9" stroke-linecap="round"/><line x1="${x1-nx}" y1="${y1-ny}" x2="${x2-nx}" y2="${y2-ny}" stroke="#8e4a7a" stroke-width=".9" stroke-linecap="round"/>`;
+  const k=Math.floor(len/4.5);
+  for(let i=1;i<=k;i++){const t=i/(k+1),px=x1+dx*t,py=y1+dy*t;
+    s+=`<line x1="${px+nx}" y1="${py+ny}" x2="${px-nx}" y2="${py-ny}" stroke="#d79bc0" stroke-width=".7" stroke-linecap="round"/>`}
+  return s;
+}
+function snake(h,t,col){
+  const[x1,y1]=xy(h),[x2,y2]=xy(t),dx=x2-x1,dy=y2-y1,len=Math.hypot(dx,dy),nx=-dy/len,ny=dx/len,p=[];
+  for(let i=0;i<=32;i++){const k=i/32,o=Math.sin(k*Math.PI*4)*2.4*(1-k*.5);p.push(`${(x1+dx*k+nx*o).toFixed(2)},${(y1+dy*k+ny*o).toFixed(2)}`)}
+  const[hx,hy]=p[0].split(',').map(Number);
+  return `<path d="M${p.join('L')}" fill="none" stroke="${col}" stroke-width="1.9" stroke-linecap="round" opacity=".92"/>
+  <circle cx="${hx}" cy="${hy}" r="1.9" fill="${col}"/><circle cx="${hx-.7}" cy="${hy-.6}" r=".6" fill="#fff"/><circle cx="${hx+.7}" cy="${hy-.6}" r=".6" fill="#fff"/><circle cx="${hx-.7}" cy="${hy-.5}" r=".28" fill="#2b1636"/><circle cx="${hx+.7}" cy="${hy-.5}" r=".28" fill="#2b1636"/>`;
+}
+const cols=['#d6407f','#7a3fb5','#b0508f','#9b6fd1','#e0719f','#6a3a9a','#c2417a','#8c5bc4'];
+$('#svg').innerHTML=Object.entries(LAD).map(([a,b])=>ladder(+a,+b)).join('')+
+  Object.entries(SNK).map(([h,t],i)=>snake(+h,+t,cols[i%cols.length])).join('');
+
+// Chuleta
+$('#ref').innerHTML='<tr><th>p</th><th>q</th><th>¬p</th><th>p∧q</th><th>p∨q</th><th>p⊕q</th><th>p→q</th><th>p↔q</th></tr>'+
+ [[1,1],[1,0],[0,1],[0,0]].map(([p,q])=>`<tr>${[p,q,!p,p&&q,p||q,p!==!!q,!p||q,!!p===!!q].map(x=>`<td>${typeof x==='number'?V(x):V(x)}</td>`).join('')}</tr>`).join('');
+
+// Preguntas
+const OPS={
+  and:{s:'∧',f:(p,q)=>p&&q,r:'p ∧ q es V solo si ambas son V.'},
+  or:{s:'∨',f:(p,q)=>p||q,r:'p ∨ q es F solo si ambas son F.'},
+  xor:{s:'⊕',f:(p,q)=>p!==q,r:'p ⊕ q es V si exactamente una es V.'},
+  imp:{s:'→',f:(p,q)=>!p||q,r:'p → q es F solo si p es V y q es F.'},
+  iff:{s:'↔',f:(p,q)=>p===q,r:'p ↔ q es V si ambas valen lo mismo.'}
+};
+const COMP=[
+ ['¬p ∧ q',(p,q)=>!p&&q],['p ∨ ¬q',(p,q)=>p||!q],['¬(p ∧ q)',(p,q)=>!(p&&q)],['¬(p ∨ q)',(p,q)=>!(p||q)],
+ ['p → ¬q',(p,q)=>!p||!q],['¬p → q',(p,q)=>p||q],['¬p ↔ q',(p,q)=>(!p)===q],['¬(p → q)',(p,q)=>p&&!q],
+ ['(p ∧ q) ∨ r',(p,q,r)=>(p&&q)||r],['(p ∨ q) ∧ ¬r',(p,q,r)=>(p||q)&&!r],['p → (q ∨ r)',(p,q,r)=>!p||q||r],['(p ⊕ q) ↔ r',(p,q,r)=>(p!==q)===r]
+];
+const CONC=[
+ {l:1,q:'¿Cuándo es verdadera una conjunción (p ∧ q)?',a:'Solo cuando ambas son verdaderas',w:['Cuando al menos una es verdadera','Cuando ambas son falsas']},
+ {l:1,q:'¿Cuándo es falsa una disyunción (p ∨ q)?',a:'Solo cuando ambas son falsas',w:['Cuando una es falsa','Cuando ambas son verdaderas']},
+ {l:1,q:'¿Qué hace la negación (¬)?',a:'Invierte el valor de verdad',w:['Mantiene el valor','Siempre da falso']},
+ {l:2,q:'¿Cuándo es falsa la implicación p → q?',a:'Cuando p es V y q es F',w:['Cuando p es F y q es V','Cuando ambas son F']},
+ {l:2,q:'¿Cuándo es verdadera p ↔ q?',a:'Cuando p y q tienen el mismo valor',w:['Cuando p es V','Cuando p y q son distintas']},
+ {l:2,q:'¿Cuándo es verdadera p ⊕ q?',a:'Cuando exactamente una es verdadera',w:['Cuando ambas son verdaderas','Cuando ambas son falsas']},
+ {l:3,q:'Si p es F, ¿qué valor tiene p → q, sea cual sea q?',a:'Verdadero',w:['Falso','Depende de q']},
+ {l:3,q:'¿Cuál es equivalente a ¬(p ∧ q)?',a:'¬p ∨ ¬q',w:['¬p ∧ ¬q','p ∨ q']}
+];
+const pick=a=>a[Math.floor(Math.random()*a.length)];
+const shuffle=a=>a.map(x=>[Math.random(),x]).sort((x,y)=>x[0]-y[0]).map(x=>x[1]);
+function genQ(lvl){
+  if(Math.random()<.25){
+    const c=pick(CONC.filter(c=>c.l<=lvl)),o=shuffle([c.a,...c.w]);
+    return{text:c.q,opts:o,ans:o.indexOf(c.a),expl:'Respuesta: '+c.a+'.'};
+  }
+  const p=Math.random()<.5,q=Math.random()<.5,r=Math.random()<.5,TF=['Verdadero','Falso'];
+  if(lvl===3&&Math.random()<.75){
+    const[e,f]=pick(COMP),res=f(p,q,r),uses=e.includes('r')?`p = ${V(p)}, q = ${V(q)} y r = ${V(r)}`:`p = ${V(p)} y q = ${V(q)}`;
+    return{text:`Si ${uses}, ¿cuánto vale ${e}?`,opts:TF,ans:res?0:1,expl:`Con ${uses}, ${e} = ${V(res)}.`};
+  }
+  const pool=lvl===1?['and','or','not']:['and','or','xor','imp','iff','not'],k=pick(pool);
+  if(k==='not')return{text:`Si p = ${V(p)}, ¿cuánto vale ¬p?`,opts:TF,ans:p?1:0,expl:`¬p invierte p: ¬${V(p)} = ${V(!p)}.`};
+  const o=OPS[k],res=o.f(p,q);
+  return{text:`Si p = ${V(p)} y q = ${V(q)}, ¿cuánto vale p ${o.s} q?`,opts:TF,ans:res?0:1,expl:`${o.r} Aquí: ${V(res)}.`};
+}
+
+// Estado
+let G;
+const name=i=>$('#n'+(i+1)).value.trim()||(G&&G.n===1?'Tú':'Jugador '+(i+1));
+const rowOf=n=>Math.floor((n-1)/10);
+function genLayout(){
+  const used=new Set([1,100]);((G&&G.pos)||[]).forEach(p=>used.add(p));
+  const pair=()=>{for(let k=0;k<300;k++){const a=2+Math.floor(Math.random()*98),b=2+Math.floor(Math.random()*98),l=Math.min(a,b),h=Math.max(a,b),d=rowOf(h)-rowOf(l);if(used.has(l)||used.has(h)||d<2||d>6)continue;used.add(l);used.add(h);return[l,h]}return null};
+  const L={},S={};
+  for(let i=0;i<6;i++){const p=pair();if(p)L[p[0]]=p[1]}
+  for(let i=0;i<8;i++){const p=pair();if(p)S[p[1]]=p[0]}
+  LAD=L;SNK=S;
+}
+function drawBoard(){
+  $('#svg').innerHTML=Object.entries(LAD).map(([a,b])=>`<g>${ladder(+a,+b)}</g>`).join('')+Object.entries(SNK).map(([h,t],i)=>`<g class="sn" style="animation-delay:-${(i*.37).toFixed(2)}s">${snake(+h,+t,cols[i%cols.length])}</g>`).join('');
+}
+async function shuffleBoard(){const s=$('#svg');s.classList.add('fade');await sleep(280);genLayout();drawBoard();s.classList.remove('fade')}
+function showOver(t){
+  $('#overname').textContent=G.n===1?`¡Lo lograste, ${name(t)}!`:`Ganó ${name(t)}`;
+  $('#oversc').textContent=G.score.map((s,i)=>`${name(i)}: ${s} aciertos`).join('  ·  ');
+  $('#over').hidden=false;
+}
+function init(){
+  const n=+$('#np').value;
+  G={n,pos:Array(n).fill(1),score:Array(n).fill(0),turn:0,busy:false,dice:0,q:null,over:false};
+  document.querySelectorAll('.tok').forEach(t=>t.remove());
+  for(let i=0;i<n;i++){const t=document.createElement('div');t.className='tok t'+i;t.id='t'+i;$('#boardwrap').appendChild(t)}
+  for(let i=0;i<n;i++)place(i);
+  $('#qcard').hidden=true;$('#roll').disabled=false;$('#dice').innerHTML=die(5);$('#over').hidden=true;$('#n2').hidden=G.n===1;genLayout();drawBoard();ui();
+}
+function place(i){
+  const[x,y]=xy(G.pos[i]),off=G.n===2?(i?1.4:-1.4):0,t=$('#t'+i);
+  t.style.left=(x-2+off)+'%';t.style.top=(y-2+(G.n===2?off*.5:0))+'%';
+}
+function ui(){
+  const names=[...Array(G.n).keys()].map(name),c=G.turn?'var(--p2)':'var(--p1)';
+  $('#turn').innerHTML=G.over?ic('star')+'Fin de la partida':`<span class="dot" style="background:${c}"></span>Turno: ${names[G.turn]}`;
+  $('#score').textContent=names.map((n,i)=>`${n}: casilla ${G.pos[i]} · ${G.score[i]} aciertos`).join('  |  ');
+}
+async function roll(){
+  if(G.busy||G.over)return;G.busy=true;$('#roll').disabled=true;$('#qcard').hidden=true;
+  const sh=shuffleBoard();for(let i=0;i<8;i++){$('#dice').innerHTML=die(1+Math.floor(Math.random()*6));await sleep(70)}await sh;
+  G.dice=1+Math.floor(Math.random()*6);$('#dice').innerHTML=die(G.dice);
+  G.q=genQ(+$('#lvl').value);
+  $('#q').textContent=`${name(G.turn)}, sacaste ${G.dice}. `+G.q.text;$('#fb').textContent='Las serpientes y escaleras cambiaron de lugar.';
+  $('#opts').innerHTML='';
+  G.q.opts.forEach((o,i)=>{const b=document.createElement('button');b.className='opt';b.textContent=o;b.onclick=()=>answer(i);$('#opts').appendChild(b)});
+  $('#qcard').hidden=false;G.busy=false;G.waiting=true;
+}
+async function answer(i){
+  if(!G.waiting)return;G.waiting=false;G.busy=true;
+  const bs=[...document.querySelectorAll('.opt')],ok=i===G.q.ans;
+  bs[G.q.ans].classList.add('ok');if(!ok)bs[i].classList.add('bad');bs.forEach(b=>b.disabled=true);
+  $('#fb').innerHTML=(ok?ic('ok')+'<b>¡Correcto!</b> ':ic('bad')+'<b>Casi.</b> ')+G.q.expl;
+  const t=G.turn;await sleep(1500);
+  if(ok){
+    G.score[t]++;
+    if(G.pos[t]+G.dice<=100){
+      for(let s=0;s<G.dice;s++){G.pos[t]++;place(t);await sleep(220)}
+      await sleep(250);
+      const dest=LAD[G.pos[t]]||SNK[G.pos[t]];
+      if(dest){
+        $('#fb').innerHTML=LAD[G.pos[t]]?ic('up')+'<b>¡Escalera!</b> Subes a la casilla '+dest:ic('down')+'<b>¡Serpiente!</b> Bajas a la casilla '+dest;
+        await sleep(500);G.pos[t]=dest;place(t);await sleep(500);
+      }
+    }else $('#fb').innerHTML+=' Te pasas de 100: necesitas un número menor.';
+  }
+  if(G.pos[t]===100){G.over=true;ui();$('#fb').innerHTML=ic('star')+'<b>¡Llegaste a la casilla 100!</b>';showOver(t);$('#roll').disabled=true;G.busy=false;return}
+  G.turn=(G.turn+1)%G.n;ui();$('#roll').disabled=false;G.busy=false;
+}
+$('#roll').onclick=roll;$('#new').onclick=init;$('#np').onchange=init;$('#again').onclick=init;$('#n1').oninput=$('#n2').oninput=()=>G&&ui();
+init();
+</script>
+</body>
+</html>

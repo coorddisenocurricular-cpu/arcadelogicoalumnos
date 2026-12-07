@@ -1,0 +1,330 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Hospital UVP: escape room lógico</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Special+Elite&family=IBM+Plex+Sans:wght@400;600&display=swap">
+<style>
+:root{--bg:#e3e9ef;--panel:rgba(244,247,250,.9);--ink:#0f1a24;--mute:#4f5d6b;--line:#8a98a6;--accent:#1f5fa8;--ok:#1f5fa8;--bad:#b3261e;color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0e151c;--panel:rgba(16,26,38,.88);--ink:#e4ebf2;--mute:#9aa9b8;--line:#3a4b5c;--accent:#5aa3e8;--ok:#5aa3e8;--bad:#ff8a7a;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#0e151c;--panel:rgba(16,26,38,.88);--ink:#e4ebf2;--mute:#9aa9b8;--line:#3a4b5c;--accent:#5aa3e8;--ok:#5aa3e8;--bad:#ff8a7a;color-scheme:dark}
+*{box-sizing:border-box}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "IBM Plex Sans",system-ui,sans-serif;min-height:100vh}
+header{display:flex;flex-wrap:wrap;gap:12px;align-items:baseline;justify-content:space-between;padding:18px 20px;border-bottom:3px double var(--line)}
+h1{font:400 clamp(1.6rem,4vw,2.4rem)/1.1 "Special Elite",Georgia,serif;margin:0;letter-spacing:.02em}
+@media (prefers-reduced-motion:no-preference){h1{animation:flick 6s infinite}}
+@keyframes flick{0%,92%,96%,100%{opacity:1}93%{opacity:.35}94%{opacity:1}95%{opacity:.5}}
+#timer{font:400 1.5rem "Special Elite",monospace;color:var(--accent)}
+main{display:grid;grid-template-columns:200px 1fr 260px;gap:16px;padding:16px 20px;max-width:1200px;margin:0 auto}
+@media (max-width:900px){main{grid-template-columns:1fr}}
+nav{display:flex;flex-direction:column;gap:8px}
+@media (max-width:900px){nav{flex-direction:row;flex-wrap:wrap}}
+nav button{font:inherit;text-align:left;padding:10px 12px;border:1px solid var(--line);background:var(--panel);color:var(--ink);cursor:pointer;border-radius:2px}
+nav button[aria-current="true"]{border-color:var(--accent);box-shadow:inset 4px 0 0 var(--accent)}
+nav button:disabled{opacity:.45;cursor:not-allowed}
+nav button.done{color:var(--ok)}
+section,aside{background:var(--panel);border:1px solid var(--line);padding:18px;border-radius:2px}
+h2{font:400 1.5rem "Special Elite",Georgia,serif;margin:0 0 6px}
+h3{font:600 1rem "IBM Plex Sans",sans-serif;margin:0 0 8px}
+.story{color:var(--mute);margin:0 0 14px;max-width:62ch}
+.expr{font:400 1.25rem "Special Elite",monospace;background:var(--bg);border-left:4px solid var(--accent);padding:8px 12px;margin:10px 0}
+.tw{overflow-x:auto}
+table{border-collapse:collapse;margin:10px 0}
+th,td{border:1px solid var(--line);padding:6px 16px;text-align:center;min-width:56px}
+th{background:var(--bg);font-weight:600}
+.cell{font:600 1rem "IBM Plex Sans",sans-serif;width:56px;padding:4px;border:2px dashed var(--accent);background:transparent;color:var(--ink);cursor:pointer}
+.cell[data-v="V"]{border-style:solid;color:var(--ok)}
+.cell[data-v="F"]{border-style:solid;color:var(--bad)}
+button:focus-visible,input:focus-visible,summary:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+.btn{font:600 1rem "IBM Plex Sans",sans-serif;padding:10px 18px;background:var(--ink);color:var(--bg);border:0;cursor:pointer;border-radius:2px}
+.row{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0;align-items:center}
+.opt{font:inherit;padding:8px 12px;border:1px solid var(--line);background:var(--bg);color:var(--ink);cursor:pointer}
+.opt[aria-pressed="true"]{border-color:var(--accent);background:var(--accent);color:#fff}
+#msg{min-height:1.6em;margin:8px 0;font-weight:600}
+.bad{color:var(--bad)}.good{color:var(--ok)}
+.clue{border:1px solid var(--ok);padding:12px;margin-top:12px;background:var(--bg)}
+aside ol{padding-left:20px;margin:0}
+aside li{margin-bottom:10px;font-size:.92rem}
+details{margin-top:14px;font-size:.92rem}
+summary{cursor:pointer;font-weight:600}
+details td,details th{padding:3px 8px;font-size:.88rem}
+input.code{font:400 1.6rem "Special Elite",monospace;letter-spacing:.4em;width:9em;padding:6px 10px;background:var(--bg);color:var(--ink);border:2px solid var(--line)}
+.end{text-align:center;padding:40px 16px}
+header{background:var(--panel)}
+.lvls{display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));margin-top:8px}
+.lv{font:inherit;text-align:left;display:flex;flex-direction:column;gap:6px;padding:14px;border:2px solid var(--line);background:var(--bg);color:var(--ink);cursor:pointer;border-radius:2px}
+.lv:hover,.lv:focus-visible{border-color:var(--accent)}
+.lv strong{font:400 1.3rem "Special Elite",Georgia,serif}
+.lv span{color:var(--mute);font-size:.9rem}
+#bg,.veil,.vig,.flick{position:fixed;inset:0;z-index:-1;pointer-events:none}
+#bg svg{display:block;width:100%;height:100%;animation:bgin .8s}
+@keyframes bgin{from{opacity:0}to{opacity:1}}
+.veil{background:var(--bg);opacity:.42}
+.vig{background:radial-gradient(ellipse at center,transparent 50%,rgba(0,0,0,.6))}
+.flick{background:radial-gradient(ellipse at 50% 0,rgba(255,255,255,.3),transparent 65%)}
+@media (prefers-reduced-motion:no-preference){.flick{animation:lamp 7s steps(1) infinite}}
+#trans{position:fixed;inset:0;z-index:50;display:none;background:#0b1413;color:#e6eee4;align-items:center;justify-content:center;padding:24px;text-align:center;overflow:hidden;cursor:pointer;opacity:0;transition:opacity .45s}
+#trans.on{display:flex}
+#trans.show{opacity:1}
+.tunnel{position:absolute;inset:0;pointer-events:none}
+.tunnel i{position:absolute;left:50%;top:50%;width:60vmin;height:80vmin;border:4px solid #3d5a78;border-radius:2px;background:rgba(160,190,175,.05);transform:translate(-50%,-50%) scale(.05);opacity:0}
+#trans.show .tunnel i{animation:zoom 2.2s linear infinite}
+.tunnel i:nth-child(2){animation-delay:-.44s}
+.tunnel i:nth-child(3){animation-delay:-.88s}
+.tunnel i:nth-child(4){animation-delay:-1.32s}
+.tunnel i:nth-child(5){animation-delay:-1.76s}
+@keyframes zoom{0%{transform:translate(-50%,-50%) scale(.05);opacity:0}15%{opacity:.9}100%{transform:translate(-50%,-50%) scale(3.4);opacity:0}}
+.lamp{position:absolute;top:0;left:20%;right:20%;height:40%;background:radial-gradient(ellipse at top,rgba(255,248,214,.35),transparent 70%);pointer-events:none}
+#trans.show .lamp{animation:lamp 1.1s steps(1) infinite}
+@keyframes lamp{0%{opacity:1}30%{opacity:.25}35%{opacity:1}70%{opacity:.6}75%{opacity:1}}
+.tbox{position:relative;max-width:520px;background:rgba(11,20,19,.85);padding:20px 24px;border:1px solid #3d5a78}
+.tbox h2{color:#6fb1f0}
+.tbox small{color:#93a69f}
+@media (prefers-reduced-motion:reduce){.tunnel i,.lamp{animation:none!important}}
+</style>
+</head>
+<body>
+<div id="bg" aria-hidden="true"></div><div class="veil"></div><div class="vig"></div><div class="flick"></div>
+<header>
+  <h1>Hospital UVP</h1>
+  <div><strong id="lvl"></strong> Tiempo restante <span id="timer" role="timer">--:--</span></div>
+</header>
+<main>
+  <nav id="nav" aria-label="Estancias"></nav>
+  <section id="stage" aria-live="polite"></section>
+  <aside>
+    <h3>Cuaderno de pistas</h3>
+    <ol id="notes"><li style="list-style:none;color:var(--mute);margin-left:-20px">Aún no has encontrado nada.</li></ol>
+    <details>
+      <summary>Guía de operadores</summary>
+      <table>
+        <tr><th>Símbolo</th><th>Significa</th><th>Es V cuando…</th></tr>
+        <tr><td>¬P</td><td>no P</td><td>P es F</td></tr>
+        <tr><td>P ∧ Q</td><td>P y Q</td><td>ambas son V</td></tr>
+        <tr><td>P ∨ Q</td><td>P o Q</td><td>al menos una es V</td></tr>
+        <tr><td>P → Q</td><td>si P, entonces Q</td><td>no ocurre V → F</td></tr>
+        <tr><td>P ↔ Q</td><td>P si y solo si Q</td><td>ambas valen lo mismo</td></tr>
+      </table>
+    </details>
+  </aside>
+</main>
+
+<div id="trans" role="status" aria-live="polite"><div class="lamp"></div><div class="tunnel"><i></i><i></i><i></i><i></i><i></i></div><div class="tbox"><h2>Pista encontrada</h2><p id="tclue"></p><p>Avanzando por el pasillo hacia: <strong id="tdest"></strong></p><small>Toca para saltar</small></div></div>
+<script>
+(function(){
+  var V=true,F=false;
+  var BASE=[
+    {name:"Recepción",story:"Las puertas automáticas se cerraron a tus espaldas y el pestillo ya no responde. Sobre el mostrador, un libro de ingresos tiene una página sellada con un candado lógico. Una lámpara fluorescente parpadea sobre tu cabeza.",
+     vars:["P","Q"],label:"P ∧ Q",fn:function(p,q){return p&&q},
+     clue:"Tras resolver el candado, la página se abre: “Paciente en cama 4. No lo despiertes.” Dígito: 4."},
+    {name:"Farmacia",story:"Estantes vacíos, frascos rotos y un olor dulce a alcohol rancio. La caja de medicamentos controlados muestra un panel con una sola condición: si aciertas la tabla, se abre.",
+     vars:["P","Q"],label:"P ∨ ¬Q",fn:function(p,q){return p||!q},
+     clue:"Dentro de la caja hay un frasco con una etiqueta manchada: “Dosis máxima: 7 ml.” Dígito: 7."},
+    {name:"Quirófano",story:"Una lámpara cenital oscila sobre una camilla oxidada. En la pared, un cuadro de instrucciones pide verificar un protocolo lógico antes de abrir el panel.",
+     vars:["P","Q"],label:"P → Q",fn:function(p,q){return !p||q},
+     clue:"El panel se desliza y muestra la hoja de cirugía: “Intervención realizada en sala 1.” Dígito: 1."},
+    {name:"Morgue",story:"Hace frío. Hay casilleros metálicos numerados y uno de ellos tiene un cerrojo de interruptores lógicos. Cada combinación posible debe evaluarse en una tabla.",
+     vars:["P","Q","R"],label:"(P ∧ Q) ∨ ¬R",fn:function(p,q,r){return (p&&q)||!r},
+     clue:"El casillero se abre con un chirrido. En la tarjeta del pie se lee: “Casillero 9.” Dígito: 9."},
+    {name:"Laboratorio",story:"Microscopios cubiertos de polvo y un pizarrón con una fórmula a medio borrar. Antes de entregarte la última pista, el sistema exige que además clasifiques la fórmula.",
+     vars:["P","Q"],label:"¬(P ∧ Q) ↔ (¬P ∨ ¬Q)",fn:function(p,q){return (!(p&&q))===(!p||!q)},classify:true,
+     clue:"En el portaobjetos hay un número grabado: “2”. Es la última cifra del código de la salida. Dígito: 2."}
+  ];
+  var EXTRA=[
+    [{vars:["P","Q"],label:"¬P ∨ Q",fn:function(p,q){return !p||q}},
+     {vars:["P","Q","R"],label:"(P ∨ Q) ∧ ¬R",fn:function(p,q,r){return (p||q)&&!r}}],
+    [{vars:["P","Q"],label:"(P ∧ Q) ∨ ¬P",fn:function(p,q){return (p&&q)||!p}},
+     {vars:["P","Q","R"],label:"(P → Q) ∧ (Q → R)",fn:function(p,q,r){return (!p||q)&&(!q||r)}}],
+    [{vars:["P","Q"],label:"(P → Q) ∧ P",fn:function(p,q){return (!p||q)&&p}},
+     {vars:["P","Q","R"],label:"(P ∧ ¬Q) → R",fn:function(p,q,r){return !(p&&!q)||r}}],
+    [{vars:["P","Q","R"],label:"(P ∧ Q) ∨ ¬R",fn:function(p,q,r){return (p&&q)||!r}},
+     {vars:["P","Q","R"],label:"(P ∨ Q) → (R ∧ ¬P)",fn:function(p,q,r){return !(p||q)||(r&&!p)}}],
+    [{vars:["P","Q"],label:"(P → Q) ∧ (P ∧ ¬Q)",fn:function(p,q){return (!p||q)&&(p&&!q)},classify:true,ans:"Contradicción"},
+     {vars:["P","Q","R"],label:"(P ∨ Q) → (Q ∧ R)",fn:function(p,q,r){return !(p||q)||(q&&r)},classify:true,ans:"Contingencia"}]
+  ];
+  var LV=[
+    {n:"Principiante",min:40,pen:30,desc:"Fórmulas cortas de 2 variables (4 filas) con operadores básicos."},
+    {n:"Intermedio",min:35,pen:60,desc:"Negaciones, condicionales y una tabla de 3 variables."},
+    {n:"Avanzado",min:30,pen:90,desc:"Fórmulas compuestas de 3 variables (8 filas) en todas las salas."}
+  ];
+  var CODE="47192",TOTAL=40*60;
+  var ROOMS=BASE.slice();
+  var s={started:false,diff:0,cur:0,solved:0,left:TOTAL,ans:ROOMS.map(function(r){return Array(Math.pow(2,r.vars.length)).fill(null)}),cls:null,over:false,notes:[]};
+  var nav=document.getElementById("nav"),stage=document.getElementById("stage"),notes=document.getElementById("notes"),timer=document.getElementById("timer");
+
+  function fmt(t){var m=Math.floor(t/60),x=t%60;return (m<10?"0":"")+m+":"+(x<10?"0":"")+x}
+  function tick(){if(s.over||!s.started)return;s.left--;timer.textContent=fmt(Math.max(s.left,0));if(s.left<=0)end(false)}
+  var iv=setInterval(tick,1000);
+  function penalty(sec){s.left-=sec;timer.textContent=fmt(Math.max(s.left,0));if(s.left<=0)end(false)}
+  function vals(n,i){var a=[];for(var k=0;k<n;k++)a.push(!((i>>(n-1-k))&1));return a}
+
+  var C={k:"#0a0f14",d:"#2a3440",g:"#6b7885",l:"#aab4be",w:"#eef2f6",b:"#1f5fa8",m:"#3b82c4",s:"#8fbbe8"};
+  function R(x,y,w,h,f,e){return `<rect x="${x}" y="${y}" width="${w}" height="${h}" fill="${f}" ${e||""}/>`}
+  function P(d,f,st,sw){return `<path d="${d}" fill="${f||"none"}"${st?` stroke="${st}" stroke-width="${sw||2}"`:""}/>`}
+  function Tx(x,y,t,f,sz){return `<text x="${x}" y="${y}" fill="${f}" font-size="${sz}" text-anchor="middle" font-family="Special Elite,Georgia,serif">${t}</text>`}
+  function Fl(y,f){var h=R(0,y,800,500-y,f);for(var i=0;i<=10;i++)h+=`<path d="M${i*80} 500L${240+i*32} ${y}" stroke="${C.g}" stroke-width="1" opacity=".5"/>`;return h}
+  var ST='stroke="#0a0f14" stroke-width="3"';
+  var SC=[
+  function(){var i,h=R(0,0,800,350,C.l)+Fl(350,C.d)+R(0,334,800,16,C.k);
+    h+=R(60,70,160,140,C.k)+R(66,76,148,128,C.s)+R(138,76,4,128,C.k)+R(66,138,148,4,C.k);
+    h+=R(300,50,200,52,C.b)+Tx(400,86,"RECEPCIÓN",C.w,26);
+    h+=`<circle cx="620" cy="90" r="34" fill="${C.w}" ${ST}/>`+P("M620 90V68M620 90L636 98",0,C.k,3)+P("M520 0L540 60L520 100L552 170",0,C.k,2);
+    for(i=0;i<3;i++){var x=50+i*70;h+=R(x,262,50,34,C.d)+R(x,300,50,12,C.k)+R(x+4,312,6,38,C.k)+R(x+40,312,6,38,C.k)}
+    h+=R(660,150,110,200,C.d)+R(670,160,90,180,C.g)+`<circle cx="745" cy="260" r="6" fill="${C.k}"/>`;
+    h+=R(300,200,70,38,C.k)+R(304,204,62,30,C.s)+R(328,238,14,8,C.k);
+    h+=R(250,250,300,110,C.b)+R(240,238,320,16,C.w)+R(270,275,120,60,C.m)+R(487,270,10,36,C.w)+R(474,283,36,10,C.w);
+    return h},
+  function(){var h=R(0,0,800,380,C.l)+Fl(380,C.d),cols=[C.b,C.w,C.m,C.g];
+    h+=R(380,8,40,40,C.w)+R(396,12,8,32,C.b)+R(384,24,32,8,C.b);
+    for(var r=0;r<3;r++){var y=70+r*70;h+=R(60,y+48,680,8,C.k);for(var i=0;i<20;i++){var bh=26+(i*7+r*5)%18,x=72+i*33;h+=R(x,y+48-bh,16,bh,cols[(i+r)%4],'stroke="#0a0f14"')+R(x+4,y+42-bh,8,6,C.k)}}
+    h+=R(80,330,640,70,C.b)+R(70,318,660,14,C.w)+R(100,350,120,34,C.m)+R(580,350,120,34,C.m);
+    return h},
+  function(){var i,h=R(0,0,800,380,C.l)+Fl(380,C.d);
+    for(i=1;i<16;i++)h+=`<path d="M${i*50} 0V380" stroke="${C.g}" opacity=".5"/>`;
+    for(i=1;i<8;i++)h+=`<path d="M0 ${i*50}H800" stroke="${C.g}" opacity=".5"/>`;
+    h+=`<path d="M320 126H480L540 340H260Z" fill="#fff" opacity=".2"/>`+R(396,0,8,80,C.k)+`<ellipse cx="400" cy="100" rx="110" ry="26" fill="${C.d}" ${ST}/>`;
+    for(i=0;i<6;i++)h+=`<circle cx="${330+i*28}" cy="104" r="9" fill="#fff"/>`;
+    h+=R(280,268,240,34,C.w)+R(260,300,280,16,C.g)+R(390,316,20,64,C.k)+R(350,376,100,10,C.k);
+    h+=R(600,150,120,90,C.k)+R(608,158,104,74,C.d)+P("M612 196H640L650 170L662 222L672 196H708",0,C.s,3)+R(654,240,12,110,C.k);
+    h+=R(110,120,6,260,C.g)+R(98,100,30,50,C.s,'stroke="#0a0f14"')+P("M113 150Q140 200 150 260",0,C.d,2);
+    return h},
+  function(){var h=R(0,0,800,350,C.g)+Fl(350,C.d);
+    for(var r=0;r<3;r++)for(var c=0;c<4;c++){var x=130+c*138,y=30+r*98,op=(r==1&&c==1);h+=R(x,y,130,92,op?C.k:C.l,ST)+R(x+45,y+40,40,8,C.k)+R(x+10,y+10,32,18,C.w)}
+    h+=R(210,352,280,30,C.w)+R(200,380,300,12,C.l)+R(230,392,8,60,C.k)+R(462,392,8,60,C.k)+`<circle cx="234" cy="456" r="10" fill="${C.k}"/><circle cx="466" cy="456" r="10" fill="${C.k}"/>`;
+    h+=`<rect width="800" height="500" fill="${C.b}" opacity=".2"/>`;
+    return h},
+  function(){var h=R(0,0,800,400,C.l)+Fl(400,C.d);
+    h+=R(70,50,300,170,C.w,ST)+Tx(220,125,"P Q ⇒ ¿V / F?",C.k,26)+Tx(220,170,"¿siempre verdadera?",C.b,18)+R(70,220,300,8,C.g);
+    h+=R(520,50,200,150,C.k)+R(526,56,188,138,C.s)+R(616,56,4,138,C.k)+R(526,122,188,4,C.k);
+    h+=R(40,300,720,18,C.d)+R(60,318,700,82,C.g)+R(80,330,140,60,C.d)+R(240,330,140,60,C.d)+R(400,330,140,60,C.d);
+    h+=R(296,288,60,12,C.k)+R(318,236,12,52,C.k)+R(300,226,24,12,C.k)+R(344,250,8,40,C.k);
+    for(var i=0;i<3;i++){var x=450+i*60;h+=P(`M${x+10} 250H${x+30}V275L${x+45} 300H${x-5}L${x+10} 275Z`,C.w,C.k,2)+P(`M${x} 290H${x+40}L${x+45} 300H${x-5}Z`,C.m)}
+    return h},
+  function(){var i,h=R(0,0,800,500,C.k)+`<polygon points="0,500 800,500 560,330 240,330" fill="${C.d}"/><polygon points="0,0 240,110 240,330 0,500" fill="${C.g}"/><polygon points="800,0 560,110 560,330 800,500" fill="${C.g}"/><polygon points="0,0 800,0 560,110 240,110" fill="${C.d}"/>`;
+    h+=R(240,110,320,220,C.k)+R(330,150,140,180,C.d,'stroke="#6b7885" stroke-width="4"')+R(340,160,120,160,C.g)+R(365,118,70,26,C.b)+Tx(400,137,"SALIDA",C.w,15)+R(488,220,32,52,C.k)+R(492,226,24,12,C.s);
+    for(i=0;i<6;i++)h+=R(492+(i%3)*8,246+Math.floor(i/3)*10,5,5,C.w);
+    h+=R(380,60,40,8,C.w)+R(150,40,40,6,C.w)+R(610,40,40,6,C.w);
+    return h}];
+  function renderMenu(){
+    var h="<h2>Elige tu dificultad</h2><p class='story'>Estás atrapado en el Hospital UVP. Para salir debes resolver tablas de verdad en cinco estancias y reunir las cifras del código de la puerta. Cuanto más alto el nivel, más complejas son las fórmulas, menos tiempo tienes y más cuesta cada error.</p><div class='lvls'>";
+    LV.forEach(function(l,i){h+="<button class='lv' data-d='"+i+"'><strong>"+l.n+"</strong><span>"+l.desc+"</span><span>Tiempo: "+l.min+" min. Cada error resta "+l.pen+" s.</span></button>"});
+    stage.innerHTML=h+"</div>";
+    stage.querySelectorAll(".lv").forEach(function(b){b.onclick=function(){start(+b.dataset.d)}});
+  }
+  function start(d){
+    s.diff=d;
+    ROOMS=BASE.map(function(r,i){return d?Object.assign({},r,EXTRA[i][d-1]):r});
+    s.ans=ROOMS.map(function(r){return Array(Math.pow(2,r.vars.length)).fill(null)});
+    s.left=LV[d].min*60;s.cur=0;s.solved=0;s.cls=null;s.notes=[];
+    timer.textContent=fmt(s.left);
+    document.getElementById("lvl").textContent=LV[d].n+".";
+    s.started=true;
+    render();
+  }
+  function setBg(i){document.getElementById("bg").innerHTML='<svg viewBox="0 0 800 500" preserveAspectRatio="xMidYMid slice">'+SC[i]()+'</svg>'}
+  function renderNav(){
+    nav.innerHTML="";
+    ROOMS.concat([{name:"Puerta de salida"}]).forEach(function(r,i){
+      var b=document.createElement("button");
+      b.textContent=(i<s.solved?"✔ ":"")+r.name;
+      b.disabled=i>s.solved;
+      if(i<s.solved)b.className="done";
+      if(i===s.cur)b.setAttribute("aria-current","true");
+      b.onclick=function(){s.cur=i;render()};
+      nav.appendChild(b);
+    });
+  }
+  function renderNotes(){
+    if(!s.notes.length)return;
+    notes.innerHTML=s.notes.map(function(n){return "<li>"+n+"</li>"}).join("");
+  }
+  function render(){
+    if(s.over)return;
+    if(!s.started){nav.innerHTML="";if(s.bgi!==0){s.bgi=0;setBg(0)}renderMenu();return}
+    if(s.bgi!==s.cur){s.bgi=s.cur;setBg(s.cur)}
+    renderNav();
+    if(s.cur>=ROOMS.length){renderDoor();return}
+    var r=ROOMS[s.cur],n=r.vars.length,rows=Math.pow(2,n),done=s.cur<s.solved;
+    var h="<h2>"+r.name+"</h2><p class='story'>"+r.story+"</p>";
+    h+="<h3>Completa la columna de resultados (V = verdadero, F = falso)</h3><div class='expr'>"+r.label+"</div><div class='tw'><table><thead><tr>";
+    r.vars.forEach(function(v){h+="<th>"+v+"</th>"});
+    h+="<th>"+r.label+"</th></tr></thead><tbody>";
+    for(var i=0;i<rows;i++){
+      var vs=vals(n,i);h+="<tr>";
+      vs.forEach(function(x){h+="<td>"+(x?"V":"F")+"</td>"});
+      var a=done?(r.fn.apply(null,vs)?"V":"F"):(s.ans[s.cur][i]===null?"?":(s.ans[s.cur][i]?"V":"F"));
+      h+="<td><button class='cell' data-i='"+i+"' data-v='"+a+"' aria-label='Resultado fila "+(i+1)+"'"+(done?" disabled":"")+">"+a+"</button></td></tr>";
+    }
+    h+="</tbody></table></div>";
+    if(r.classify){
+      h+="<h3>Clasificación de la fórmula</h3><div class='row'>";
+      ["Tautología","Contradicción","Contingencia"].forEach(function(c){h+="<button class='opt' aria-pressed='"+(s.cls===c)+"'"+(done?" disabled":"")+">"+c+"</button>"});
+      h+="</div>";
+    }
+    h+="<div id='msg'></div>";
+    if(done){h+="<div class='clue'>"+r.clue+"</div>"}
+    else h+="<button class='btn' id='check'>Comprobar tabla</button>";
+    stage.innerHTML=h;
+    stage.querySelectorAll(".cell").forEach(function(b){b.onclick=function(){
+      var i=+b.dataset.i,c=s.ans[s.cur][i];
+      s.ans[s.cur][i]=c===null?true:(c===true?false:null);
+      var v=s.ans[s.cur][i];b.dataset.v=v===null?"?":(v?"V":"F");b.textContent=b.dataset.v;
+    }});
+    stage.querySelectorAll(".opt").forEach(function(b){b.onclick=function(){
+      s.cls=b.textContent;stage.querySelectorAll(".opt").forEach(function(o){o.setAttribute("aria-pressed",String(o===b))});
+    }});
+    var ck=document.getElementById("check");if(ck)ck.onclick=check;
+  }
+  function msg(t,c){var m=document.getElementById("msg");m.textContent=t;m.className=c}
+  function check(){
+    var r=ROOMS[s.cur],n=r.vars.length,rows=Math.pow(2,n),bad=0,blank=0;
+    for(var i=0;i<rows;i++){
+      var a=s.ans[s.cur][i];
+      if(a===null){blank++;continue}
+      if(a!==r.fn.apply(null,vals(n,i)))bad++;
+    }
+    if(blank){msg("Faltan "+blank+" fila(s) por responder.","bad");return}
+    if(bad){var pn=LV[s.diff].pen;penalty(pn);msg("Hay "+bad+" fila(s) incorrecta(s). La alarma te cuesta "+pn+" segundos.","bad");return}
+    if(r.classify){
+      if(!s.cls){msg("Elige también una clasificación.","bad");return}
+      if(s.cls!==(r.ans||"Tautología")){var pc=LV[s.diff].pen;penalty(pc);msg("La tabla es correcta, pero la clasificación no. Observa la última columna. Pierdes "+pc+" segundos.","bad");return}
+    }
+    s.solved=s.cur+1;
+    s.notes.push("<strong>"+r.name+":</strong> "+r.clue);
+    renderNotes();
+    var dest=s.solved<ROOMS.length?ROOMS[s.solved].name:"Puerta de salida";
+    travel(r.clue,dest,function(){s.cur=s.solved;render()});
+  }
+  function travel(clue,dest,cb){
+    var t=document.getElementById("trans"),fin=false;
+    document.getElementById("tclue").textContent=clue;
+    document.getElementById("tdest").textContent=dest;
+    t.className="on";void t.offsetWidth;t.className="on show";
+    function go(){if(fin)return;fin=true;cb();t.className="on";setTimeout(function(){t.className=""},450)}
+    setTimeout(go,3200);t.onclick=go;
+  }
+  function renderDoor(){
+    var locked=s.solved<ROOMS.length;
+    var h="<h2>Puerta de salida</h2>";
+    if(locked){stage.innerHTML=h+"<p class='story'>Una puerta blindada con teclado de cinco cifras. Aún te faltan pistas: resuelve todas las estancias.</p>";return}
+    h+="<p class='story'>Ya tienes las cinco cifras. Introdúcelas en el orden en que las encontraste, según tu cuaderno.</p><div class='row'><input class='code' id='code' inputmode='numeric' maxlength='5' aria-label='Código de cinco cifras' autocomplete='off'><button class='btn' id='open'>Abrir puerta</button></div><div id='msg'></div>";
+    stage.innerHTML=h;
+    document.getElementById("open").onclick=function(){
+      if(document.getElementById("code").value.trim()===CODE)end(true);
+      else{var pd=Math.round(LV[s.diff].pen/2);penalty(pd);msg("Código incorrecto. La alarma te cuesta "+pd+" segundos.","bad")}
+    };
+  }
+  function end(win){
+    s.over=true;clearInterval(iv);nav.innerHTML="";
+    stage.innerHTML=win
+      ?"<div class='end'><h2>Has escapado</h2><p>La puerta cede y el aire frío de la calle te golpea la cara. Saliste del Hospital UVP con "+fmt(s.left)+" de sobra.</p><button class='btn' id='again'>Jugar de nuevo</button></div>"
+      :"<div class='end'><h2>Se acabó el tiempo</h2><p>Las luces se apagan del todo. El hospital se queda con otro visitante.</p><button class='btn' id='again'>Reintentar</button></div>";
+    document.getElementById("again").onclick=function(){location.reload()};
+  }
+  render();
+})();
+</script>
+</body>
+</html>

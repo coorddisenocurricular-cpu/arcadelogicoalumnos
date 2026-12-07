@@ -1,0 +1,199 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#140822">
+  <title>Jugando · Arcade Lógico UVP</title>
+  <link rel="icon" href="logo-uvp.png">
+  <link rel="stylesheet" href="assets/estilos.css?v=2">
+  <style>
+    html, body { height: 100%; overflow: hidden; }
+    body { display: grid; grid-template-rows: auto 1fr; background: #0c0414; }
+    .pbar { position: relative; z-index: 5; display: flex; align-items: center; gap: 12px; padding: 10px max(14px, env(safe-area-inset-left)); background: rgba(20,8,34,.96); border-bottom: 1px solid rgba(255,255,255,.1); box-shadow: 0 10px 30px -14px rgba(0,0,0,.8); }
+    .pbar .who { display: flex; align-items: center; gap: 12px; min-width: 0; flex: 1; }
+    .pbar .mini { width: 46px; flex: 0 0 auto; }
+    .pbar .mini .cart { padding: 6% 10% 20%; border-radius: 7px 7px 5px 5px; }
+    .pbar .mini .cart .logo, .pbar .mini .cart .sticker, .pbar .mini .cart .screw { display: none; }
+    .pbar .mini .cart .emoji { font-size: 15px; right: 50%; top: 50%; transform: translate(50%, -50%); }
+    .pbar h1 { margin: 0; font-size: 15.5px; letter-spacing: -.01em; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; text-shadow: none; }
+    .pbar small { display: block; color: #cdb8dc; font-size: 12px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .timer { font: 800 15px var(--mono); color: var(--gold); padding: 7px 12px; border-radius: 10px; background: rgba(246,198,70,.1); border: 1px solid rgba(246,198,70,.3); font-variant-numeric: tabular-nums; }
+    .timer.paused { color: #b9a6c8; border-color: rgba(255,255,255,.15); background: none; }
+    .score-pill { font: 800 12px var(--mono); color: #8ff0b9; padding: 7px 10px; border-radius: 10px; background: rgba(61,220,132,.1); border: 1px solid rgba(61,220,132,.35); }
+    .tools { display: flex; gap: 8px; align-items: center; }
+    .screen { position: relative; min-height: 0; background: #000; }
+    .screen iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; background: #fff; }
+    .boot { position: absolute; inset: 0; z-index: 3; display: grid; place-items: center; overflow: hidden; background: radial-gradient(ellipse at 50% 40%, rgba(116,37,165,.55), transparent 60%), radial-gradient(ellipse at 50% 120%, rgba(242,123,53,.3), transparent 50%), #0c0414; }
+    .boot::after { content: ""; position: absolute; inset: 0; pointer-events: none; background: repeating-linear-gradient(180deg, rgba(255,255,255,.035) 0 1px, transparent 1px 3px); }
+    .boot-inner { position: relative; z-index: 1; display: grid; justify-items: center; gap: 20px; text-align: center; padding: 20px; width: min(560px, 100%); }
+    .slot { position: relative; width: 300px; max-width: 80vw; }
+    .slot .cart { animation: insert 1.4s var(--ease) both; }
+    @keyframes insert { from { transform: translateY(-60px) scale(.9); opacity: 0; } 60% { transform: translateY(8px); opacity: 1; } to { transform: none; } }
+    .slot::after { content: ""; position: absolute; left: -8%; right: -8%; bottom: -16px; height: 26px; border-radius: 10px; background: linear-gradient(180deg, #2a1838, #160a20); box-shadow: inset 0 3px 6px rgba(0,0,0,.7), 0 1px 0 rgba(255,255,255,.1); }
+    .boot h2 { margin: 8px 0 0; font-size: clamp(22px, 3.4vw, 32px); letter-spacing: -.03em; }
+    .boot p { margin: 0; color: #d9c7e6; font-size: 14.5px; line-height: 1.6; max-width: 480px; }
+    .press { font: 900 15px var(--mono); letter-spacing: .3em; }
+    .press span { animation: blink 1s steps(2, start) infinite; }
+    .boot-meta { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; }
+    .guest-note { font-size: 13px; color: #ffe7a6; }
+    .guest-note a { color: #ffe08a; font-weight: 800; }
+    .drawer { position: absolute; z-index: 4; top: 0; right: 0; bottom: 0; width: min(420px, 92vw); padding: 22px; overflow: auto; background: rgba(255,255,255,.98); color: var(--ink); box-shadow: -30px 0 60px -20px rgba(0,0,0,.7); transform: translateX(105%); transition: transform .5s var(--ease); }
+    .drawer.open { transform: none; }
+    .drawer h3 { margin: 0 0 12px; font-size: 20px; }
+    .crt-on { animation: crt .6s var(--ease); }
+    @keyframes crt { 0% { clip-path: inset(49.5% 0 49.5% 0); filter: brightness(3); } 50% { clip-path: inset(49.5% 0 49.5% 0); } 100% { clip-path: inset(0 0 0 0); filter: none; } }
+    @media (max-width: 700px) { .pbar small, .hide-sm { display: none !important; } .pbar { gap: 8px; } .timer { font-size: 13px; padding: 6px 8px; } }
+  </style>
+</head>
+<body>
+  <header class="pbar">
+    <a class="icon-btn" href="index.html" id="back" title="Volver al arcade" aria-label="Volver al arcade"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M15 18 9 12l6-6"/></svg></a>
+    <div class="who"><div class="mini" id="mini"></div><div style="min-width:0"><h1 id="pTitle">Cargando…</h1><small id="pBy"></small></div></div>
+    <span class="score-pill" id="score" hidden></span>
+    <span class="timer paused" id="timer" title="Tiempo de juego">00:00</span>
+    <div class="tools">
+      <button class="icon-btn hide-sm" type="button" id="help" title="Cómo se juega" aria-label="Cómo se juega"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M9.5 9a2.5 2.5 0 1 1 3.5 2.3c-.6.3-1 .9-1 1.6V14M12 17h.01"/></svg></button>
+      <button class="icon-btn hide-sm" type="button" id="reload" title="Reiniciar juego" aria-label="Reiniciar juego"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/></svg></button>
+      <button class="icon-btn" type="button" id="fs" title="Pantalla completa" aria-label="Pantalla completa"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M8 3H5a2 2 0 0 0-2 2v3M21 8V5a2 2 0 0 0-2-2h-3M3 16v3a2 2 0 0 0 2 2h3M16 21h3a2 2 0 0 0 2-2v-3"/></svg></button>
+      <button class="button button-primary button-sm" type="button" id="finish">Terminar</button>
+    </div>
+  </header>
+
+  <div class="screen" id="screen">
+    <div class="boot" id="boot"><div class="boot-inner" id="bootInner"><div class="loader"></div></div></div>
+    <aside class="drawer" id="drawer" aria-label="Cómo se juega"></aside>
+  </div>
+
+  <dialog class="modal" id="dlg"></dialog>
+
+  <script src="assets/config.js?v=2"></script>
+  <script src="assets/catalogo.js?v=2"></script>
+  <script src="assets/nucleo.js?v=2"></script>
+  <script>
+  (async function () {
+    "use strict";
+    const A = window.Arcade, { $, esc } = A;
+    const id = new URLSearchParams(location.search).get("id") || "";
+    const CAT = await A.cargarCatalogo();
+    const j = CAT.juegoPorId.get(id);
+    if (!j || !j.visible) { location.replace("index.html#/explorar"); return; }
+    if (A.CFG.exigirSesion && !A.usuario()) { location.replace("index.html#/perfil"); return; }
+
+    const autores = j.autores.map((a) => (CAT.autorPorId.get(a) || {}).nombre).filter(Boolean).join(", ") || "Autor por confirmar";
+    document.title = j.titulo + " · Arcade Lógico UVP";
+    $("#pTitle").textContent = j.titulo; $("#pBy").textContent = autores + " · " + j.tema;
+    $("#mini").innerHTML = A.cartucho(j, { href: false, sticker: false });
+    $("#back").href = "index.html#/juego/" + encodeURIComponent(j.id);
+    $("#drawer").innerHTML = `<button class="modal-close" style="background:#f1e5fa;color:var(--plum)" type="button" id="dClose" aria-label="Cerrar">×</button>
+      <h3>🎮 Cómo se juega</h3><ol class="dyn">${(j.dinamica || []).map((d) => `<li>${esc(d)}</li>`).join("")}</ol>
+      <h3 style="margin-top:22px">⌨️ Controles</h3><p style="color:#4e4559;line-height:1.6">${esc(j.controles || "")}</p>
+      <h3 style="margin-top:22px">🧠 Practicas</h3><p style="color:#4e4559;line-height:1.6">${esc(j.aprendes || "")}</p>
+      ${j.conceptos.length ? `<div class="symbols">${j.conceptos.map((c) => `<span>${esc(c)}</span>`).join("")}</div>` : ""}`;
+
+    const prev = A.calcular(A.eventos(), CAT).porJuego[j.id] || {};
+    const u = A.usuario();
+    $("#bootInner").innerHTML = `<div class="slot">${A.cartucho(j, { href: false })}</div>
+      <h2>${esc(j.titulo)}</h2><p>${esc(j.resumen)}</p>
+      <div class="boot-meta"><span class="tag lv-${esc(j.nivel)}">${esc(j.nivel)}</span><span class="tag">👥 ${esc(j.jugadores)}</span><span class="tag">⏱ ~${esc(j.duracion)} min</span>${j.requiereInternet ? '<span class="tag net">🌐 Requiere internet</span>' : ""}</div>
+      <button class="button button-primary button-lg press" type="button" id="start"><span>▶ PRESS START</span></button>
+      ${u ? `<p style="font-size:13px">${esc(u.avatar || "🐆")} Jugando como <b>${esc(u.nombre)}</b>${prev.partidas ? ` · ${prev.partidas} partida${prev.partidas > 1 ? "s" : ""} antes` : ""}</p>` : `<p class="guest-note">Juegas como invitado: tu progreso se queda en este navegador. <a href="index.html#/perfil">Inicia sesión</a> para guardarlo en tu perfil.</p>`}`;
+
+    /* ---- cronómetro (solo corre con la pestaña visible) ---- */
+    let segundos = 0, corriendo = false, tick = null, guardado = false, puntaje = null, completadoAuto = false;
+    const pintarT = () => { const m = Math.floor(segundos / 60), s = segundos % 60; $("#timer").textContent = String(m).padStart(2, "0") + ":" + String(s).padStart(2, "0"); };
+    const arrancarT = () => { if (corriendo) return; corriendo = true; $("#timer").classList.remove("paused"); tick = setInterval(() => { segundos++; pintarT(); }, 1000); };
+    const pausarT = () => { corriendo = false; clearInterval(tick); $("#timer").classList.add("paused"); };
+    document.addEventListener("visibilitychange", () => { if (!iniciado) return; document.hidden ? pausarT() : arrancarT(); });
+
+    /* ---- detección automática de marcas ---- */
+    const RX = /(best|record|récord|score|high|puntos|puntaje|max|estrellas|stars)/i;
+    function marca(valor, fuente) {
+      const n = Number(valor); if (!isFinite(n) || n <= 0 || n > 1e7) return;
+      if (puntaje == null || n > puntaje) { puntaje = n; const s = $("#score"); s.hidden = false; s.textContent = "🏆 " + n.toLocaleString("es-MX"); if (fuente !== "inicio") A.toast("¡Nueva marca!", n.toLocaleString("es-MX") + " puntos detectados", "🏆"); }
+    }
+    function espiar(frame) {
+      try {
+        const w = frame.contentWindow; if (!w || w.__arcadeEspia) return; w.__arcadeEspia = true;
+        const orig = w.Storage.prototype.setItem;
+        w.Storage.prototype.setItem = function (k, v) {
+          try { if (RX.test(k) && !/opts|sens|help|music|perfil/i.test(k)) { let val = v; try { const o = JSON.parse(v); if (typeof o === "number") val = o; else if (o && typeof o === "object") { const c = Object.keys(o).find((x) => RX.test(x)); if (c) val = o[c]; } } catch (e) {} marca(val, "juego"); } } catch (e) {}
+          return orig.apply(this, arguments);
+        };
+      } catch (e) { /* abierto como archivo local: el navegador no deja mirar dentro */ }
+    }
+    // API opcional para juegos futuros: parent.postMessage({ arcade: "puntaje", valor: 120 }, "*") o { arcade: "completado" }
+    addEventListener("message", (e) => {
+      const d = e.data || {}; if (!d || typeof d !== "object" || !d.arcade) return;
+      if (d.arcade === "puntaje") marca(d.valor, "juego");
+      if (d.arcade === "completado") { completadoAuto = true; A.toast("¡Juego completado!", "Se registrará al terminar.", "🏁"); }
+    });
+
+    /* ---- encender ---- */
+    let iniciado = false, frame = null;
+    function encender() {
+      if (iniciado) return; iniciado = true; A.bip("up");
+      frame = document.createElement("iframe");
+      frame.title = j.titulo; frame.src = j.archivo; frame.allow = "fullscreen; autoplay; clipboard-write; gamepad";
+      frame.addEventListener("load", () => espiar(frame));
+      $("#screen").prepend(frame);
+      $("#boot").remove(); frame.classList.add("crt-on");
+      arrancarT(); setTimeout(() => frame.focus(), 300);
+    }
+    $("#start").onclick = encender;
+    addEventListener("keydown", (e) => { if (!iniciado && (e.key === "Enter" || e.key === " ")) { e.preventDefault(); encender(); } });
+
+    $("#reload").onclick = () => { if (frame) { frame.contentWindow && (frame.__r = 1); frame.src = j.archivo; } };
+    $("#fs").onclick = () => { const el = document.documentElement; if (document.fullscreenElement) document.exitFullscreen(); else (el.requestFullscreen || el.webkitRequestFullscreen || (() => {})).call(el); };
+    $("#help").onclick = () => $("#drawer").classList.toggle("open");
+    document.addEventListener("click", (e) => { if (e.target.id === "dClose") $("#drawer").classList.remove("open"); });
+
+    /* ---- guardar la sesión ---- */
+    function guardar(extra = {}) {
+      if (guardado || !iniciado || segundos < 10) return null;
+      guardado = true;
+      return A.registrarEvento(Object.assign({ tipo: "sesion", juegoId: j.id, segundos, completado: completadoAuto, puntaje: puntaje == null ? "" : puntaje }, extra));
+    }
+    addEventListener("pagehide", () => guardar());
+
+    $("#finish").onclick = () => {
+      if (!iniciado || segundos < 10) { location.href = $("#back").href; return; }
+      pausarT();
+      const d = $("#dlg"); let estrellas = prev.estrellas || 0, completado = completadoAuto;
+      d.innerHTML = `<div class="modal-head" style="--g:linear-gradient(120deg,${esc(j.color1)},${esc(j.color2)})"><h3>¡Partida terminada!</h3><p>${esc(j.titulo)} · ${A.fmtMin(segundos)} de juego${puntaje != null ? " · 🏆 " + puntaje : ""}</p></div>
+        <div class="modal-body form-grid">
+          <div class="field"><span class="lbl" style="color:var(--plum-deep)">¿Llegaste al final o completaste el reto?</span>
+            <div class="seg" style="background:#f3ebf8;border-color:#e6dcec;width:100%"><button type="button" data-c="1" aria-pressed="${completado}" style="flex:1">🏁 Sí, lo terminé</button><button type="button" data-c="0" aria-pressed="${!completado}" style="flex:1">Aún no</button></div></div>
+          <div class="field"><span class="lbl" style="color:var(--plum-deep)">¿Qué te pareció?</span><div class="stars-input">${[1, 2, 3, 4, 5].map((n) => `<button type="button" data-s="${n}" class="${n <= estrellas ? "on" : ""}" aria-label="${n} estrellas">★</button>`).join("")}</div></div>
+          <div class="field"><label for="pts" style="color:var(--plum-deep)">Tu puntaje (opcional)</label><input class="control" id="pts" type="number" min="0" inputmode="numeric" value="${puntaje == null ? "" : puntaje}" placeholder="Si el juego te dio puntos o estrellas"></div>
+          <button class="button button-primary button-block" type="button" id="save">Guardar y ganar XP</button>
+          <button class="button button-light button-block" type="button" id="keep">Seguir jugando</button>
+        </div>`;
+      d.showModal();
+      d.querySelectorAll("[data-c]").forEach((b) => b.onclick = () => { completado = b.dataset.c === "1"; d.querySelectorAll("[data-c]").forEach((x) => x.setAttribute("aria-pressed", x === b)); });
+      d.querySelectorAll("[data-s]").forEach((b) => b.onclick = () => { estrellas = Number(b.dataset.s); d.querySelectorAll("[data-s]").forEach((x) => x.classList.toggle("on", Number(x.dataset.s) <= estrellas)); A.bip(); });
+      $("#keep").onclick = () => { d.close(); arrancarT(); };
+      $("#save").onclick = () => {
+        const antes = A.calcular(A.eventos(), CAT);
+        const v = $("#pts").value.trim(); if (v !== "") puntaje = Number(v);
+        guardar({ completado, puntaje: puntaje == null ? "" : puntaje });
+        if (estrellas && estrellas !== prev.estrellas) A.registrarEvento({ tipo: "valoracion", juegoId: j.id, estrellas });
+        const despues = A.calcular(A.eventos(), CAT);
+        const gan = despues.xp - antes.xp;
+        const nuevas = despues.insignias.filter((b, i) => b.ok && !antes.insignias[i].ok);
+        A.bip("up"); A.confeti(completado ? 140 : 60);
+        d.innerHTML = `<div class="modal-head" style="--g:linear-gradient(120deg,#4a176d,#c41d65 60%,#f27b35)"><h3>+${gan} XP</h3><p>${despues.nivel > antes.nivel ? `🎉 ¡Subiste al nivel ${despues.nivel}: ${esc(despues.nombreNivel)}!` : `Nivel ${despues.nivel} · ${esc(despues.nombreNivel)}`}</p></div>
+          <div class="modal-body form-grid">
+            <div class="xp-bar" style="background:#efe4f6"><i style="--w:${Math.round(despues.progreso * 100)}%"></i></div>
+            <p class="hint" style="margin-top:-6px">${despues.xp.toLocaleString("es-MX")} XP${despues.siguiente ? " · siguiente nivel en " + despues.siguiente.toLocaleString("es-MX") : ""}</p>
+            ${nuevas.length ? `<div class="notice ok">🏅 Nueva${nuevas.length > 1 ? "s" : ""} insignia${nuevas.length > 1 ? "s" : ""}: <b>${nuevas.map((b) => b.icono + " " + esc(b.nombre)).join(", ")}</b></div>` : ""}
+            ${A.usuario() ? "" : `<div class="notice warn">Estás como invitado. <a href="index.html#/perfil" style="color:inherit;font-weight:800">Crea tu cuenta</a> y este progreso se pasa a tu perfil.</div>`}
+            <a class="button button-primary button-block" href="index.html#/explorar">🎲 Elegir otro cartucho</a>
+            <a class="button button-light button-block" href="index.html#/perfil">Ver mi progreso</a>
+          </div>`;
+      };
+    };
+  })();
+  </script>
+</body>
+</html>

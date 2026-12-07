@@ -1,0 +1,185 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Carrera Lógica</title>
+<style>
+  *{box-sizing:border-box}
+  body{font-family:system-ui,Arial,sans-serif;background:#1b1f3a;color:#fff;margin:0;padding:16px;text-align:center}
+  h1{margin:8px 0}
+  .card{background:#272c52;border-radius:14px;padding:16px;max-width:760px;margin:12px auto}
+  button{background:#ffb703;border:0;border-radius:10px;padding:10px 18px;font-size:16px;font-weight:700;cursor:pointer;margin:4px}
+  button:hover{background:#ffd166}
+  button.sec{background:#4cc9f0}
+  .hidden{display:none}
+  #board{display:grid;grid-template-columns:repeat(10,1fr);gap:4px;margin:10px 0}
+  .cell{background:#3a4075;border-radius:6px;min-height:46px;font-size:11px;position:relative;padding:2px}
+  .cell.meta{background:#2a9d8f}
+  .tok{display:inline-block;width:16px;height:16px;border-radius:50%;border:2px solid #fff;margin:1px}
+  .p0{background:#e63946}.p1{background:#4361ee}.p2{background:#2ecc71}.p3{background:#f4d35e}
+  #dice{font-size:60px;margin:6px}
+  table{margin:10px auto;border-collapse:collapse}
+  th,td{border:1px solid #8890c8;padding:6px 12px}
+  th{background:#3a4075}
+  select{font-size:16px;padding:3px;border-radius:6px}
+  #msg{min-height:24px;font-weight:700;margin:8px}
+  .ok{color:#7CFC8A}.bad{color:#ff7b7b}
+</style>
+</head>
+<body>
+<h1>🎲 Carrera Lógica 🧠</h1>
+
+<div id="menu" class="card">
+  <p>Tira el dado, resuelve la tabla de verdad y avanza. Si fallas, retrocedes 2 casillas.</p>
+  <p><b>Elige el modo de juego:</b></p>
+  <button onclick="start(2)">2 jugadores</button>
+  <button onclick="start(3)">3 jugadores</button>
+  <button onclick="start(4)">4 jugadores</button>
+  <p style="font-size:14px">Meta: casilla 50 · Sube la dificultad conforme avanzas.</p>
+</div>
+
+<div id="game" class="card hidden">
+  <div id="turn" style="font-size:20px;font-weight:700"></div>
+  <div id="board"></div>
+  <div id="dice">🎲</div>
+  <button id="rollBtn" onclick="roll()">Tirar dado</button>
+
+  <div id="quiz" class="hidden">
+    <h3 id="expr"></h3>
+    <div id="tableWrap"></div>
+    <button onclick="check()">Comprobar</button>
+  </div>
+  <div id="msg"></div>
+  <button class="sec" onclick="location.reload()">Reiniciar</button>
+</div>
+
+<script>
+const META = 50;
+let N=0, pos=[], cur=0, dado=0, problem=null;
+const names=["Rojo","Azul","Verde","Amarillo"];
+
+const ops = {
+  AND:{s:"∧", f:(a,b)=>a&&b},
+  OR:{s:"∨", f:(a,b)=>a||b},
+  XOR:{s:"⊕", f:(a,b)=>a!==b},
+  NAND:{s:"NAND", f:(a,b)=>!(a&&b)},
+  NOR:{s:"NOR", f:(a,b)=>!(a||b)},
+  IMP:{s:"→", f:(a,b)=>!a||b},
+  BIC:{s:"↔", f:(a,b)=>a===b}
+};
+const pick = arr => arr[Math.floor(Math.random()*arr.length)];
+const V = b => b ? "V" : "F";
+
+function makeProblem(level){
+  // level 0: A op B | 1: ¬A op B | 2: (A op B) op2 C (3 variables)
+  const keys = Object.keys(ops);
+  if(level===0){
+    const k = pick(["AND","OR","IMP","XOR"]);
+    return {vars:["A","B"], text:`A ${ops[k].s} B`, fn:(v)=>ops[k].f(v.A,v.B)};
+  }
+  if(level===1){
+    const k = pick(keys);
+    const neg = Math.random()<.5 ? "A" : "B";
+    const t = neg==="A" ? `¬A ${ops[k].s} B` : `A ${ops[k].s} ¬B`;
+    return {vars:["A","B"], text:t, fn:(v)=>ops[k].f(neg==="A"?!v.A:v.A, neg==="B"?!v.B:v.B)};
+  }
+  const k1 = pick(keys), k2 = pick(["AND","OR","IMP","XOR"]);
+  return {vars:["A","B","C"], text:`(A ${ops[k1].s} B) ${ops[k2].s} C`,
+          fn:(v)=>ops[k2].f(ops[k1].f(v.A,v.B), v.C)};
+}
+
+function rows(vars){
+  const out=[], n=vars.length;
+  for(let i=0;i<(1<<n);i++){
+    const r={};
+    vars.forEach((x,j)=> r[x] = !!(i & (1<<(n-1-j))));
+    out.push(r);
+  }
+  return out;
+}
+
+function start(n){
+  N=n; pos=Array(n).fill(0); cur=0;
+  document.getElementById("menu").classList.add("hidden");
+  document.getElementById("game").classList.remove("hidden");
+  draw(); updateTurn();
+}
+
+function updateTurn(){
+  document.getElementById("turn").innerHTML =
+    `Turno de <span class="tok p${cur}"></span> ${names[cur]} (casilla ${pos[cur]})`;
+}
+
+function draw(){
+  const b=document.getElementById("board"); b.innerHTML="";
+  for(let i=0;i<=META;i++){
+    const c=document.createElement("div");
+    c.className="cell"+(i===META?" meta":"");
+    c.innerHTML = (i===META?"🏁":i) + "<br>";
+    for(let p=0;p<N;p++) if(pos[p]===i) c.innerHTML+=`<span class="tok p${p}"></span>`;
+    b.appendChild(c);
+  }
+}
+
+function roll(){
+  const btn=document.getElementById("rollBtn");
+  btn.disabled=true;
+  document.getElementById("msg").textContent="";
+  let t=0;
+  const faces=["⚀","⚁","⚂","⚃","⚄","⚅"];
+  const iv=setInterval(()=>{
+    dado=1+Math.floor(Math.random()*6);
+    document.getElementById("dice").textContent=faces[dado-1];
+    if(++t>10){ clearInterval(iv); showQuiz(); }
+  },80);
+}
+
+function showQuiz(){
+  const level = pos[cur]<15 ? 0 : pos[cur]<32 ? 1 : 2;
+  problem = makeProblem(level);
+  document.getElementById("expr").textContent =
+    `Sacaste ${dado}. Completa la tabla de: ${problem.text}`;
+  let h="<table><tr>";
+  problem.vars.forEach(v=>h+=`<th>${v}</th>`);
+  h+=`<th>${problem.text}</th></tr>`;
+  rows(problem.vars).forEach((r,i)=>{
+    h+="<tr>";
+    problem.vars.forEach(v=>h+=`<td>${V(r[v])}</td>`);
+    h+=`<td><select id="a${i}"><option value="">?</option><option>V</option><option>F</option></select></td></tr>`;
+  });
+  h+="</table>";
+  document.getElementById("tableWrap").innerHTML=h;
+  document.getElementById("quiz").classList.remove("hidden");
+}
+
+function check(){
+  const rs=rows(problem.vars);
+  let ok=true;
+  for(let i=0;i<rs.length;i++){
+    const val=document.getElementById("a"+i).value;
+    if(val===""){ alert("Completa todas las filas."); return; }
+    if(val!==V(problem.fn(rs[i]))) ok=false;
+  }
+  const m=document.getElementById("msg");
+  if(ok){
+    pos[cur]=Math.min(META,pos[cur]+dado);
+    m.className="ok"; m.textContent=`✅ ¡Correcto! Avanzas ${dado} casillas.`;
+  }else{
+    pos[cur]=Math.max(0,pos[cur]-2);
+    m.className="bad"; m.textContent="❌ Incorrecto. Retrocedes 2 casillas.";
+  }
+  document.getElementById("quiz").classList.add("hidden");
+  draw();
+  if(pos[cur]>=META){
+    document.getElementById("turn").innerHTML=`🏆 ¡Ganó el jugador ${names[cur]}!`;
+    document.getElementById("rollBtn").disabled=true;
+    return;
+  }
+  cur=(cur+1)%N;
+  updateTurn();
+  document.getElementById("rollBtn").disabled=false;
+}
+</script>
+</body>
+</html>

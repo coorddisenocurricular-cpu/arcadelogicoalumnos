@@ -1,0 +1,440 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Generador de Tablas de Verdad</title>
+<style>
+:root{--bg:#f6f7fb;--card:#fff;--tx:#1b2030;--mu:#60677d;--bd:#dfe3ee;--ac:#4f46e5;--acs:#eceafd;--ok:#0f7a4d;--oks:#dcf5e8;--ko:#b3261e;--kos:#fde5e3;--hl:#fff3c4;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){color-scheme:dark;--bg:#12141c;--card:#1c1f2b;--tx:#eceef6;--mu:#9aa1b8;--bd:#2f3446;--ac:#8b86ff;--acs:#262a47;--ok:#5fdca0;--oks:#16372a;--ko:#ff8a80;--kos:#3d1f1d;--hl:#4a4020}}
+:root[data-theme="dark"]{color-scheme:dark;--bg:#12141c;--card:#1c1f2b;--tx:#eceef6;--mu:#9aa1b8;--bd:#2f3446;--ac:#8b86ff;--acs:#262a47;--ok:#5fdca0;--oks:#16372a;--ko:#ff8a80;--kos:#3d1f1d;--hl:#4a4020}
+*{box-sizing:inherit}html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;background:var(--bg);color:var(--tx);font:16px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+main{max-width:860px;margin:0 auto;padding:16px}
+h1{font-size:1.5rem;margin:8px 0 4px}h2{font-size:1.05rem;margin:0 0 10px}
+.sub{color:var(--mu);margin:0 0 16px}
+.card{background:var(--card);border:1px solid var(--bd);border-radius:14px;padding:16px;margin-bottom:14px}
+input[type=text]{width:100%;font:inherit;font-size:1.1rem;padding:12px;border:2px solid var(--bd);border-radius:10px;background:var(--bg);color:var(--tx)}
+input[type=text]:focus{outline:none;border-color:var(--ac)}
+input.bad{border-color:var(--ko)}
+.row{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+button{font:inherit;cursor:pointer;border:1px solid var(--bd);background:var(--card);color:var(--tx);border-radius:9px;padding:8px 14px}
+button.sym{font-size:1.15rem;min-width:44px;background:var(--acs);border-color:transparent;color:var(--ac);font-weight:600}
+button.ex{font-size:.85rem;padding:5px 10px;color:var(--mu)}
+button:hover{border-color:var(--ac)}
+.err{margin-top:10px;padding:10px 12px;border-radius:10px;background:var(--kos);color:var(--ko);font-weight:500}
+.wrap{overflow-x:auto}
+table{border-collapse:collapse;width:100%;text-align:center;font-variant-numeric:tabular-nums}
+th,td{border:1px solid var(--bd);padding:6px 10px;white-space:nowrap}
+th{background:var(--acs);color:var(--ac);font-weight:600}
+th.fin{background:var(--ac);color:var(--card)}
+td.V{color:var(--ok)}td.F{color:var(--ko)}
+td.fin{font-weight:700}td.fin.V{background:var(--oks)}td.fin.F{background:var(--kos)}
+tr.hl td{box-shadow:inset 0 0 0 100px var(--hl)}
+.badge{display:inline-block;padding:4px 12px;border-radius:99px;font-weight:700}
+.badge.t{background:var(--oks);color:var(--ok)}.badge.c{background:var(--kos);color:var(--ko)}.badge.k{background:var(--acs);color:var(--ac)}
+.tog{display:flex;align-items:center;gap:6px}
+.tog button{padding:6px 12px;font-weight:600}
+.tog button.on.V{background:var(--oks);color:var(--ok);border-color:var(--ok)}
+.tog button.on.F{background:var(--kos);color:var(--ko);border-color:var(--ko)}
+.res{font-size:1.2rem;margin-top:12px}
+.guide td,.guide th{text-align:left;white-space:normal}
+code{background:var(--acs);color:var(--ac);padding:1px 6px;border-radius:5px}
+small{color:var(--mu)}
+.tabs{display:flex;gap:8px;margin:8px 0 12px}.tabs button{font-weight:600}.tabs button.on{background:var(--ac);color:var(--card);border-color:var(--ac)}[hidden]{display:none!important}.opts{display:flex;flex-wrap:wrap;gap:10px;margin-top:12px}.opts button{flex:1 1 140px;padding:12px;font-weight:600}.hud{display:flex;flex-wrap:wrap;gap:14px;font-weight:600}.fb{margin:12px 0;padding:12px;border-radius:10px;font-weight:600}.fb.t{background:var(--oks);color:var(--ok)}.fb.c{background:var(--kos);color:var(--ko)}.big{font-size:1.4rem;font-weight:700;text-align:center;padding:16px;background:var(--bg);border-radius:10px;overflow-wrap:anywhere;margin:10px 0}
+</style>
+</head>
+<body>
+<main>
+<h1>Generador de Tablas de Verdad</h1>
+<div class="tabs"><button id="tG" class="on">🧮 Generador</button><button id="tJ">🎮 Juego</button></div>
+<p class="sub">Escribe una proposición con símbolos o con palabras. La tabla se calcula con las reglas de la lógica proposicional.</p>
+
+<div class="card">
+<h2>Expresión</h2>
+<input type="text" id="inp" value="SI P Y Q ENTONCES R" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="Expresión lógica">
+<div class="row" id="syms"></div>
+<div class="row" id="exs"></div>
+<div id="err"></div>
+</div>
+
+<div id="game" hidden></div><div id="out"></div>
+
+<div class="card guide">
+<h2>Guía de conectivos</h2>
+<div class="wrap"><table>
+<tr><th>Nombre</th><th>Símbolo</th><th>Palabras</th><th>Alternativas</th></tr>
+<tr><td>Negación</td><td>¬</td><td><code>NO</code></td><td><code>~</code> <code>!</code></td></tr>
+<tr><td>Conjunción</td><td>∧</td><td><code>Y</code></td><td><code>&amp;</code> <code>^</code></td></tr>
+<tr><td>Disyunción</td><td>∨</td><td><code>O</code></td><td><code>|</code></td></tr>
+<tr><td>Condicional</td><td>→</td><td><code>SI … ENTONCES …</code></td><td><code>-&gt;</code> <code>=&gt;</code></td></tr>
+<tr><td>Bicondicional</td><td>↔</td><td><code>SI Y SOLO SI</code></td><td><code>&lt;-&gt;</code> <code>SII</code></td></tr>
+</table></div>
+<p><small>Prioridad (de mayor a menor): ¬, ∧, ∨, →, ↔. Usa paréntesis para cambiar el orden. Las variables son letras o nombres como P, Q, R, A1 (máximo 6; se distingue entre mayúsculas y minúsculas, así que P y p son variables distintas); «Y» y «O» están reservadas como conectivos. Verdadero = V, Falso = F.</small></p>
+</div>
+</main>
+
+<script>
+(function(){
+"use strict";
+var inp=document.getElementById("inp"),errBox=document.getElementById("err"),out=document.getElementById("out");
+var OPS={and:"∧",or:"∨",imp:"→",iff:"↔"};
+var env={};
+
+/* ---------- Analizador léxico ---------- */
+function tokenize(src){
+  var s=src.replace(/[¿?]/g," "),i=0,t=[],m;
+  while(i<s.length){
+    var c=s[i],rest=s.slice(i);
+    if(/\s/.test(c)){i++;continue}
+    if(c==="("||c===")"){t.push({k:c,x:c,p:i});i++;continue}
+    if(m=/^(<->|<=>)/.exec(rest)){t.push({k:"IFF",x:m[1],p:i});i+=m[1].length;continue}
+    if(m=/^(->|=>)/.exec(rest)){t.push({k:"IMP",x:m[1],p:i});i+=2;continue}
+    if("¬~!".indexOf(c)>=0){t.push({k:"NOT",x:c,p:i});i++;continue}
+    if("∧&^".indexOf(c)>=0){t.push({k:"AND",x:c,p:i});i++;continue}
+    if("∨|".indexOf(c)>=0){t.push({k:"OR",x:c,p:i});i++;continue}
+    if(c==="→"){t.push({k:"IMP",x:c,p:i});i++;continue}
+    if(c==="↔"){t.push({k:"IFF",x:c,p:i});i++;continue}
+    if(m=/^s[ií]\s+y\s+s[oó]lo\s+s[ií](?![A-Za-z0-9_áéíóúüñ])/i.exec(rest)){t.push({k:"IFF",x:m[0].replace(/\s+/g," "),p:i});i+=m[0].length;continue}
+    if(m=/^[A-Za-zÁÉÍÓÚÜáéíóúüÑñ_][A-Za-z0-9ÁÉÍÓÚÜáéíóúüÑñ_]*/.exec(rest)){
+      var w=m[0],l=w.toLowerCase(),k="VAR";
+      if(l==="no")k="NOT";else if(l==="y")k="AND";else if(l==="o")k="OR";
+      else if(l==="si"||l==="sí")k="SI";else if(l==="entonces")k="THEN";else if(l==="sii")k="IFF";
+      t.push({k:k,x:w,p:i});i+=w.length;continue;
+    }
+    throw {msg:"Carácter no reconocido «"+c+"» en la posición "+(i+1)+"."};
+  }
+  return t;
+}
+
+/* ---------- Analizador sintáctico (descenso recursivo) ---------- */
+function parse(tokens){
+  var pos=0;
+  function peek(){return tokens[pos]}
+  function isBin(t){return t&&(t.k==="AND"||t.k==="OR"||t.k==="IMP"||t.k==="IFF")}
+  function bicond(){
+    var l=imp();
+    while(peek()&&peek().k==="IFF"){pos++;l={t:"bin",op:"iff",l:l,r:imp()}}
+    return l;
+  }
+  function imp(){
+    var l=or();
+    if(peek()&&peek().k==="IMP"){pos++;return {t:"bin",op:"imp",l:l,r:imp()}}
+    return l;
+  }
+  function or(){
+    var l=and();
+    while(peek()&&peek().k==="OR"){pos++;l={t:"bin",op:"or",l:l,r:and()}}
+    return l;
+  }
+  function and(){
+    var l=not();
+    while(peek()&&peek().k==="AND"){pos++;l={t:"bin",op:"and",l:l,r:not()}}
+    return l;
+  }
+  function not(){
+    var t=peek();
+    if(t&&t.k==="NOT"){pos++;return {t:"not",a:not()}}
+    return atom();
+  }
+  function atom(){
+    var t=peek(),prev=tokens[pos-1];
+    if(!t){
+      if(prev&&prev.k==="NOT")throw {msg:"Falta lo que se niega después de «"+prev.x+"»."};
+      if(prev&&isBin(prev))throw {msg:"Falta un operando después de «"+prev.x+"»."};
+      if(prev&&prev.k==="SI")throw {msg:"Falta la condición después de «"+prev.x+"»."};
+      if(prev&&prev.k==="(")throw {msg:"Hay un paréntesis «(» vacío o sin contenido."};
+      throw {msg:"La expresión está incompleta: se esperaba una variable, «¬» o «(»."};
+    }
+    if(t.k==="VAR"){pos++;return {t:"v",n:t.x}}
+    if(t.k==="("){
+      pos++;
+      if(peek()&&peek().k===")")throw {msg:"Los paréntesis de la posición "+(t.p+1)+" están vacíos."};
+      var e=bicond();
+      if(!peek()||peek().k!==")")throw {msg:"Falta cerrar el paréntesis «(» de la posición "+(t.p+1)+"."};
+      pos++;return e;
+    }
+    if(t.k==="SI"){
+      pos++;
+      var c=bicond();
+      if(!peek()||peek().k!=="THEN")throw {msg:"Después de «"+t.x+"» y su condición se esperaba «ENTONCES»."};
+      pos++;
+      var r=bicond();
+      return {t:"bin",op:"imp",l:c,r:r};
+    }
+    if(isBin(t))throw {msg:"El operador «"+t.x+"» (posición "+(t.p+1)+") necesita un operando a su izquierda."};
+    if(t.k===")")throw {msg:"Paréntesis de cierre «)» sin su «(» en la posición "+(t.p+1)+"."};
+    if(t.k==="THEN")throw {msg:"«"+t.x+"» solo puede usarse junto con «SI … ENTONCES …»."};
+    throw {msg:"Símbolo inesperado «"+t.x+"» en la posición "+(t.p+1)+"."};
+  }
+  if(!tokens.length)throw {msg:"Escribe una expresión para generar la tabla."};
+  var tree=bicond(),t=peek();
+  if(t){
+    var prev=tokens[pos-1];
+    if(t.k===")")throw {msg:"Paréntesis de cierre «)» sin su «(» en la posición "+(t.p+1)+"."};
+    if(t.k==="THEN")throw {msg:"«"+t.x+"» aparece sin un «SI» que lo anteceda."};
+    if(t.k==="VAR"||t.k==="("||t.k==="SI"||t.k==="NOT")throw {msg:"Falta un operador (Y, O, →, ↔) entre «"+prev.x+"» y «"+t.x+"»."};
+    throw {msg:"Símbolo inesperado «"+t.x+"» en la posición "+(t.p+1)+"."};
+  }
+  return tree;
+}
+
+/* ---------- Semántica ---------- */
+function ev(n,e){
+  switch(n.t){
+    case "v":return e[n.n];
+    case "not":return !ev(n.a,e);
+    default:
+      var a=ev(n.l,e),b=ev(n.r,e);
+      if(n.op==="and")return a&&b;
+      if(n.op==="or")return a||b;
+      if(n.op==="imp")return !a||b;
+      return a===b;
+  }
+}
+function fmt(n,top){
+  if(n.t==="v")return n.n;
+  if(n.t==="not")return "¬"+fmt(n.a,false);
+  var s=fmt(n.l,false)+" "+OPS[n.op]+" "+fmt(n.r,false);
+  return top?s:"("+s+")";
+}
+function vars(n,acc){
+  if(n.t==="v"){if(acc.indexOf(n.n)<0)acc.push(n.n)}
+  else if(n.t==="not")vars(n.a,acc);
+  else{vars(n.l,acc);vars(n.r,acc)}
+  return acc;
+}
+function subs(n,acc,seen){
+  if(n.t==="v")return acc;
+  if(n.t==="not")subs(n.a,acc,seen);else{subs(n.l,acc,seen);subs(n.r,acc,seen)}
+  var f=fmt(n,true);
+  if(!seen[f]){seen[f]=1;acc.push({n:n,f:f})}
+  return acc;
+}
+var VF=function(b){return b?"V":"F"};
+
+/* ---------- Interfaz ---------- */
+function el(tag,cls,txt){var e=document.createElement(tag);if(cls)e.className=cls;if(txt!=null)e.textContent=txt;return e}
+
+function render(){
+  errBox.innerHTML="";out.innerHTML="";inp.classList.remove("bad");
+  var tree;
+  try{tree=parse(tokenize(inp.value))}
+  catch(e){
+    if(!e||!e.msg)throw e;
+    if(inp.value.trim()){inp.classList.add("bad");errBox.appendChild(el("div","err","⚠ "+e.msg))}
+    else{errBox.appendChild(el("p","sub","Escribe una expresión para generar la tabla."))}
+    return;
+  }
+  var vs=vars(tree,[]).sort();
+  if(vs.length>6){inp.classList.add("bad");errBox.appendChild(el("div","err","⚠ Hay "+vs.length+" variables; el máximo permitido es 6 (64 filas)."));return}
+  vs.forEach(function(v){if(!(v in env))env[v]=true});
+  Object.keys(env).forEach(function(k){if(vs.indexOf(k)<0)delete env[k]});
+
+  var cols=subs(tree,[],{}),n=vs.length,rows=1<<n,fin=cols.length?cols[cols.length-1].f:null;
+  var data=[],tc=0;
+  for(var i=0;i<rows;i++){
+    var e={};
+    vs.forEach(function(v,j){e[v]=!((i>>(n-1-j))&1)});
+    var vals=cols.map(function(c){return ev(c.n,e)});
+    var r=cols.length?vals[vals.length-1]:e[vs[0]];
+    if(r)tc++;
+    data.push({e:e,vals:vals,r:r});
+  }
+  var kind=tc===rows?"t":tc===0?"c":"k";
+  var label=kind==="t"?"Tautología (siempre verdadera)":kind==="c"?"Contradicción (siempre falsa)":"Contingencia (a veces V, a veces F)";
+
+  /* Resultado resumen */
+  var c1=el("div","card");
+  c1.appendChild(el("h2",null,"Proposición analizada"));
+  var p=el("div",null);p.style.fontSize="1.25rem";p.style.fontWeight="600";p.textContent=fmt(tree,true);
+  c1.appendChild(p);
+  var cl=el("div",null);cl.style.marginTop="10px";
+  var b=el("span","badge "+kind,label);cl.appendChild(b);
+  cl.appendChild(el("small",null,"  "+tc+" de "+rows+" filas verdaderas"));
+  c1.appendChild(cl);
+  var df=el("p",null,"");df.style.margin="10px 0 0";
+  df.innerHTML="<small><b>Tautología:</b> siempre verdadera. <b>Contradicción:</b> siempre falsa. <b>Contingencia:</b> puede ser verdadera o falsa según los valores de las variables.</small>";
+  c1.appendChild(df);
+  out.appendChild(c1);
+
+  /* Evaluador interactivo */
+  var c2=el("div","card");
+  c2.appendChild(el("h2",null,"¿Es verdadera o falsa? Elige los valores"));
+  var tg=el("div","row");
+  vs.forEach(function(v){
+    var w=el("div","tog");w.appendChild(el("strong",null,v+" ="));
+    [true,false].forEach(function(val){
+      var bt=el("button",(env[v]===val?"on ":"")+VF(val),VF(val));
+      bt.onclick=function(){env[v]=val;render()};
+      w.appendChild(bt);
+    });
+    tg.appendChild(w);
+  });
+  c2.appendChild(tg);
+  var cur=ev(tree,env);
+  var rs=el("div","res");
+  rs.appendChild(document.createTextNode("Con "+vs.map(function(v){return v+"="+VF(env[v])}).join(", ")+" el resultado es "));
+  rs.appendChild(el("span","badge "+(cur?"t":"c"),cur?"VERDADERO":"FALSO"));
+  c2.appendChild(rs);
+  out.appendChild(c2);
+
+  /* Tabla */
+  var c3=el("div","card");
+  c3.appendChild(el("h2",null,"Tabla de verdad"));
+  var wr=el("div","wrap"),tb=el("table"),hd=el("tr");
+  vs.forEach(function(v){hd.appendChild(el("th",null,v))});
+  cols.forEach(function(c){hd.appendChild(el("th",c.f===fin?"fin":"",c.f))});
+  tb.appendChild(hd);
+  data.forEach(function(d){
+    var tr=el("tr");
+    var match=vs.every(function(v){return d.e[v]===env[v]});
+    if(match)tr.className="hl";
+    vs.forEach(function(v){tr.appendChild(el("td",VF(d.e[v]),VF(d.e[v])))});
+    if(cols.length)d.vals.forEach(function(x,j){
+      tr.appendChild(el("td",VF(x)+(j===cols.length-1?" fin":""),VF(x)));
+    });
+    tb.appendChild(tr);
+  });
+  wr.appendChild(tb);c3.appendChild(wr);
+  c3.appendChild(el("p",null,"")).innerHTML="<small>La fila resaltada corresponde a los valores elegidos arriba. Las columnas intermedias muestran cada paso de la evaluación.</small>";
+  out.appendChild(c3);
+}
+
+/* Botones de símbolos y ejemplos */
+var symsBox=document.getElementById("syms");
+["¬","∧","∨","→","↔","(",")"].forEach(function(s){
+  var b=el("button","sym",s);b.type="button";
+  b.onclick=function(){
+    var a=inp.selectionStart==null?inp.value.length:inp.selectionStart,z=inp.selectionEnd==null?a:inp.selectionEnd;
+    inp.value=inp.value.slice(0,a)+s+inp.value.slice(z);
+    inp.focus();inp.setSelectionRange(a+1,a+1);render();
+  };
+  symsBox.appendChild(b);
+});
+var clr=el("button",null,"Borrar");clr.onclick=function(){inp.value="";inp.focus();render()};
+symsBox.appendChild(clr);
+var exsBox=document.getElementById("exs");
+["P → Q","SI P Y Q ENTONCES R","NO (P O Q) ↔ (NO P Y NO Q)","P ∨ ¬P","(P → Q) ∧ (Q → R)","P Y NO P"].forEach(function(x){
+  var b=el("button","ex",x);b.onclick=function(){inp.value=x;render()};exsBox.appendChild(b);
+});
+/* ---------- Modo juego ---------- */
+var tG=document.getElementById("tG"),tJ=document.getElementById("tJ"),gm=document.getElementById("game"),panels=[inp.parentNode,out,document.querySelector(".guide")];
+var LV=[{v:["P","Q"],d:1},{v:["P","Q"],d:2},{v:["P","Q","R"],d:2},{v:["P","Q","R"],d:3},{v:["P","Q","R"],d:3}];
+var G=null,best=0;
+try{best=+localStorage.getItem("tv-best")||0}catch(e){}
+function mode(m){var g=m==="g";tG.className=g?"on":"";tJ.className=g?"":"on";panels.forEach(function(p){p.hidden=!g});gm.hidden=g;if(!g)gRender()}
+tG.onclick=function(){mode("g")};tJ.onclick=function(){mode("j")};
+function rnd(n){return Math.floor(Math.random()*n)}
+function pick(a){return a[rnd(a.length)]}
+function lit(vs){var v={t:"v",n:pick(vs)};return Math.random()<.3?{t:"not",a:v}:v}
+function gen(vs,d){
+  if(d===0)return lit(vs);
+  var b={t:"bin",op:pick(["and","or","imp","iff"]),l:gen(vs,Math.random()<.4?0:d-1),r:gen(vs,Math.random()<.4?0:d-1)};
+  return Math.random()<.2?{t:"not",a:b}:b;
+}
+function cls(t){
+  var vs=vars(t,[]),n=vs.length,c=0,tot=1<<n;
+  for(var i=0;i<tot;i++){var e={};vs.forEach(function(v,j){e[v]=!((i>>(n-1-j))&1)});if(ev(t,e))c++}
+  return {k:c===tot?"t":c===0?"c":"k",c:c,n:tot};
+}
+function newQ(){
+  var L=LV[G.lvl-1],type=Math.random()<(G.lvl<3?.5:.35)?"eval":"class",target=pick(["t","c","k","k"]),t,tries=0;
+  do{t=gen(L.v,L.d);tries++}while(tries<400&&(fmt(t,true).length>46||(type==="class"&&cls(t).k!==target)));
+  var vs=vars(t,[]).sort(),env={};vs.forEach(function(v){env[v]=Math.random()<.5});
+  var r=cls(t);
+  G.q={type:type,t:t,env:env,vs:vs,info:r,sol:type==="eval"?VF(ev(t,env)):r.k};
+}
+function tbl(tree,hl){
+  var vs=vars(tree,[]).sort(),cols=subs(tree,[],{}),n=vs.length,wr=el("div","wrap"),tb=el("table"),h=el("tr");
+  vs.forEach(function(v){h.appendChild(el("th",null,v))});
+  cols.forEach(function(c,j){h.appendChild(el("th",j===cols.length-1?"fin":"",c.f))});
+  tb.appendChild(h);
+  for(var i=0;i<(1<<n);i++){
+    var e={};vs.forEach(function(v,j){e[v]=!((i>>(n-1-j))&1)});
+    var tr=el("tr");if(hl&&vs.every(function(v){return e[v]===hl[v]}))tr.className="hl";
+    vs.forEach(function(v){tr.appendChild(el("td",VF(e[v]),VF(e[v])))});
+    cols.forEach(function(c,j){var x=ev(c.n,e);tr.appendChild(el("td",VF(x)+(j===cols.length-1?" fin":""),VF(x)))});
+    tb.appendChild(tr);
+  }
+  wr.appendChild(tb);return wr;
+}
+function ans(a){
+  var q=G.q;if(q.done)return;q.done=true;q.ok=(a===q.sol);q.pick=a;
+  if(q.ok){G.streak++;q.pts=Math.max(1,10*G.lvl+5*Math.min(G.streak-1,5)-(q.hint?5:0));G.score+=q.pts}
+  else{G.lives--;G.streak=0}
+  gRender();
+}
+function fin(){
+  G.over=!G.won;
+  if(G.score>best){best=G.score;try{localStorage.setItem("tv-best",best)}catch(e){}}
+  gRender();
+}
+function nxt(){
+  if(G.lives<=0){fin();return}
+  G.round++;G.msg="";
+  if(G.round>=5){G.lvl++;G.round=0;if(G.lvl>5){G.won=true;fin();return}G.msg="¡Nivel "+(G.lvl-1)+" superado! Ahora es más difícil."}
+  newQ();gRender();
+}
+function card(){var c=el("div","card");gm.appendChild(c);return c}
+function gRender(){
+  gm.innerHTML="";
+  if(!G||G.over||G.won){
+    var c0=card();
+    if(!G){
+      c0.appendChild(el("h2",null,"🎮 Reto de lógica"));
+      c0.appendChild(el("p",null,"Supera 5 niveles de 5 retos cada uno. En cada reto debes evaluar una proposición con valores dados (V o F) o clasificarla como tautología, contradicción o contingencia. Tienes 3 vidas: cada error te quita una. Las rachas dan puntos extra."));
+    }else{
+      c0.appendChild(el("h2",null,G.won?"🏆 ¡Completaste los 5 niveles!":"Fin del juego"));
+      c0.appendChild(el("p",null,"Puntos: "+G.score+(G.score>0&&G.score>=best?" (¡récord!)":"")));
+    }
+    c0.appendChild(el("p",null,"Récord: "+best));
+    var pb=el("button","sym",G?"Jugar de nuevo":"Jugar");
+    pb.onclick=function(){G={lvl:1,score:0,lives:3,streak:0,round:0,msg:""};newQ();gRender()};
+    c0.appendChild(pb);return;
+  }
+  var q=G.q,c=card(),hud=el("div","hud");
+  hud.appendChild(el("span",null,"Nivel "+G.lvl+"/5"));
+  hud.appendChild(el("span",null,"Reto "+(G.round+1)+"/5"));
+  hud.appendChild(el("span",null,"⭐ "+G.score));
+  hud.appendChild(el("span",null,"♥ ".repeat(Math.max(G.lives,0))||"💀"));
+  hud.appendChild(el("span",null,"🔥 "+G.streak));
+  c.appendChild(hud);
+  if(G.msg)c.appendChild(el("div","fb t",G.msg));
+  c.appendChild(el("p",null,q.type==="eval"?"Si "+q.vs.map(function(v){return v+" = "+VF(q.env[v])}).join(", ")+", ¿qué valor tiene la proposición?":"Clasifica esta proposición:"));
+  c.appendChild(el("div","big",fmt(q.t,true)));
+  var opts=q.type==="eval"?[["V","Verdadero"],["F","Falso"]]:[["t","Tautología"],["c","Contradicción"],["k","Contingencia"]];
+  var ob=el("div","opts");
+  opts.forEach(function(o){
+    var b=el("button",null,o[1]);
+    if(q.done){
+      b.disabled=true;
+      if(o[0]===q.sol){b.style.background="var(--oks)";b.style.color="var(--ok)"}
+      else if(o[0]===q.pick){b.style.background="var(--kos)";b.style.color="var(--ko)"}
+    }else b.onclick=function(){ans(o[0])};
+    ob.appendChild(b);
+  });
+  c.appendChild(ob);
+  if(!q.done&&!q.hint){
+    var hb=el("button","ex","💡 Ver tabla de verdad como pista (−5 puntos)");hb.style.marginTop="12px";
+    hb.onclick=function(){q.hint=true;gRender()};c.appendChild(hb);
+  }
+  if(q.done){
+    var names={t:"tautología",c:"contradicción",k:"contingencia"},txt;
+    if(q.ok)txt="✅ ¡Correcto! +"+q.pts+" puntos";
+    else txt="❌ Incorrecto. La respuesta correcta era: "+(q.type==="eval"?(q.sol==="V"?"Verdadero":"Falso"):names[q.sol])+".";
+    c.appendChild(el("div","fb "+(q.ok?"t":"c"),txt));
+    c.appendChild(el("p",null,q.type==="eval"?"Resolviendo paso a paso con las reglas de cada conectivo, la fila resaltada da el resultado.":"La columna final tiene "+q.info.c+" valores V de "+q.info.n+" filas: "+(q.sol==="t"?"todos V, por eso es tautología.":q.sol==="c"?"todos F, por eso es contradicción.":"mezcla de V y F, por eso es contingencia.")));
+  }
+  if(q.done||q.hint)c.appendChild(tbl(q.t,q.done&&q.type==="eval"?q.env:null));
+  if(q.done){
+    var nb=el("button","sym",G.lives<=0?"Ver resultado":"Siguiente →");nb.style.marginTop="12px";
+    nb.onclick=nxt;c.appendChild(nb);
+  }
+}
+inp.addEventListener("input",render);
+render();
+})();
+</script>
+</body>
+</html>

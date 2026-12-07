@@ -1,0 +1,171 @@
+<!DOCTYPE html>
+<html lang="es"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Ciudad Lógica · Tablas de verdad</title>
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Barlow+Condensed:wght@500;700&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#0a0c14;--ink:#f3efe6;--gold:#ffc83d;--hot:#ff2e63;--ok:#27f5a0;--dim:#8a8fa8;color-scheme:dark;box-sizing:border-box}
+*{box-sizing:inherit;margin:0}
+html,body{height:100%;overflow:hidden;background:var(--bg);color:var(--ink);font-family:"Barlow Condensed","Arial Narrow",sans-serif;font-weight:500;touch-action:none;user-select:none}
+canvas{display:block;position:fixed;inset:0}
+.big{font-family:"Bebas Neue",Impact,sans-serif;letter-spacing:.04em;font-weight:400}
+#hud{position:fixed;inset:0;pointer-events:none;padding:calc(env(safe-area-inset-top,0px) + 10px) 14px 10px}
+#top{display:flex;justify-content:space-between;align-items:flex-start;gap:10px}
+#money{font-size:34px;color:var(--ok);text-shadow:2px 2px 0 #000;line-height:1}
+#stars{font-size:22px;color:var(--gold);text-shadow:2px 2px 0 #000;text-align:right}
+#cnt{font-size:16px;color:var(--ink);text-shadow:1px 1px 0 #000}
+#obj{position:fixed;left:50%;transform:translateX(-50%);top:calc(env(safe-area-inset-top,0px) + 64px);background:#000b;border-left:4px solid var(--gold);padding:6px 12px;font-size:17px;max-width:92vw;text-align:left}
+#arrow{position:fixed;left:50%;top:calc(env(safe-area-inset-top,0px) + 112px);margin-left:-18px;font-size:36px;color:var(--gold);width:36px;text-align:center;text-shadow:0 0 12px var(--gold)}
+#pad{position:fixed;bottom:calc(env(safe-area-inset-bottom,0px) + 16px);left:0;right:0;display:none;justify-content:space-between;padding:0 16px;pointer-events:none}
+@media(pointer:coarse){#pad{display:flex}}
+#pad div{display:flex;gap:10px;pointer-events:auto}
+#pad button{width:68px;height:68px;border-radius:50%;border:2px solid #fff6;background:#0009;color:var(--ink);font-size:26px}
+#pad button:active{background:var(--gold);color:#000}
+#ov{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;background:#05060bd9;padding:calc(env(safe-area-inset-top,0px) + 12px) 12px calc(env(safe-area-inset-bottom,0px) + 12px);overflow:auto;touch-action:pan-y}
+#ov[hidden]{display:none}
+.card{width:min(460px,100%);background:#12151f;border:2px solid var(--gold);box-shadow:8px 8px 0 var(--hot);padding:18px;max-height:100%;overflow:auto}
+.card h2{font-size:42px;line-height:1;color:var(--gold)}
+.card .tag{color:var(--hot);font-size:17px;font-weight:700;margin-bottom:2px}
+.card p{font-size:19px;line-height:1.25;margin:10px 0}
+.f{font-family:"Bebas Neue",Impact,sans-serif;font-size:30px;letter-spacing:.06em;color:var(--ok);margin:6px 0}
+table{width:100%;border-collapse:collapse;margin:10px 0;text-align:center}
+th{font-size:24px;color:var(--gold);border-bottom:2px solid var(--gold);padding:4px}
+td{padding:3px;font-size:22px;border-bottom:1px solid #2a2f45}
+.V{color:var(--ok)}.F{color:var(--hot)}
+td button{width:64px;height:40px;font:inherit;font-size:22px;background:#1d2233;color:var(--dim);border:2px dashed var(--dim);cursor:pointer}
+td button.V{border:2px solid var(--ok);background:#0f2b22}td button.F{border:2px solid var(--hot);background:#2d1019}
+tr.bad td button{outline:3px solid var(--hot);animation:sh .3s}
+@keyframes sh{25%{transform:translateX(-4px)}75%{transform:translateX(4px)}}
+#msg{min-height:26px;font-size:18px;color:var(--gold)}
+.btns{display:flex;gap:10px;margin-top:8px}
+.btns button{flex:1;padding:12px;font-family:"Bebas Neue",Impact,sans-serif;font-size:24px;letter-spacing:.05em;border:0;background:var(--gold);color:#000;cursor:pointer}
+.btns button.g{background:transparent;color:var(--ink);border:2px solid var(--dim)}
+@media(prefers-reduced-motion:reduce){tr.bad td button{animation:none}}
+</style></head><body>
+<div id="hud">
+ <div id="top"><div><div id="money" class="big">$0</div><div id="cnt">Misiones 0/6</div></div><div id="stars" class="big">Búsqueda ☆☆☆☆☆</div></div>
+ <div id="obj"></div><div id="arrow">▲</div>
+</div>
+<div id="pad"><div><button id="bl">◀</button><button id="br">▶</button></div><div><button id="bu">▲</button><button id="bd">▼</button></div></div>
+<div id="ov"><div class="card" id="cd"></div></div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script>
+const $=id=>document.getElementById(id);
+const M=[
+{n:"El Portero",c:"AND (Y)",v:["A","B"],f:r=>r[0]&r[1],s:"S = A ∧ B",x:20,z:20,
+ b:"Un matón custodia el almacén. Solo te deja pasar si llevas la contraseña (A) Y la invitación (B). S es «puedes entrar». Completa la columna S.",
+ tip:"AND solo es verdadero cuando TODAS las entradas son verdaderas."},
+{n:"El Soplón",c:"OR (O)",v:["A","B"],f:r=>r[0]|r[1],s:"S = A ∨ B",x:-60,z:60,
+ b:"La policía llega si suena la alarma (A) O si un vecino llama (B). Con que pase una de las dos basta. S es «llega la policía».",
+ tip:"OR solo es falso cuando TODAS las entradas son falsas."},
+{n:"Cámara Rota",c:"NOT (NO)",v:["A"],f:r=>1-r[0],s:"S = ¬A",x:60,z:-20,
+ b:"La puerta trasera solo se abre cuando NO hay vigilante (A = hay vigilante). S es «puerta abierta». La negación invierte el valor.",
+ tip:"NOT invierte: lo verdadero pasa a falso y lo falso a verdadero."},
+{n:"Doble Cruce",c:"AND + NOT",v:["A","B"],f:r=>r[0]&(1-r[1]),s:"S = A ∧ ¬B",x:-20,z:-60,
+ b:"Pasas el control si tienes la llave (A) pero NO te siguen (B). Primero piensa en ¬B, luego combínalo con A.",
+ tip:"Resuelve primero lo que está dentro (¬B) y después la operación principal."},
+{n:"La Promesa",c:"Implicación (→)",v:["A","B"],f:r=>(1-r[0])|r[1],s:"S = A → B",x:100,z:60,
+ b:"El jefe prometió: «Si te pago (A), entonces entregas el paquete (B)». S es «la promesa se cumple». Solo se rompe si te paga y NO entregas. Si no pagó, la promesa no se rompe.",
+ tip:"A → B solo es falso cuando A es verdadero y B es falso."},
+{n:"Golpe Final",c:"Compuesta",v:["A","B","C"],f:r=>(r[0]|r[1])&(1-r[2]),s:"S = (A ∨ B) ∧ ¬C",x:-100,z:-60,
+ b:"Para el atraco necesitas el coche (A) O la moto (B), y que NO haya policía (C). Calcula (A ∨ B), luego ¬C, y combínalos.",
+ tip:"En fórmulas compuestas, resuelve por partes: paréntesis, negaciones y al final la operación principal."}
+];
+let cur=-1,open=true,ans=[],bad=[],err=0,solved=false,money=0,done=M.map(()=>0),sp=0,hd=0;
+const rowsOf=i=>{const n=M[i].v.length,o=[];for(let r=0;r<1<<n;r++){const b=M[i].v.map((_,k)=>1-((r>>(n-1-k))&1));o.push({b,s:+!!M[i].f(b)})}return o};
+const T=x=>x?"V":"F";
+function stars(){const e=cur>=0?Math.min(err,5):0;$("stars").textContent="Búsqueda "+"★".repeat(e)+"☆".repeat(5-e)}
+function card(h){$("cd").innerHTML=h;$("ov").hidden=false;open=true;stars()}
+function intro(){card(`<div class="tag">CIUDAD LÓGICA</div><h2 class="big">Tablas de verdad: el golpe</h2>
+<p>Conduce por la ciudad hasta las marcas amarillas. Cada misión es un puzzle: completa la columna S de la tabla de verdad. <span class="V">V</span> = verdadero, <span class="F">F</span> = falso.</p>
+<p>Cada error sube tu nivel de búsqueda. Con 5 estrellas te atrapan y reinicias la tabla.</p>
+<p>Controles: W A S D o flechas. En el móvil, los botones de abajo.</p>
+<div class="btns"><button id="go">CONDUCIR</button></div>`);$("go").onclick=()=>{$("ov").hidden=true;open=false}}
+function render(){const m=M[cur],R=rowsOf(cur);
+ let t=`<table><tr>${m.v.map(v=>`<th>${v}</th>`).join("")}<th>S</th></tr>`;
+ R.forEach((r,i)=>{t+=`<tr class="${bad[i]?"bad":""}">${r.b.map(b=>`<td class="${T(b)}">${T(b)}</td>`).join("")}<td><button data-r="${i}" class="${ans[i]==null?"":T(ans[i])}">${ans[i]==null?"?":T(ans[i])}</button></td></tr>`});
+ t+="</table>";
+ card(`<div class="tag">MISIÓN ${cur+1} · ${m.c}</div><h2 class="big">${m.n}</h2><p>${m.b}</p><div class="f">${m.s}</div>${t}<div id="msg"></div>
+ <div class="btns"><button id="ck">VERIFICAR</button><button id="ex" class="g">SALIR</button></div>`);
+ $("ex").onclick=close;$("ck").onclick=check;
+ document.querySelectorAll("td button").forEach(b=>b.onclick=()=>{const r=+b.dataset.r;ans[r]=ans[r]==null?1:ans[r]?0:1;bad=[];render()})}
+function close(){$("ov").hidden=true;open=false;cur=-1;stars()}
+function check(){const R=rowsOf(cur),msg=$("msg");
+ if(ans.some(a=>a==null)){msg.textContent="Completa todas las filas de S antes de verificar.";return}
+ bad=R.map((r,i)=>r.s!==ans[i]);const n=bad.filter(Boolean).length;
+ if(!n){const rw=Math.max(100,500-100*err);money+=rw;done[cur]=1;solved=true;
+  const all=done.every(Boolean);
+  card(`<div class="tag">MISIÓN CUMPLIDA</div><h2 class="big">${M[cur].n}</h2><div class="f" style="font-size:44px">+$${rw}</div><p>${M[cur].tip}</p>${all?`<p class="V">¡Completaste las 6 misiones! Eres el capo de la lógica. Ya dominas AND, OR, NOT, implicación y fórmulas compuestas.</p>`:""}<div class="btns"><button id="ex">CONTINUAR</button></div>`);
+  $("ex").onclick=close;cur=cur;$("money").textContent="$"+money;$("cnt").textContent="Misiones "+done.filter(Boolean).length+"/6";err=0;mk[cur].mat.color.set(0x27f5a0);return}
+ err++;stars();
+ if(err>=5){ans=ans.map(()=>null);bad=[];err=0;render();$("msg").textContent="¡La policía te atrapó! Reinicia la tabla e inténtalo con calma.";return}
+ render();$("msg").textContent=`Fallaste en ${n} fila${n>1?"s":""} (marcadas en rojo). Revisa la regla y corrige.`}
+function openM(i){cur=i;ans=Array(1<<M[i].v.length).fill(null);bad=[];err=0;render()}
+
+// ---------- 3D ----------
+const R=new THREE.WebGLRenderer({antialias:true});R.setPixelRatio(Math.min(devicePixelRatio,2));R.setSize(innerWidth,innerHeight);document.body.prepend(R.domElement);
+const S=new THREE.Scene();S.background=new THREE.Color(0x0a0c14);S.fog=new THREE.Fog(0x0a0c14,40,170);
+const C=new THREE.PerspectiveCamera(62,innerWidth/innerHeight,.1,300);
+S.add(new THREE.HemisphereLight(0x8fa0ff,0x2a1530,1));const sun=new THREE.DirectionalLight(0xffb98a,.7);sun.position.set(50,80,30);S.add(sun);
+const g=new THREE.Mesh(new THREE.PlaneGeometry(600,600),new THREE.MeshLambertMaterial({color:0x1b1d2b}));g.rotation.x=-Math.PI/2;S.add(g);
+function tex(){const c=document.createElement("canvas");c.width=c.height=64;const x=c.getContext("2d");x.fillStyle="#1b1e2e";x.fillRect(0,0,64,64);for(let y=4;y<64;y+=12)for(let a=4;a<64;a+=12){x.fillStyle=Math.random()<.45?"#ffd98a":"#2a2f45";x.fillRect(a,y,6,7)}const t=new THREE.CanvasTexture(c);t.wrapS=t.wrapT=THREE.RepeatWrapping;return t}
+const TX=tex(),pal=[0xb9a6ff,0xff9bb8,0x9be7ff,0xffd9a0,0xc2c7d9],walls=[];
+const slab=new THREE.MeshLambertMaterial({color:0x34374d});
+for(let bx=-80;bx<=80;bx+=40)for(let bz=-80;bz<=80;bz+=40){
+ const s=new THREE.Mesh(new THREE.BoxGeometry(28,.4,28),slab);s.position.set(bx,.2,bz);S.add(s);
+ for(let q=0;q<4;q++){const w=8+Math.random()*4,d=8+Math.random()*4,h=6+Math.random()*26,cx=bx+(q&1?7:-7),cz=bz+(q&2?7:-7);
+  const t=TX.clone();t.needsUpdate=true;t.repeat.set(Math.round(w/4),Math.round(h/4));
+  const b=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),new THREE.MeshLambertMaterial({map:t,color:pal[(Math.random()*5)|0]}));
+  b.position.set(cx,h/2+.4,cz);S.add(b);walls.push({x:cx,z:cz,w:w/2,d:d/2})}}
+// líneas de calle
+const ln=new THREE.MeshBasicMaterial({color:0x5a5f7a});
+for(let p=-100;p<=100;p+=40)for(let k=-110;k<=110;k+=8){
+ const a=new THREE.Mesh(new THREE.PlaneGeometry(.5,3),ln);a.rotation.x=-Math.PI/2;a.position.set(p,.03,k);S.add(a);
+ const b=new THREE.Mesh(new THREE.PlaneGeometry(3,.5),ln);b.rotation.x=-Math.PI/2;b.position.set(k,.03,p);S.add(b)}
+// coche
+const car=new THREE.Group(),bm=new THREE.MeshLambertMaterial({color:0xff2e63});
+const bo=new THREE.Mesh(new THREE.BoxGeometry(2,.8,4.2),bm);bo.position.y=.7;car.add(bo);
+const ca=new THREE.Mesh(new THREE.BoxGeometry(1.7,.7,2),new THREE.MeshLambertMaterial({color:0x222638}));ca.position.set(0,1.4,-.2);car.add(ca);
+const wm=new THREE.MeshLambertMaterial({color:0x000000});
+[[-1,1.4],[1,1.4],[-1,-1.4],[1,-1.4]].forEach(([x,z])=>{const w=new THREE.Mesh(new THREE.BoxGeometry(.4,.8,.8),wm);w.position.set(x,.4,z);car.add(w)});
+const hl=new THREE.Mesh(new THREE.BoxGeometry(1.6,.2,.1),new THREE.MeshBasicMaterial({color:0xfff2b0}));hl.position.set(0,.8,2.1);car.add(hl);
+car.position.set(-20,0,20);S.add(car);
+// marcadores
+const mk=M.map((m,i)=>{const mat=new THREE.MeshBasicMaterial({color:0xffc83d,transparent:true,opacity:.35,side:THREE.DoubleSide});
+ const o=new THREE.Mesh(new THREE.CylinderGeometry(3.5,3.5,16,24,1,true),mat);o.position.set(m.x,8,m.z);S.add(o);
+ const r=new THREE.Mesh(new THREE.TorusGeometry(3.5,.25,8,32),mat);r.rotation.x=Math.PI/2;r.position.set(m.x,.5,m.z);S.add(r);return{mat,r}});
+
+const k={};addEventListener("keydown",e=>k[e.code]=1);addEventListener("keyup",e=>k[e.code]=0);
+[["bl","ArrowLeft"],["br","ArrowRight"],["bu","ArrowUp"],["bd","ArrowDown"]].forEach(([id,c])=>{const b=$(id);
+ b.addEventListener("pointerdown",e=>{k[c]=1;b.setPointerCapture(e.pointerId)});["pointerup","pointercancel"].forEach(ev=>b.addEventListener(ev,()=>k[c]=0))});
+addEventListener("resize",()=>{R.setSize(innerWidth,innerHeight);C.aspect=innerWidth/innerHeight;C.updateProjectionMatrix()});
+
+let last=performance.now(),inside=-1;
+function loop(now){requestAnimationFrame(loop);const dt=Math.min((now-last)/1000,.05);last=now;
+ if(!open){
+  const up=k.KeyW||k.ArrowUp,dn=k.KeyS||k.ArrowDown,l=k.KeyA||k.ArrowLeft,r=k.KeyD||k.ArrowRight;
+  sp+=((up?1:0)-(dn?1:0))*26*dt;if(!up&&!dn)sp*=Math.pow(.15,dt);sp=Math.max(-10,Math.min(26,sp));
+  hd+=((l?1:0)-(r?1:0))*2.1*dt*Math.min(1,Math.abs(sp)/6)*(sp>=0?1:-1);
+  let nx=car.position.x+Math.sin(hd)*sp*dt,nz=car.position.z+Math.cos(hd)*sp*dt;
+  nx=Math.max(-115,Math.min(115,nx));nz=Math.max(-115,Math.min(115,nz));
+  if(walls.some(w=>Math.abs(nx-w.x)<w.w+1.4&&Math.abs(nz-w.z)<w.d+1.4)){sp*=-.3}else{car.position.x=nx;car.position.z=nz}
+  car.rotation.y=hd;
+  // misiones
+  let hit=-1;M.forEach((m,i)=>{if(!done[i]&&Math.hypot(m.x-car.position.x,m.z-car.position.z)<4.2)hit=i});
+  if(hit>=0&&inside!==hit){inside=hit;sp=0;openM(hit)}if(hit<0)inside=-1;
+ }
+ // cámara
+ const fx=Math.sin(hd),fz=Math.cos(hd);
+ C.position.lerp(new THREE.Vector3(car.position.x-fx*11,6.5,car.position.z-fz*11),.12);
+ C.lookAt(car.position.x+fx*6,1.5,car.position.z+fz*6);
+ // HUD / guía
+ let best=-1,bd=1e9;M.forEach((m,i)=>{if(done[i])return;const d=Math.hypot(m.x-car.position.x,m.z-car.position.z);if(d<bd){bd=d;best=i}});
+ if(best>=0){const m=M[best],rel=Math.atan2(m.x-car.position.x,m.z-car.position.z)-hd;
+  $("obj").textContent=`Próxima: ${m.n} · ${Math.round(bd)} m`;$("arrow").style.transform=`rotate(${-rel}rad)`;$("arrow").style.display="block"}
+ else{$("obj").textContent="Ciudad limpia. ¡Todas las misiones completadas!";$("arrow").style.display="none"}
+ mk.forEach((m,i)=>{m.r.rotation.z=now/600;m.r.position.y=.5+Math.sin(now/300+i)*.3});
+ R.render(S,C)}
+requestAnimationFrame(loop);intro();
+</script>
+</body></html>

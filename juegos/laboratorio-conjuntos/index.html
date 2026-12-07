@@ -1,0 +1,1479 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>Laboratorio de Conjuntos</title>
+<style>
+  /* Variables de tema estilo iOS / Glassmorphism con soporte claro y oscuro */
+  :root {
+    --bg1: #e0d4fc;
+    --bg2: #b9e2f5;
+    --card: rgba(255, 255, 255, 0.74);
+    --txt: #1c1c1e;
+    --sub: #636366;
+    --line: rgba(60, 60, 67, 0.16);
+    --accent: #6e56cf;
+    --accent-soft: rgba(110, 86, 207, 0.15);
+    --green: #28cd41;
+    --red: #ff3b30;
+    --blue: #007aff;
+    --fill: rgba(118, 118, 128, 0.13);
+    --tile: rgba(255, 255, 255, 0.4);
+    --cauldron: #2c2c2e;
+  }
+
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg1: #191326;
+      --bg2: #122436;
+      --card: rgba(36, 36, 40, 0.74);
+      --txt: #f5f5f7;
+      --sub: #a1a1a6;
+      --line: rgba(235, 235, 245, 0.16);
+      --accent: #9b87f5;
+      --accent-soft: rgba(155, 135, 245, 0.2);
+      --green: #30d158;
+      --red: #ff453a;
+      --blue: #0a84ff;
+      --fill: rgba(118, 118, 128, 0.26);
+      --tile: rgba(255, 255, 255, 0.05);
+      --cauldron: #141416;
+    }
+  }
+
+  * {
+    box-sizing: border-box;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  html, body {
+    margin: 0;
+    min-height: 100%;
+  }
+
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    color: var(--txt);
+    background: linear-gradient(155deg, var(--bg1), var(--bg2));
+    background-attachment: fixed;
+    overflow-x: hidden;
+  }
+
+  /* Fondo animado de laboratorio alquímico */
+  #lab-bg {
+    position: fixed;
+    inset: 0;
+    pointer-events: none;
+    overflow: hidden;
+    z-index: 0;
+  }
+
+  #lab-bg::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background:
+      repeating-linear-gradient(0deg, var(--tile) 0 1px, transparent 1px 64px),
+      repeating-linear-gradient(90deg, var(--tile) 0 1px, transparent 1px 64px);
+  }
+
+  .bubble {
+    position: absolute;
+    bottom: -10vh;
+    border-radius: 50%;
+    background: radial-gradient(circle at 30% 30%, rgba(255, 255, 255, 0.85), rgba(155, 135, 245, 0.25));
+    border: 1px solid rgba(255, 255, 255, 0.4);
+    animation: rise linear infinite;
+  }
+
+  @keyframes rise {
+    0% { transform: translateY(0) scale(0.8); opacity: 0; }
+    20% { opacity: 0.55; }
+    100% { transform: translateY(-115vh) scale(1.25); opacity: 0; }
+  }
+
+  .cauldron-bg {
+    position: absolute;
+    left: 4%;
+    bottom: 10px;
+    font-size: 54px;
+    animation: brew 2.6s ease-in-out infinite;
+    opacity: 0.85;
+  }
+
+  @keyframes brew {
+    0%, 100% { transform: rotate(-3deg); }
+    50% { transform: rotate(3deg) translateY(-3px); }
+  }
+
+  .vapor {
+    position: absolute;
+    bottom: 62px;
+    left: calc(4% + 16px);
+    width: 20px;
+    height: 20px;
+    border-radius: 50%;
+    background: rgba(168, 85, 247, 0.55);
+    filter: blur(8px);
+    animation: floatVapor 3.4s ease-out infinite;
+  }
+
+  @keyframes floatVapor {
+    0% { transform: translate(0, 0) scale(0.6); opacity: 0; }
+    30% { opacity: 0.85; }
+    100% { transform: translate(18px, -150px) scale(2.6); opacity: 0; }
+  }
+
+  .flask-bg {
+    position: absolute;
+    right: 5%;
+    bottom: 12px;
+    font-size: 48px;
+    transform-origin: 50% 80%;
+    animation: swirl 3.2s ease-in-out infinite;
+    opacity: 0.85;
+  }
+
+  @keyframes swirl {
+    0%, 60%, 100% { transform: rotate(0deg); }
+    20% { transform: rotate(-16deg); }
+    40% { transform: rotate(14deg); }
+  }
+
+  .sparkle {
+    position: absolute;
+    right: calc(5% + 16px);
+    bottom: 58px;
+    font-size: 24px;
+    animation: spark 3.2s ease-in-out infinite;
+  }
+
+  @keyframes spark {
+    0%, 15% { transform: translateY(0) scale(0.4); opacity: 0; }
+    45% { transform: translate(-24px, -120px) scale(1.1); opacity: 1; }
+    85%, 100% { transform: translate(-40px, -180px) scale(0.5); opacity: 0; }
+  }
+
+  /* Contenedor principal */
+  #app {
+    position: relative;
+    z-index: 1;
+    max-width: 540px;
+    margin: 0 auto;
+    padding: max(18px, env(safe-area-inset-top)) 16px max(110px, env(safe-area-inset-bottom));
+  }
+
+  .screen {
+    display: none;
+  }
+
+  .screen.on {
+    display: block;
+    animation: fadeIn 0.35s cubic-bezier(0.2, 0.8, 0.2, 1);
+  }
+
+  @keyframes fadeIn {
+    from { opacity: 0; transform: translateY(14px) scale(0.98); }
+    to { opacity: 1; transform: none; }
+  }
+
+  h1 {
+    font-size: 32px;
+    letter-spacing: -0.8px;
+    margin: 6px 0 4px;
+  }
+
+  h2 {
+    font-size: 24px;
+    letter-spacing: -0.5px;
+    margin: 4px 0 8px;
+  }
+
+  .sub {
+    color: var(--sub);
+    font-size: 15px;
+    line-height: 1.4;
+    margin: 0 0 14px;
+  }
+
+  /* Tarjetas Glassmorphism */
+  .card {
+    background: var(--card);
+    backdrop-filter: blur(24px) saturate(180%);
+    -webkit-backdrop-filter: blur(24px) saturate(180%);
+    border: 1px solid var(--line);
+    border-radius: 22px;
+    padding: 16px;
+    margin: 12px 0;
+    box-shadow: 0 8px 30px rgba(0, 0, 0, 0.07);
+  }
+
+  .card h3 {
+    margin: 0 0 10px;
+    font-size: 12px;
+    text-transform: uppercase;
+    letter-spacing: 0.7px;
+    color: var(--sub);
+    font-weight: 700;
+  }
+
+  /* Cabecera de ronda y marcador */
+  .hdr {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 8px;
+    margin-bottom: 8px;
+    font-size: 14px;
+  }
+
+  .pill {
+    background: var(--fill);
+    padding: 6px 12px;
+    border-radius: 99px;
+    font-weight: 600;
+  }
+
+  .score {
+    color: var(--sub);
+    font-weight: 600;
+  }
+
+  /* Inputs y controles segmentados */
+  input[type="text"] {
+    width: 100%;
+    font: inherit;
+    font-size: 16px;
+    padding: 12px 14px;
+    border-radius: 14px;
+    border: 1px solid var(--line);
+    background: var(--fill);
+    color: var(--txt);
+    margin-bottom: 8px;
+    outline: none;
+    transition: border-color 0.2s;
+  }
+
+  input[type="text"]:last-child {
+    margin-bottom: 0;
+  }
+
+  input[type="text"]:focus {
+    border-color: var(--accent);
+  }
+
+  .seg {
+    display: flex;
+    background: var(--fill);
+    border-radius: 12px;
+    padding: 3px;
+    gap: 3px;
+  }
+
+  .seg button {
+    flex: 1;
+    border: 0;
+    background: transparent;
+    font: inherit;
+    font-size: 15px;
+    font-weight: 600;
+    padding: 9px 6px;
+    border-radius: 9px;
+    color: var(--txt);
+    cursor: pointer;
+    transition: 0.2s;
+  }
+
+  .seg button.on {
+    background: #fff;
+    color: #000;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.15);
+  }
+
+  @media (prefers-color-scheme: dark) {
+    .seg button.on {
+      background: #52525b;
+      color: #fff;
+    }
+  }
+
+  /* Botones */
+  .btn {
+    display: block;
+    width: 100%;
+    border: 0;
+    background: var(--accent);
+    color: #fff;
+    font: inherit;
+    font-size: 17px;
+    font-weight: 600;
+    padding: 14px;
+    border-radius: 16px;
+    cursor: pointer;
+    margin-top: 10px;
+    transition: transform 0.12s, opacity 0.2s;
+  }
+
+  .btn:active {
+    transform: scale(0.97);
+  }
+
+  .btn.gray {
+    background: var(--fill);
+    color: var(--accent);
+  }
+
+  .btn.red {
+    background: var(--fill);
+    color: var(--red);
+  }
+
+  .row {
+    display: flex;
+    gap: 10px;
+  }
+
+  .row .btn {
+    margin-top: 10px;
+  }
+
+  .link {
+    background: none;
+    border: 0;
+    color: var(--accent);
+    font: inherit;
+    font-size: 15px;
+    font-weight: 600;
+    cursor: pointer;
+    padding: 10px;
+    width: 100%;
+  }
+
+  /* Visualización del Caldero con Conjuntos A, B y Objetivo */
+  .cauldron-box {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+    margin-bottom: 10px;
+  }
+
+  .set-bowl {
+    background: var(--fill);
+    border: 1px solid var(--line);
+    border-radius: 18px;
+    padding: 12px;
+    text-align: center;
+    position: relative;
+  }
+
+  .set-bowl .badge {
+    display: inline-block;
+    font-size: 13px;
+    font-weight: 700;
+    padding: 3px 10px;
+    border-radius: 99px;
+    margin-bottom: 8px;
+  }
+
+  .badge-a {
+    background: rgba(255, 59, 48, 0.16);
+    color: var(--red);
+  }
+
+  .badge-b {
+    background: rgba(0, 122, 255, 0.16);
+    color: var(--blue);
+  }
+
+  .badge-t {
+    background: rgba(40, 205, 65, 0.18);
+    color: var(--green);
+  }
+
+  .items-row {
+    min-height: 38px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    flex-wrap: wrap;
+    font-size: 24px;
+  }
+
+  .empty-txt {
+    font-size: 14px;
+    color: var(--sub);
+    font-weight: 600;
+  }
+
+  /* Selectores de elementos para A, B y Objetivo */
+  .elem-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 8px;
+  }
+
+  .elem-btn {
+    border: 1.5px solid var(--line);
+    background: var(--fill);
+    color: var(--txt);
+    border-radius: 14px;
+    padding: 8px 4px;
+    font: inherit;
+    cursor: pointer;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 2px;
+    transition: all 0.18s;
+  }
+
+  .elem-btn .em {
+    font-size: 24px;
+  }
+
+  .elem-btn .lbl {
+    font-size: 11px;
+    font-weight: 600;
+    color: var(--sub);
+  }
+
+  .elem-btn.on-a {
+    background: rgba(255, 59, 48, 0.18);
+    border-color: var(--red);
+  }
+
+  .elem-btn.on-b {
+    background: rgba(0, 122, 255, 0.18);
+    border-color: var(--blue);
+  }
+
+  .elem-btn.on-t {
+    background: rgba(40, 205, 65, 0.2);
+    border-color: var(--green);
+  }
+
+  /* Chips de operador obligatorio */
+  .chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+
+  .chip {
+    border: 1px solid var(--line);
+    background: var(--fill);
+    color: var(--txt);
+    font: inherit;
+    font-size: 14px;
+    font-weight: 500;
+    padding: 7px 12px;
+    border-radius: 99px;
+    cursor: pointer;
+    transition: 0.15s;
+  }
+
+  .chip.on {
+    background: var(--accent);
+    color: #fff;
+    border-color: var(--accent);
+  }
+
+  /* Barra de fórmula del Aprendiz */
+  .bar {
+    min-height: 60px;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    align-items: center;
+    padding: 4px 0;
+  }
+
+  .bar .ph {
+    color: var(--sub);
+    font-size: 15px;
+  }
+
+  .tok {
+    background: var(--fill);
+    border: 1px solid var(--line);
+    border-radius: 12px;
+    padding: 6px 11px;
+    font-size: 20px;
+    font-weight: 700;
+    animation: popIn 0.22s cubic-bezier(0.3, 1.8, 0.5, 1);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .tok.set-a { color: var(--red); }
+  .tok.set-b { color: var(--blue); }
+  .tok.set-u { color: var(--accent); }
+
+  @keyframes popIn {
+    from { transform: scale(0.4); opacity: 0; }
+    to { transform: scale(1); opacity: 1; }
+  }
+
+  /* Teclado táctil */
+  .pal {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 8px;
+  }
+
+  .pal button {
+    border: 1px solid var(--line);
+    background: var(--card);
+    color: var(--txt);
+    border-radius: 16px;
+    padding: 10px 4px;
+    font: inherit;
+    cursor: pointer;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 2px;
+    min-height: 56px;
+    transition: transform 0.1s, background 0.15s;
+  }
+
+  .pal button:active {
+    transform: scale(0.92);
+  }
+
+  .pal .sym-big {
+    font-size: 22px;
+    font-weight: 700;
+    line-height: 1.1;
+  }
+
+  .pal small {
+    font-size: 10px;
+    color: var(--sub);
+    font-weight: 600;
+  }
+
+  /* Mensaje de error */
+  .err {
+    background: rgba(255, 59, 48, 0.15);
+    color: var(--red);
+    border-radius: 12px;
+    padding: 10px 12px;
+    font-size: 14px;
+    font-weight: 600;
+    margin-top: 8px;
+    display: none;
+  }
+
+  .err.on {
+    display: block;
+    animation: shake 0.38s;
+  }
+
+  @keyframes shake {
+    25% { transform: translateX(-6px); }
+    75% { transform: translateX(6px); }
+  }
+
+  /* Resultados, Diagrama de Venn y Tabla */
+  .hero {
+    text-align: center;
+    font-size: 62px;
+    margin: 4px 0;
+  }
+
+  .mono {
+    font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  }
+
+  .steps div {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 10px;
+    padding: 8px 0;
+    border-bottom: 1px solid var(--line);
+    font-size: 15px;
+  }
+
+  .steps div:last-child {
+    border-bottom: 0;
+  }
+
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    text-align: center;
+    font-size: 15px;
+  }
+
+  td, th {
+    padding: 8px 4px;
+    border-bottom: 1px solid var(--line);
+  }
+
+  th {
+    color: var(--sub);
+    font-size: 12px;
+    text-transform: uppercase;
+  }
+
+  .yes {
+    color: var(--green);
+    font-weight: 700;
+  }
+
+  .no {
+    color: var(--sub);
+    opacity: 0.55;
+  }
+
+  /* Diagrama de Venn SVG */
+  .venn-wrap {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    margin: 4px 0;
+  }
+
+  /* Modal deslizante de reglas */
+  #sheet {
+    position: fixed;
+    inset: 0;
+    z-index: 30;
+    background: rgba(0, 0, 0, 0.42);
+    backdrop-filter: blur(4px);
+    display: none;
+    align-items: flex-end;
+    justify-content: center;
+  }
+
+  #sheet.on {
+    display: flex;
+  }
+
+  #sheet .in {
+    background: var(--bg1);
+    color: var(--txt);
+    width: 100%;
+    max-width: 540px;
+    max-height: 88vh;
+    overflow-y: auto;
+    border-radius: 26px 26px 0 0;
+    padding: 22px 20px 34px;
+    box-shadow: 0 -10px 40px rgba(0, 0, 0, 0.25);
+    animation: slideUp 0.32s cubic-bezier(0.2, 0.8, 0.2, 1);
+  }
+
+  @keyframes slideUp {
+    from { transform: translateY(100%); }
+    to { transform: translateY(0); }
+  }
+
+  #sheet li {
+    margin: 9px 0;
+    line-height: 1.45;
+  }
+
+  /* Lluvia de celebración */
+  .rain {
+    position: fixed;
+    top: -40px;
+    z-index: 25;
+    font-size: 28px;
+    animation: fall 2.6s ease-in forwards;
+    pointer-events: none;
+  }
+
+  @keyframes fall {
+    to { transform: translateY(112vh) rotate(540deg); }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .bubble, .cauldron-bg, .vapor, .flask-bg, .sparkle, .rain {
+      animation: none !important;
+    }
+  }
+</style>
+</head>
+<body>
+
+<!-- Fondo animado de laboratorio alquímico -->
+<div id="lab-bg">
+  <div class="vapor"></div>
+  <div class="vapor" style="animation-delay: 1.2s"></div>
+  <div class="vapor" style="animation-delay: 2.3s"></div>
+  <div class="cauldron-bg">⚗️</div>
+  <div class="flask-bg">🧪</div>
+  <div class="sparkle">✨</div>
+</div>
+
+<!-- Modal de Instrucciones -->
+<div id="sheet">
+  <div class="in">
+    <h2>¿Cómo se juega?</h2>
+    <ol>
+      <li><b>El Alquimista</b> prepara el caldero usando el universo de 4 elementos (🔥 Fuego, 💧 Agua, 🌿 Tierra, 💨 Aire). Define qué elementos van en el conjunto <b>A</b>, cuáles van en <b>B</b> y cuál es el <b>conjunto objetivo</b> de la poción.</li>
+      <li><b>El Aprendiz</b> construye una fórmula de teoría de conjuntos usando <b>A</b>, <b>B</b>, <b>U</b> (Universo), <b>∅</b> (Vacío) y los operadores:
+        <br>• <b>∪</b> Unión (elementos en A o en B)
+        <br>• <b>∩</b> Intersección (elementos en ambos)
+        <br>• <b>−</b> Diferencia (en el primero, pero no en el segundo)
+        <br>• <b>△</b> Diferencia simétrica (en uno o en otro, pero no en ambos)
+        <br>• <b>′</b> Complemento (todo lo del universo U que no está en el conjunto)
+      </li>
+      <li><b>Verificación:</b> Si el resultado de la fórmula coincide con el objetivo del Alquimista, el Aprendiz gana <b>+1 punto</b> (y <b>+1 extra</b> si usó al menos 3 operadores distintos). Si falla o se rinde, el punto es para el Alquimista.</li>
+      <li>Los roles de Alquimista y Aprendiz se alternan en cada ronda.</li>
+    </ol>
+    <p class="sub"><b>Precedencia:</b> Primero el complemento (<b>′</b>), luego intersección (<b>∩</b>) y al final unión (<b>∪</b>), diferencia (<b>−</b>) y diferencia simétrica (<b>△</b>) de izquierda a derecha. Usa paréntesis <b>( )</b> cuando quieras agrupar.</p>
+    <button class="btn" data-act="closerules">¡Entendido!</button>
+  </div>
+</div>
+
+<main id="app">
+  <!-- PANTALLA DE INICIO -->
+  <section class="screen on" id="home">
+    <div style="text-align: center; font-size: 68px; margin-top: 8px;">🔮</div>
+    <h1 style="text-align: center;">Laboratorio de Conjuntos</h1>
+    <p class="sub" style="text-align: center;">Destila pociones con teoría de conjuntos. Dos jugadores, un caldero y precisión matemática.</p>
+
+    <div class="card">
+      <h3>Jugadores</h3>
+      <input type="text" id="n0" placeholder="Jugador 1" maxlength="16">
+      <input type="text" id="n1" placeholder="Jugador 2" maxlength="16">
+    </div>
+
+    <div class="card">
+      <h3>Duración de la partida</h3>
+      <div class="seg" id="rseg"></div>
+    </div>
+
+    <div class="card">
+      <h3>Universo U &amp; Operadores</h3>
+      <div class="chips" id="guide-chips"></div>
+    </div>
+
+    <button class="btn" data-act="start">Entrar al laboratorio</button>
+    <button class="link" data-act="rules">¿Cómo se juega?</button>
+  </section>
+
+  <!-- PANTALLA DEL ALQUIMISTA -->
+  <section class="screen" id="alchemist"></section>
+
+  <!-- PANTALLA DEL APRENDIZ -->
+  <section class="screen" id="apprentice"></section>
+
+  <!-- PANTALLA DE RESULTADO -->
+  <section class="screen" id="result"></section>
+
+  <!-- PANTALLA FINAL -->
+  <section class="screen" id="final"></section>
+</main>
+
+<script>
+/* ---------- Definición del Universo y Operadores ---------- */
+const UNIV = [
+  { id: 'f', e: '🔥', name: 'Fuego' },
+  { id: 'w', e: '💧', name: 'Agua' },
+  { id: 't', e: '🌿', name: 'Tierra' },
+  { id: 'a', e: '💨', name: 'Aire' }
+];
+const ALL_IDS = UNIV.map(x => x.id);
+
+const OPS = {
+  union: { sym: '∪', name: 'Unión' },
+  inter: { sym: '∩', name: 'Intersección' },
+  diff:  { sym: '−', name: 'Diferencia' },
+  symd:  { sym: '△', name: 'Dif. simétrica' },
+  comp:  { sym: '′', name: 'Complemento' }
+};
+const OP_KEYS = Object.keys(OPS);
+
+/* ---------- Estado global del juego ---------- */
+const S = {
+  names: ['Jugador 1', 'Jugador 2'],
+  rounds: 5,
+  round: 1,
+  scores: [0, 0],
+  pot: {
+    A: new Set(['f', 'w']),
+    B: new Set(['w', 't']),
+    target: new Set(['f', 'w', 't']),
+    req: null
+  },
+  tokens: [],
+  res: null
+};
+
+const $ = s => document.querySelector(s);
+const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+const alchI = () => (S.round - 1) % 2;
+const apprI = () => 1 - alchI();
+const nm = i => esc(S.names[i]);
+
+function show(id) {
+  document.querySelectorAll('.screen').forEach(el => el.classList.toggle('on', el.id === id));
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+/* ---------- Burbujas decorativas en el fondo ---------- */
+(function initBubbles() {
+  const bg = $('#lab-bg');
+  for (let i = 0; i < 12; i++) {
+    const b = document.createElement('div');
+    b.className = 'bubble';
+    const size = 10 + Math.random() * 22;
+    b.style.width = size + 'px';
+    b.style.height = size + 'px';
+    b.style.left = (Math.random() * 94) + 'vw';
+    b.style.animationDuration = (7 + Math.random() * 8) + 's';
+    b.style.animationDelay = (-Math.random() * 10) + 's';
+    bg.appendChild(b);
+  }
+})();
+
+/* ---------- Utilidades de formato de conjuntos ---------- */
+function setEmojisHTML(set) {
+  if (!set || set.size === 0) return '<span class="empty-txt">∅ (Vacío)</span>';
+  return UNIV.filter(u => set.has(u.id)).map(u => `<span>${u.e}</span>`).join('');
+}
+
+function setBraceStr(set) {
+  if (!set || set.size === 0) return '∅';
+  const items = UNIV.filter(u => set.has(u.id)).map(u => u.e);
+  return '{ ' + items.join(', ') + ' }';
+}
+
+function setsEqual(s1, s2) {
+  if (s1.size !== s2.size) return false;
+  for (const x of s1) if (!s2.has(x)) return false;
+  return true;
+}
+
+function hdrHTML() {
+  return `<div class="hdr">
+    <span class="pill">Ronda ${S.round} / ${S.rounds}</span>
+    <span class="score">${nm(0)} <b>${S.scores[0]}</b> · ${nm(1)} <b>${S.scores[1]}</b></span>
+  </div>`;
+}
+
+function bowlsHTML(showTarget = false) {
+  const P = S.pot;
+  return `
+    <div class="cauldron-box">
+      <div class="set-bowl">
+        <span class="badge badge-a">Conjunto A</span>
+        <div class="items-row">${setEmojisHTML(P.A)}</div>
+      </div>
+      <div class="set-bowl">
+        <span class="badge badge-b">Conjunto B</span>
+        <div class="items-row">${setEmojisHTML(P.B)}</div>
+      </div>
+    </div>
+    ${showTarget ? `
+    <div class="set-bowl" style="margin-bottom: 10px; border-color: var(--green);">
+      <span class="badge badge-t">🎯 Objetivo a lograr</span>
+      <div class="items-row">${setEmojisHTML(P.target)}</div>
+      ${P.req ? `<div style="font-size: 13px; color: var(--sub); margin-top: 4px;">Requisito: usar operador <b>${OPS[P.req].sym}</b> (${OPS[P.req].name})</div>` : ''}
+    </div>` : ''}
+  `;
+}
+
+/* ---------- Pantalla de Inicio ---------- */
+$('#rseg').innerHTML = [3, 5, 7].map(n =>
+  `<button class="${n === 5 ? 'on' : ''}" data-act="rounds" data-v="${n}">${n} rondas</button>`
+).join('');
+
+$('#guide-chips').innerHTML =
+  UNIV.map(u => `<span class="chip">${u.e} ${u.name}</span>`).join('') +
+  OP_KEYS.map(k => `<span class="chip"><b>${OPS[k].sym}</b> ${OPS[k].name}</span>`).join('');
+
+/* ---------- Pantalla del Alquimista ---------- */
+function renderAlchemist() {
+  const P = S.pot;
+  const elemButtons = (setKey, activeClass) => UNIV.map(u => {
+    const active = P[setKey].has(u.id);
+    return `<button class="elem-btn ${active ? activeClass : ''}" data-act="toggle" data-set="${setKey}" data-id="${u.id}">
+      <span class="em">${u.e}</span>
+      <span class="lbl">${u.name}</span>
+    </button>`;
+  }).join('');
+
+  $('#alchemist').innerHTML = `
+    ${hdrHTML()}
+    <h2>🧙‍♂️ Alquimista ${nm(alchI())}</h2>
+    <p class="sub">Elige los ingredientes de <b>A</b> y <b>B</b>, y define la poción objetivo que deberá destilar tu aprendiz.</p>
+
+    ${bowlsHTML(false)}
+
+    <div class="card">
+      <h3>Elementos en Conjunto A</h3>
+      <div class="elem-grid">${elemButtons('A', 'on-a')}</div>
+    </div>
+
+    <div class="card">
+      <h3>Elementos en Conjunto B</h3>
+      <div class="elem-grid">${elemButtons('B', 'on-b')}</div>
+    </div>
+
+    <div class="card">
+      <h3>🎯 Conjunto Objetivo (Resultado esperado)</h3>
+      <div class="elem-grid">${elemButtons('target', 'on-t')}</div>
+    </div>
+
+    <div class="card">
+      <h3>Operador obligatorio (opcional)</h3>
+      <div class="chips">
+        <button class="chip ${!P.req ? 'on' : ''}" data-act="req" data-v="">Ninguno</button>
+        ${OP_KEYS.map(k => `<button class="chip ${P.req === k ? 'on' : ''}" data-act="req" data-v="${k}"><b>${OPS[k].sym}</b> ${OPS[k].name}</button>`).join('')}
+      </div>
+    </div>
+
+    <div class="row">
+      <button class="btn gray" data-act="dice">🎲 Sorpresa</button>
+      <button class="btn" data-act="brew">Entregar receta</button>
+    </div>
+  `;
+}
+
+/* ---------- Pantalla del Aprendiz ---------- */
+function renderApprentice() {
+  const keys = [
+    { v: 'A', label: 'A', sub: 'Conj. A', cls: 'set-a' },
+    { v: 'B', label: 'B', sub: 'Conj. B', cls: 'set-b' },
+    { v: 'U', label: 'U', sub: 'Universo', cls: 'set-u' },
+    { v: 'EMPTY', label: '∅', sub: 'Vacío', cls: '' },
+    { v: 'union', label: '∪', sub: 'Unión', cls: '' },
+    { v: 'inter', label: '∩', sub: 'Intersec.', cls: '' },
+    { v: 'diff', label: '−', sub: 'Diferencia', cls: '' },
+    { v: 'symd', label: '△', sub: 'Dif. sim.', cls: '' },
+    { v: 'comp', label: '′', sub: 'Complem.', cls: '' },
+    { v: '(', label: '(', sub: 'Abrir', cls: '' },
+    { v: ')', label: ')', sub: 'Cerrar', cls: '' }
+  ];
+
+  $('#apprentice').innerHTML = `
+    ${hdrHTML()}
+    <h2>⚗️ Aprendiz ${nm(apprI())}</h2>
+    <p class="sub">Combina los conjuntos para obtener exactamente el objetivo.</p>
+
+    ${bowlsHTML(true)}
+
+    <div class="card">
+      <h3>Tu fórmula de conjuntos</h3>
+      <div class="bar" id="bar"></div>
+      <div class="err" id="err"></div>
+    </div>
+
+    <div class="card">
+      <div class="pal">
+        ${keys.map(k => `
+          <button data-act="tok" data-v="${k.v}">
+            <span class="sym-big ${k.cls}">${k.label}</span>
+            <small>${k.sub}</small>
+          </button>
+        `).join('')}
+        <button data-act="back" title="Borrar último">
+          <span class="sym-big">⌫</span>
+          <small>Borrar</small>
+        </button>
+      </div>
+      <button class="btn gray" style="margin-top: 8px; padding: 10px; font-size: 14px;" data-act="clear">🗑 Limpiar fórmula</button>
+    </div>
+
+    <button class="btn" data-act="submit">Destilar y verificar</button>
+    <button class="btn red" data-act="giveup">Me rindo</button>
+  `;
+  updateBar();
+}
+
+function tokenLabel(t) {
+  if (t === 'EMPTY') return '∅';
+  if (OPS[t]) return OPS[t].sym;
+  return t;
+}
+
+function tokenClass(t) {
+  if (t === 'A') return 'set-a';
+  if (t === 'B') return 'set-b';
+  if (t === 'U') return 'set-u';
+  return '';
+}
+
+function updateBar() {
+  const bar = $('#bar');
+  if (!bar) return;
+  if (!S.tokens.length) {
+    bar.innerHTML = '<span class="ph">Toca los símbolos de abajo para armar tu fórmula…</span>';
+    return;
+  }
+  bar.innerHTML = S.tokens.map(t => `<span class="tok ${tokenClass(t)}">${esc(tokenLabel(t))}</span>`).join('');
+}
+
+function showErr(msg) {
+  const e = $('#err');
+  e.textContent = msg;
+  e.classList.remove('on');
+  void e.offsetWidth;
+  e.classList.add('on');
+}
+
+/* ---------- Parser y Evaluador de Teoría de Conjuntos ---------- */
+/*
+  Gramática con precedencia estándar:
+  expr   -> unionExpr
+  unionExpr -> interExpr ( ('union' | 'diff' | 'symd') interExpr )*
+  interExpr -> compExpr ( 'inter' compExpr )*
+  compExpr  -> primary ( 'comp' )*
+  primary   -> 'A' | 'B' | 'U' | 'EMPTY' | '(' expr ')'
+*/
+function parseSetFormula(tokens) {
+  if (!tokens.length) throw new Error('El caldero está vacío: escribe una fórmula primero.');
+  let i = 0;
+  const peek = () => tokens[i];
+  const fail = msg => { throw new Error(msg); };
+
+  function parseUnion() {
+    let left = parseInter();
+    while (peek() === 'union' || peek() === 'diff' || peek() === 'symd') {
+      const op = tokens[i++];
+      const right = parseInter();
+      left = { type: 'bin', op, left, right };
+    }
+    return left;
+  }
+
+  function parseInter() {
+    let left = parseComp();
+    while (peek() === 'inter') {
+      i++;
+      const right = parseComp();
+      left = { type: 'bin', op: 'inter', left, right };
+    }
+    return left;
+  }
+
+  function parseComp() {
+    let node = parsePrimary();
+    while (peek() === 'comp') {
+      i++;
+      node = { type: 'comp', expr: node };
+    }
+    return node;
+  }
+
+  function parsePrimary() {
+    const t = peek();
+    if (t === 'A' || t === 'B' || t === 'U' || t === 'EMPTY') {
+      i++;
+      return { type: 'atom', name: t };
+    }
+    if (t === '(') {
+      i++;
+      const inner = parseUnion();
+      if (peek() !== ')') fail('Falta cerrar un paréntesis ")".');
+      i++;
+      return inner;
+    }
+    if (t === undefined) {
+      fail('La fórmula está incompleta: falta un conjunto al final.');
+    }
+    if (t === ')') {
+      fail('Hay un paréntesis ")" que no cierra ninguna expresión.');
+    }
+    if (t === 'comp') {
+      fail('El complemento (′) va después de un conjunto o paréntesis, no al inicio.');
+    }
+    fail(`Falta un conjunto antes del operador "${OPS[t].sym}".`);
+  }
+
+  const ast = parseUnion();
+  if (i < tokens.length) {
+    const rem = tokens[i];
+    if (rem === ')') fail('Hay un paréntesis ")" de más.');
+    fail('Dos conjuntos o paréntesis seguidos necesitan un operador (∪, ∩, −, △) entre ellos.');
+  }
+  return ast;
+}
+
+function evalAST(node, env) {
+  if (node.type === 'atom') {
+    if (node.name === 'A') return new Set(env.A);
+    if (node.name === 'B') return new Set(env.B);
+    if (node.name === 'U') return new Set(ALL_IDS);
+    return new Set();
+  }
+  if (node.type === 'comp') {
+    const sub = evalAST(node.expr, env);
+    return new Set(ALL_IDS.filter(x => !sub.has(x)));
+  }
+  const L = evalAST(node.left, env);
+  const R = evalAST(node.right, env);
+  if (node.op === 'union') {
+    return new Set([...L, ...R]);
+  }
+  if (node.op === 'inter') {
+    return new Set([...L].filter(x => R.has(x)));
+  }
+  if (node.op === 'diff') {
+    return new Set([...L].filter(x => !R.has(x)));
+  }
+  if (node.op === 'symd') {
+    const out = new Set();
+    for (const x of L) if (!R.has(x)) out.add(x);
+    for (const x of R) if (!L.has(x)) out.add(x);
+    return out;
+  }
+  return new Set();
+}
+
+function astToStr(node, isRoot = true) {
+  if (node.type === 'atom') {
+    return node.name === 'EMPTY' ? '∅' : node.name;
+  }
+  if (node.type === 'comp') {
+    const inner = astToStr(node.expr, false);
+    const needsParens = node.expr.type === 'bin';
+    return (needsParens ? `(${inner})` : inner) + '′';
+  }
+  const s = `${astToStr(node.left, false)} ${OPS[node.op].sym} ${astToStr(node.right, false)}`;
+  return isRoot ? s : `(${s})`;
+}
+
+function collectSteps(node, env, list = [], seen = new Set()) {
+  if (node.type === 'atom') return list;
+  if (node.type === 'comp') {
+    collectSteps(node.expr, env, list, seen);
+  } else {
+    collectSteps(node.left, env, list, seen);
+    collectSteps(node.right, env, list, seen);
+  }
+  const label = astToStr(node, true);
+  if (!seen.has(label)) {
+    seen.add(label);
+    list.push({ expr: label, val: evalAST(node, env) });
+  }
+  return list;
+}
+
+/* ---------- Verificación y Pantalla de Resultado ---------- */
+function submitFormula() {
+  const P = S.pot;
+  let ast;
+  try {
+    ast = parseSetFormula(S.tokens);
+  } catch (err) {
+    return showErr(err.message);
+  }
+
+  if (P.req && !S.tokens.includes(P.req)) {
+    return showErr(`El Alquimista exige usar el operador ${OPS[P.req].sym} (${OPS[P.req].name}).`);
+  }
+
+  const env = { A: P.A, B: P.B };
+  const resultSet = evalAST(ast, env);
+  const ok = setsEqual(resultSet, P.target);
+
+  // Bonus si acierta usando 3 o más operadores distintos
+  const distinctOps = new Set(S.tokens.filter(t => OP_KEYS.includes(t))).size;
+  const bonus = ok && distinctOps >= 3;
+
+  S.res = { ast, env, resultSet, ok, bonus, giveup: false };
+  renderResult();
+}
+
+function buildVennSVG(A, B, resSet) {
+  // Clasificar cada elemento del universo en una de las 4 regiones de Venn
+  const onlyA = UNIV.filter(u => A.has(u.id) && !B.has(u.id));
+  const both  = UNIV.filter(u => A.has(u.id) && B.has(u.id));
+  const onlyB = UNIV.filter(u => !A.has(u.id) && B.has(u.id));
+  const out   = UNIV.filter(u => !A.has(u.id) && !B.has(u.id));
+
+  const renderRegion = (items, x, y) => {
+    return items.map((u, idx) => {
+      const inRes = resSet && resSet.has(u.id);
+      const dy = idx * 24 - ((items.length - 1) * 12);
+      return `<g transform="translate(${x}, ${y + dy})">
+        ${inRes ? `<circle r="13" fill="rgba(40, 205, 65, 0.35)" stroke="#28cd41" stroke-width="2"/>` : ''}
+        <text text-anchor="middle" dominant-baseline="central" font-size="18">${u.e}</text>
+      </g>`;
+    }).join('');
+  };
+
+  return `
+    <div class="venn-wrap">
+      <svg viewBox="0 0 320 190" width="100%" style="max-width: 340px; height: auto;">
+        <!-- Universo U -->
+        <rect x="6" y="6" width="308" height="178" rx="18" fill="rgba(120,120,128,0.08)" stroke="currentColor" stroke-opacity="0.25" stroke-width="1.5"/>
+        <text x="18" y="25" font-size="12" font-weight="700" fill="currentColor" opacity="0.6">U</text>
+        ${resSet ? `<text x="302" y="25" text-anchor="end" font-size="11" font-weight="600" fill="#28cd41">● En resultado</text>` : ''}
+
+        <!-- Círculo A -->
+        <circle cx="122" cy="100" r="64" fill="rgba(255, 59, 48, 0.16)" stroke="#ff3b30" stroke-width="2"/>
+        <text x="82" y="34" font-size="14" font-weight="700" fill="#ff3b30">A</text>
+
+        <!-- Círculo B -->
+        <circle cx="198" cy="100" r="64" fill="rgba(0, 122, 255, 0.16)" stroke="#007aff" stroke-width="2"/>
+        <text x="230" y="34" font-size="14" font-weight="700" fill="#007aff">B</text>
+
+        <!-- Elementos por región -->
+        ${renderRegion(onlyA, 92, 100)}
+        ${renderRegion(both, 160, 100)}
+        ${renderRegion(onlyB, 228, 100)}
+        ${renderRegion(out, 282, 145)}
+      </svg>
+    </div>
+  `;
+}
+
+function renderResult() {
+  const r = S.res;
+  const P = S.pot;
+
+  if (r.ok) {
+    S.scores[apprI()] += r.bonus ? 2 : 1;
+  } else {
+    S.scores[alchI()] += 1;
+  }
+
+  const stepsList = r.ast ? collectSteps(r.ast, r.env) : [];
+  const stepsHTML = r.ast ? `
+    <div class="card">
+      <h3>Evaluación paso a paso</h3>
+      <div class="steps">
+        ${stepsList.length
+          ? stepsList.map(st => `<div><span class="mono">${esc(st.expr)}</span><span>${setBraceStr(st.val)}</span></div>`).join('')
+          : `<div><span class="mono">${esc(astToStr(r.ast))}</span><span>${setBraceStr(r.resultSet)}</span></div>`
+        }
+      </div>
+    </div>
+  ` : '';
+
+  const tableHTML = `
+    <div class="card">
+      <h3>Tabla de pertenencia en el Universo U</h3>
+      <table>
+        <thead>
+          <tr>
+            <th>Elemento</th>
+            <th>∈ A</th>
+            <th>∈ B</th>
+            ${r.resultSet ? '<th>En fórmula</th>' : ''}
+            <th>Objetivo</th>
+          </tr>
+        </thead>
+        <tbody>
+          ${UNIV.map(u => {
+            const inA = P.A.has(u.id);
+            const inB = P.B.has(u.id);
+            const inR = r.resultSet ? r.resultSet.has(u.id) : false;
+            const inT = P.target.has(u.id);
+            return `<tr>
+              <td>${u.e} ${u.name}</td>
+              <td class="${inA ? 'yes' : 'no'}">${inA ? 'Sí' : 'No'}</td>
+              <td class="${inB ? 'yes' : 'no'}">${inB ? 'Sí' : 'No'}</td>
+              ${r.resultSet ? `<td class="${inR ? 'yes' : 'no'}">${inR ? 'Sí' : 'No'}</td>` : ''}
+              <td class="${inT ? 'yes' : 'no'}">${inT ? 'Sí' : 'No'}</td>
+            </tr>`;
+          }).join('')}
+        </tbody>
+      </table>
+    </div>
+  `;
+
+  const isLast = S.round >= S.rounds;
+  $('#result').innerHTML = `
+    ${hdrHTML()}
+    <div class="hero">${r.giveup ? '🏳️' : r.ok ? '🧪✨' : '💥'}</div>
+    <h2 style="text-align: center;">${r.giveup ? `${nm(apprI())} se rindió` : r.ok ? '¡Poción perfecta!' : 'La mezcla falló'}</h2>
+    <p class="sub" style="text-align: center;">
+      ${r.giveup
+        ? `Punto para el Alquimista ${nm(alchI())}.`
+        : `Obtuviste <b>${setBraceStr(r.resultSet)}</b> y el objetivo era <b>${setBraceStr(P.target)}</b>.<br>
+           ${r.ok
+             ? `+${r.bonus ? 2 : 1} punto${r.bonus ? 's' : ''} para ${nm(apprI())}${r.bonus ? ' (¡bonus por usar 3 operadores distintos!)' : ''}.`
+             : `Punto para ${nm(alchI())}.`
+           }`
+      }
+    </p>
+
+    ${r.ast ? `
+      <div class="card">
+        <h3>Fórmula interpretada</h3>
+        <div class="mono" style="font-size: 18px; font-weight: 700; text-align: center;">${esc(astToStr(r.ast))}</div>
+      </div>
+    ` : ''}
+
+    <div class="card">
+      <h3>Diagrama de Venn</h3>
+      ${buildVennSVG(P.A, P.B, r.resultSet)}
+    </div>
+
+    ${stepsHTML}
+    ${tableHTML}
+
+    <button class="btn" data-act="${isLast ? 'end' : 'next'}">${isLast ? 'Ver podio final' : 'Siguiente ronda'}</button>
+  `;
+
+  show('result');
+  if (r.ok) celebrateRain();
+}
+
+function celebrateRain() {
+  const icons = ['🔥', '💧', '🌿', '💨', '✨', '🧪', '🔮'];
+  for (let i = 0; i < 24; i++) {
+    const el = document.createElement('span');
+    el.className = 'rain';
+    el.textContent = icons[i % icons.length];
+    el.style.left = (Math.random() * 94) + 'vw';
+    el.style.animationDelay = (Math.random() * 0.7) + 's';
+    document.body.appendChild(el);
+    setTimeout(() => el.remove(), 3400);
+  }
+}
+
+function renderFinal() {
+  const [s0, s1] = S.scores;
+  const winner = s0 === s1 ? null : (s0 > s1 ? 0 : 1);
+
+  $('#final').innerHTML = `
+    <div class="hero">${winner === null ? '🤝' : '🏆'}</div>
+    <h1 style="text-align: center;">${winner === null ? '¡Empate alquímico!' : `${nm(winner)} gana`}</h1>
+    <p class="sub" style="text-align: center;">Excelente dominio de la teoría de conjuntos.</p>
+
+    <div class="card">
+      <h3>Marcador final</h3>
+      <div class="steps">
+        <div><span>${nm(0)}</span><b style="font-size: 20px;">${s0} pts</b></div>
+        <div><span>${nm(1)}</span><b style="font-size: 20px;">${s1} pts</b></div>
+      </div>
+    </div>
+
+    <button class="btn" data-act="again">Jugar otra partida</button>
+  `;
+
+  show('final');
+  if (winner !== null) celebrateRain();
+}
+
+/* ---------- Generador aleatorio para el botón Sorpresa ---------- */
+function randomizePot() {
+  const randSet = () => new Set(ALL_IDS.filter(() => Math.random() < 0.5));
+  S.pot.A = randSet();
+  S.pot.B = randSet();
+  // Generar un objetivo alcanzable combinando A y B con una operación válida
+  const ops = [
+    () => new Set([...S.pot.A, ...S.pot.B]),
+    () => new Set([...S.pot.A].filter(x => S.pot.B.has(x))),
+    () => new Set([...S.pot.A].filter(x => !S.pot.B.has(x))),
+    () => new Set([...S.pot.B].filter(x => !S.pot.A.has(x))),
+    () => new Set(ALL_IDS.filter(x => !S.pot.A.has(x))),
+    () => new Set(ALL_IDS.filter(x => !S.pot.B.has(x))),
+    () => new Set(ALL_IDS.filter(x => S.pot.A.has(x) !== S.pot.B.has(x)))
+  ];
+  S.pot.target = ops[Math.floor(Math.random() * ops.length)]();
+  renderAlchemist();
+}
+
+function startNewRound() {
+  S.pot = {
+    A: new Set(['f', 'w']),
+    B: new Set(['w', 't']),
+    target: new Set(['f', 'w', 't']),
+    req: null
+  };
+  renderAlchemist();
+  show('alchemist');
+}
+
+/* ---------- Manejador global de eventos ---------- */
+document.addEventListener('click', e => {
+  const btn = e.target.closest('[data-act]');
+  if (!btn) return;
+  const act = btn.dataset.act;
+
+  switch (act) {
+    case 'rules':
+      $('#sheet').classList.add('on');
+      break;
+    case 'closerules':
+      $('#sheet').classList.remove('on');
+      break;
+    case 'rounds':
+      S.rounds = Number(btn.dataset.v);
+      document.querySelectorAll('#rseg button').forEach(x => x.classList.toggle('on', x === btn));
+      break;
+    case 'start':
+      S.names = [
+        $('#n0').value.trim() || 'Jugador 1',
+        $('#n1').value.trim() || 'Jugador 2'
+      ];
+      S.round = 1;
+      S.scores = [0, 0];
+      startNewRound();
+      break;
+    case 'toggle': {
+      const setKey = btn.dataset.set;
+      const id = btn.dataset.id;
+      if (S.pot[setKey].has(id)) S.pot[setKey].delete(id);
+      else S.pot[setKey].add(id);
+      renderAlchemist();
+      break;
+    }
+    case 'req':
+      S.pot.req = btn.dataset.v || null;
+      renderAlchemist();
+      break;
+    case 'dice':
+      randomizePot();
+      break;
+    case 'brew':
+      S.tokens = [];
+      renderApprentice();
+      show('apprentice');
+      break;
+    case 'tok':
+      S.tokens.push(btn.dataset.v);
+      updateBar();
+      $('#err').classList.remove('on');
+      break;
+    case 'back':
+      S.tokens.pop();
+      updateBar();
+      $('#err').classList.remove('on');
+      break;
+    case 'clear':
+      S.tokens = [];
+      updateBar();
+      $('#err').classList.remove('on');
+      break;
+    case 'submit':
+      submitFormula();
+      break;
+    case 'giveup':
+      S.res = { ast: null, env: null, resultSet: null, ok: false, bonus: false, giveup: true };
+      renderResult();
+      break;
+    case 'next':
+      S.round++;
+      startNewRound();
+      break;
+    case 'end':
+      renderFinal();
+      break;
+    case 'again':
+      show('home');
+      break;
+  }
+});
+
+// Cerrar modal tocando fuera de la tarjeta
+$('#sheet').addEventListener('click', e => {
+  if (e.target === $('#sheet')) $('#sheet').classList.remove('on');
+});
+</script>
+</body>
+</html>

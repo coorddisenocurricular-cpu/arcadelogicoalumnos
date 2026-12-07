@@ -1,0 +1,440 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#140822">
+  <meta name="robots" content="noindex">
+  <title>Administración · Arcade Lógico UVP</title>
+  <link rel="icon" href="logo-uvp.png">
+  <link rel="stylesheet" href="assets/estilos.css?v=2">
+  <style>
+    .adm-tabs { display: flex; gap: 6px; flex-wrap: wrap; padding: 6px; border-radius: 18px; background: rgba(255,255,255,.06); border: 1px solid var(--glass-line); margin: 26px 0 22px; }
+    .adm-tabs button { position: relative; border: 0; border-radius: 13px; padding: 11px 18px; background: none; color: #d9c7e6; font-weight: 800; font-size: 14px; cursor: pointer; transition: background .2s; }
+    .adm-tabs button[aria-selected="true"] { background: #fff; color: var(--plum); box-shadow: 0 10px 20px -12px rgba(0,0,0,.7); }
+    .adm-tabs .bd { position: absolute; top: 4px; right: 4px; min-width: 19px; height: 19px; padding: 0 5px; border-radius: 10px; background: var(--magenta); color: #fff; font-size: 11px; line-height: 19px; }
+    .adm-bar { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; justify-content: space-between; margin-bottom: 16px; }
+    .adm-table { width: 100%; border-collapse: separate; border-spacing: 0; background: #fff; color: var(--ink); border-radius: 20px; overflow: hidden; box-shadow: var(--shadow); }
+    .adm-table th { text-align: left; font: 800 11px var(--mono); letter-spacing: .1em; text-transform: uppercase; color: var(--muted); padding: 12px 14px; background: #f8f3fb; border-bottom: 1px solid #efe4f6; }
+    .adm-table td { padding: 10px 14px; border-bottom: 1px solid #f3ecf7; font-size: 14px; vertical-align: middle; }
+    .adm-table tr:last-child td { border-bottom: 0; }
+    .adm-table tr:hover td { background: #fcf9fe; }
+    .adm-table .mini { width: 54px; }
+    .adm-table .mini .cart { padding: 6% 10% 20%; border-radius: 8px 8px 6px 6px; }
+    .adm-table .mini .cart .logo, .adm-table .mini .cart .sticker, .adm-table .mini .cart .screw { display: none; }
+    .adm-table .mini .cart .emoji { font-size: 17px; }
+    .adm-table b { display: block; }
+    .adm-table small { color: var(--muted); }
+    .pill { display: inline-block; border-radius: 999px; padding: 3px 9px; font-size: 11.5px; font-weight: 800; background: #f1e5fa; color: var(--plum); margin: 2px 3px 2px 0; }
+    .pill.warn { background: var(--warn-bg); color: var(--warn); }
+    .switch { position: relative; width: 44px; height: 26px; border: 0; border-radius: 26px; background: #d9cfe0; cursor: pointer; transition: background .25s; flex: 0 0 auto; }
+    .switch::after { content: ""; position: absolute; top: 3px; left: 3px; width: 20px; height: 20px; border-radius: 50%; background: #fff; box-shadow: 0 2px 4px rgba(0,0,0,.25); transition: transform .3s var(--spring); }
+    .switch[aria-checked="true"] { background: #2a9d68; }
+    .switch[aria-checked="true"]::after { transform: translateX(18px); }
+    .star-btn { border: 0; background: none; font-size: 22px; cursor: pointer; color: #d8cde0; }
+    .star-btn[aria-pressed="true"] { color: var(--gold); text-shadow: 0 0 10px rgba(246,198,70,.6); }
+    dialog.modal.wide { width: min(980px, calc(100% - 24px)); }
+    .ed-grid { display: grid; grid-template-columns: 240px minmax(0, 1fr); gap: 24px; }
+    .ed-side { position: sticky; top: 0; align-self: start; display: grid; gap: 12px; }
+    .ed-scroll { max-height: min(70vh, 720px); overflow: auto; padding-right: 6px; }
+    .sym-toggle { display: flex; flex-wrap: wrap; gap: 6px; }
+    .sym-toggle button { min-width: 42px; height: 40px; border: 1px solid #e1d5ea; border-radius: 11px; background: #fff; font: 900 17px var(--mono); color: var(--plum); cursor: pointer; }
+    .sym-toggle button[aria-pressed="true"] { background: linear-gradient(135deg, #2a0f40, #7425a5); color: #ffe08a; border-color: transparent; }
+    .colors { display: flex; gap: 10px; }
+    .colors input[type=color] { width: 54px; height: 44px; border: 1px solid #e1d5ea; border-radius: 12px; padding: 3px; background: #fff; cursor: pointer; }
+    .req-card { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; gap: 18px; align-items: start; padding: 20px; border-radius: 22px; background: #fff; color: var(--ink); box-shadow: var(--shadow); }
+    .req-card + .req-card { margin-top: 14px; }
+    .req-card .avatar { width: 64px; height: 64px; font-size: 30px; box-shadow: none; }
+    .req-card h3 { margin: 0; font-size: 18px; }
+    .req-card p { margin: 6px 0 0; color: #4e4559; font-size: 14px; line-height: 1.55; }
+    .req-actions { display: grid; gap: 8px; min-width: 210px; }
+    .bars { display: grid; gap: 10px; }
+    .bar-row { display: grid; grid-template-columns: minmax(140px, 260px) minmax(0, 1fr) 70px; gap: 12px; align-items: center; font-size: 13.5px; }
+    .bar-row .tr { height: 14px; border-radius: 8px; background: #f1e9f6; overflow: hidden; }
+    .bar-row .tr i { display: block; height: 100%; width: var(--w); background: linear-gradient(90deg, #7425a5, #c41d65 60%, #f27b35); border-radius: inherit; }
+    .bar-row b { text-align: right; font-family: var(--mono); }
+    .lock-screen { min-height: calc(100vh - 160px); display: grid; place-items: center; padding: 40px 0; }
+    .two-col { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 20px; }
+    @media (max-width: 860px) { .ed-grid, .two-col { grid-template-columns: 1fr; } .ed-side { position: static; } .req-card { grid-template-columns: 1fr; } .adm-table .hide-m { display: none; } }
+  </style>
+</head>
+<body>
+  <div class="bg-fx" aria-hidden="true"></div>
+  <header class="topbar">
+    <div class="wrap nav">
+      <a class="brand" href="index.html"><img src="logo-uvp.png" alt="UVP"><span class="brand-mark"><b>Arcade Lógico</b><small>Administración</small></span></a>
+      <div style="display:flex;gap:10px;align-items:center"><span id="modeInfo"></span><a class="button button-ghost button-sm" href="index.html">Ver sitio</a><button class="button button-ghost button-sm" type="button" id="logout" hidden>Salir</button></div>
+    </div>
+  </header>
+  <main class="wrap" id="app"></main>
+  <dialog class="modal" id="dlg"></dialog>
+
+  <script src="assets/config.js?v=2"></script>
+  <script src="assets/catalogo.js?v=2"></script>
+  <script src="assets/nucleo.js?v=2"></script>
+  <script>
+  (function () {
+    "use strict";
+    const A = window.Arcade, { $, $$, esc } = A;
+    const app = $("#app");
+    const DEMO_CLAVE = "uvp";
+    let FIRMA = sessionStorage.getItem("alu_firma") || "";
+    let CAT = null, DATOS = { solicitudes: [], usuarios: 0, eventos: 0, porDia: [] }, TAB = "juegos";
+    const TEMAS = ["Valor de verdad", "Tablas de verdad", "Conectivos lógicos", "Formalización", "Validez de argumentos", "Leyes lógicas", "Compuertas lógicas", "Teoría de conjuntos"];
+    const SIMS = ["¬", "∧", "∨", "→", "↔", "⊕", "∪", "∩", "−", "△", "′", "∈"];
+    const ROLES = ["Estudiante", "Docente", "Egresado", "Invitado"];
+
+    $("#modeInfo").innerHTML = A.DEMO ? '<span class="demo-pill">● Modo demo</span>' : '<span class="demo-pill" style="background:rgba(61,220,132,.12);border-color:rgba(61,220,132,.4);color:#8ff0b9">● Conectado a la hoja</span>';
+
+    /* ---------------- acceso ---------------- */
+    function pantallaClave(err) {
+      $("#logout").hidden = true;
+      app.innerHTML = `<div class="lock-screen"><div class="auth-card"><div class="panel" style="padding:0;overflow:hidden">
+        <div class="modal-head"><h3>🔐 Panel de administración</h3><p>Edita juegos, autores, aprueba perfiles y consulta estadísticas.</p></div>
+        <form class="modal-body form-grid" id="fk">
+          <div class="field"><label for="k">Clave de administración</label><input class="control" id="k" type="password" autocomplete="current-password" required autofocus></div>
+          ${A.DEMO ? `<div class="notice info">🧪 Modo demo: la clave es <b>${DEMO_CLAVE}</b>. Los cambios se guardan solo en este navegador; usa “Exportar” para llevarlos al repositorio.</div>` : `<p class="hint">La clave se define en la pestaña <b>Config</b> de la hoja de cálculo (fila <code>clave_admin</code>).</p>`}
+          ${err ? `<div class="notice err">${esc(err)}</div>` : ""}
+          <button class="button button-primary button-block" type="submit">Entrar</button>
+        </form></div></div></div>`;
+      $("#fk").onsubmit = async (e) => {
+        e.preventDefault(); const b = e.target.querySelector("button"); b.disabled = true; b.textContent = "Verificando…";
+        const k = $("#k").value.trim();
+        const f = await A.sha256("arcade-admin|" + k);
+        if (A.DEMO) { if (k !== DEMO_CLAVE) return pantallaClave("Clave incorrecta."); FIRMA = f; sessionStorage.setItem("alu_firma", f); return cargar(); }
+        try {
+          const r = await A.api.jsonp({ accion: "adminDatos", firma: f });
+          if (!r || !r.ok) return pantallaClave(r && r.error === "clave" ? "Clave incorrecta." : (r && r.error) || "No se pudo entrar.");
+          FIRMA = f; sessionStorage.setItem("alu_firma", f); DATOS = r; cargar(true);
+        } catch (err) { pantallaClave("No hubo respuesta del Apps Script. Revisa la URL en assets/config.js y que la implementación esté publicada para «Cualquier usuario»."); }
+      };
+    }
+    $("#logout").onclick = () => { sessionStorage.removeItem("alu_firma"); FIRMA = ""; pantallaClave(); };
+
+    async function cargar(yaDatos) {
+      $("#logout").hidden = false;
+      app.innerHTML = '<div class="loading"><div class="loader"></div>CARGANDO…</div>';
+      CAT = await A.cargarCatalogo({ fresco: true });
+      if (A.DEMO) {
+        DATOS = { solicitudes: A.store.get("demo_solicitudes", []), usuarios: A.store.get("demo_usuarios", []).length, eventos: 0, porDia: [] };
+      } else if (!yaDatos) {
+        try { const r = await A.api.jsonp({ accion: "adminDatos", firma: FIRMA }); if (!r.ok) { sessionStorage.removeItem("alu_firma"); return pantallaClave("Tu sesión de administración expiró."); } DATOS = r; }
+        catch (e) { A.toast("Sin conexión con la hoja", "Mostrando lo último disponible.", "📡"); }
+      }
+      pintar();
+    }
+
+    /* ---------------- guardar ---------------- */
+    function limpioJuego(j) { const o = Object.assign({}, j); delete o.stats; o.actualizado = new Date().toISOString(); return o; }
+    function limpioAutor(a) { const o = Object.assign({}, a); o.actualizado = new Date().toISOString(); return o; }
+    async function guardar({ juegos = [], autores = [], borrar = { juegos: [], autores: [] } }, msg = "Cambios guardados") {
+      juegos = juegos.map(limpioJuego); autores = autores.map(limpioAutor);
+      if (A.DEMO) {
+        const c = A.store.get("demo_cambios", { juegos: [], autores: [], borrados: { juegos: [], autores: [] } });
+        const up = (lista, nuevos) => { nuevos.forEach((n) => { const i = lista.findIndex((x) => x.id === n.id); i >= 0 ? (lista[i] = n) : lista.push(n); }); };
+        up(c.juegos, juegos); up(c.autores, autores);
+        c.borrados.juegos = Array.from(new Set(c.borrados.juegos.concat(borrar.juegos || []))).filter((id) => !juegos.some((j) => j.id === id));
+        c.borrados.autores = Array.from(new Set(c.borrados.autores.concat(borrar.autores || []))).filter((id) => !autores.some((a) => a.id === id));
+        c.juegos = c.juegos.filter((j) => !c.borrados.juegos.includes(j.id)); c.autores = c.autores.filter((a) => !c.borrados.autores.includes(a.id));
+        A.store.set("demo_cambios", c);
+      } else {
+        const r = await A.api.enviar({ accion: "admin", op: "guardar", firma: FIRMA, juegos, autores, borrar });
+        if (!r.ok) throw new Error(r.error === "clave" ? "La clave de administración ya no es válida." : r.error || "No se pudo guardar.");
+      }
+      CAT = await A.cargarCatalogo({ fresco: true });
+      A.toast(msg, A.DEMO ? "Guardado en este navegador (modo demo)." : "Guardado en la hoja de cálculo.", "✅");
+      pintar();
+    }
+    async function conBoton(btn, texto, fn) {
+      const t = btn.textContent; btn.disabled = true; btn.textContent = texto;
+      try { await fn(); } catch (e) { A.toast("No se guardó", e.message, "⚠️"); btn.disabled = false; btn.textContent = t; }
+    }
+
+    /* ---------------- pestañas ---------------- */
+    function pintar() {
+      const pend = (DATOS.solicitudes || []).filter((s) => s.estado === "pendiente").length;
+      app.innerHTML = `<div style="padding-top:34px"><span class="kicker">Panel de control</span><h2 class="title">Administración del arcade</h2>
+        <p class="lead">${CAT.juegos.length} juegos · ${CAT.autores.length} autores · ${DATOS.usuarios || 0} jugadores registrados</p></div>
+        <div class="adm-tabs" role="tablist">
+          ${[["juegos", "📦 Juegos"], ["autores", "👩‍🎓 Autores"], ["solicitudes", "📨 Solicitudes"], ["stats", "📊 Estadísticas"], ["exportar", "💾 Exportar"]].map(([k, t]) => `<button role="tab" type="button" data-tab="${k}" aria-selected="${TAB === k}">${t}${k === "solicitudes" && pend ? `<span class="bd">${pend}</span>` : ""}</button>`).join("")}
+        </div><div id="tab" style="padding-bottom:80px"></div>`;
+      $$("[data-tab]").forEach((b) => b.onclick = () => { TAB = b.dataset.tab; pintar(); });
+      ({ juegos: tJuegos, autores: tAutores, solicitudes: tSolicitudes, stats: tStats, exportar: tExportar })[TAB]();
+    }
+    const nombreAutor = (id) => (CAT.autorPorId.get(id) || {}).nombre || id;
+
+    /* ---- Juegos ---- */
+    function tJuegos() {
+      const t = $("#tab");
+      t.innerHTML = `<div class="adm-bar"><div class="search" style="flex:1;max-width:420px"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg><input class="control" id="q" type="search" placeholder="Buscar juego o autor…"></div>
+        <button class="button button-primary" type="button" id="nuevo">➕ Nuevo juego</button></div>
+        <table class="adm-table"><thead><tr><th></th><th>Juego</th><th class="hide-m">Autores</th><th class="hide-m">Clasificación</th><th>Visible</th><th class="hide-m">Destacado</th><th></th></tr></thead><tbody id="tb"></tbody></table>`;
+      const filas = () => {
+        const q = A.norm($("#q").value);
+        $("#tb").innerHTML = CAT.juegos.filter((j) => !q || A.norm(j.titulo + " " + j.autores.map(nombreAutor).join(" ")).includes(q)).map((j) => `<tr>
+          <td class="mini">${A.cartucho(j, { href: false, sticker: false })}</td>
+          <td><b>${esc(j.titulo)}</b><small>${esc(j.id)} · ${(j.stats.partidas || 0)} partidas</small></td>
+          <td class="hide-m">${j.autores.length ? j.autores.map((a) => `<span class="pill">${esc(nombreAutor(a))}</span>`).join("") : '<span class="pill warn">Sin autor</span>'}</td>
+          <td class="hide-m"><small>${esc(j.tema)}<br>${esc(j.nivel)} · ${esc(j.genero)}</small></td>
+          <td><button class="switch" role="switch" aria-checked="${j.visible}" data-vis="${esc(j.id)}" aria-label="Visible"></button></td>
+          <td class="hide-m"><button class="star-btn" aria-pressed="${j.destacado}" data-dest="${esc(j.id)}" aria-label="Destacado">★</button></td>
+          <td><button class="button button-light button-sm" type="button" data-ed="${esc(j.id)}">Editar</button></td></tr>`).join("");
+        $$("[data-ed]").forEach((b) => b.onclick = () => editorJuego(CAT.juegoPorId.get(b.dataset.ed)));
+        $$("[data-vis]").forEach((b) => b.onclick = () => { const j = CAT.juegoPorId.get(b.dataset.vis); guardar({ juegos: [Object.assign({}, j, { visible: !j.visible })] }, j.visible ? "Juego oculto" : "Juego visible"); });
+        $$("[data-dest]").forEach((b) => b.onclick = () => { const j = CAT.juegoPorId.get(b.dataset.dest); guardar({ juegos: [Object.assign({}, j, { destacado: !j.destacado })] }, j.destacado ? "Quitado de destacados" : "Agregado a destacados"); });
+      };
+      $("#q").oninput = filas; filas();
+      $("#nuevo").onclick = () => editorJuego(null);
+    }
+    function editorJuego(j0) {
+      const nuevo = !j0;
+      const j = Object.assign({ id: "", titulo: "", autores: [], tema: TEMAS[0], genero: "", nivel: "Básico", jugadores: "1", conceptos: [], duracion: 10, emoji: "🎮", color1: "#7425a5", color2: "#f27b35", resumen: "", dinamica: [], controles: "", aprendes: "", archivo: "juegos/NOMBRE/index.html", portada: "", docs: [], bitacora: "", enlaces: [], destacado: false, visible: true, orden: CAT.juegos.length + 1, version: "1.0", requiereInternet: false }, j0 ? JSON.parse(JSON.stringify(j0)) : {});
+      const d = $("#dlg"); d.classList.add("wide");
+      const autores = CAT.autores.slice().sort((a, b) => a.nombre.localeCompare(b.nombre, "es"));
+      d.innerHTML = `<div class="modal-head" style="--g:linear-gradient(120deg,${esc(j.color1)},${esc(j.color2)})" id="edHead"><h3>${nuevo ? "Nuevo juego" : "Editar: " + esc(j.titulo)}</h3><p>Los cambios se ven en el sitio en cuanto guardas.</p><button class="modal-close" type="button" data-x aria-label="Cerrar">×</button></div>
+        <form class="modal-body" id="fj"><div class="ed-grid">
+          <div class="ed-side"><div id="prev"></div>
+            <div class="field"><label>Emoji del cartucho</label><input class="control" name="emoji" value="${esc(j.emoji)}" maxlength="4" style="font-size:24px;text-align:center"></div>
+            <div class="field"><label>Colores</label><div class="colors"><input type="color" name="color1" value="${esc(j.color1)}"><input type="color" name="color2" value="${esc(j.color2)}"></div></div>
+            <div class="field"><label>Portada (imagen opcional)</label><input class="control" name="portada" value="${esc(j.portada)}" placeholder="juegos/mi-juego/portada.png"></div>
+            <div style="display:flex;gap:16px;align-items:center;flex-wrap:wrap"><label style="display:flex;gap:8px;align-items:center;font-weight:700"><input type="checkbox" name="visible" ${j.visible ? "checked" : ""}> Visible</label><label style="display:flex;gap:8px;align-items:center;font-weight:700"><input type="checkbox" name="destacado" ${j.destacado ? "checked" : ""}> Destacado</label><label style="display:flex;gap:8px;align-items:center;font-weight:700"><input type="checkbox" name="requiereInternet" ${j.requiereInternet ? "checked" : ""}> Usa internet</label></div>
+            ${nuevo ? "" : `<button class="button button-danger button-sm" type="button" id="del">Eliminar del catálogo</button>`}
+          </div>
+          <div class="ed-scroll form-grid">
+            <div class="form-grid two"><div class="field"><label>Título</label><input class="control" name="titulo" required value="${esc(j.titulo)}"></div>
+              <div class="field"><label>Identificador (en la URL)</label><input class="control" name="id" value="${esc(j.id)}" ${nuevo ? "" : "readonly"} placeholder="se genera del título"></div></div>
+            <div class="field"><label>Archivo o enlace del juego</label><input class="control" name="archivo" required value="${esc(j.archivo)}"><p class="hint">Ruta dentro del repositorio (juegos/carpeta/index.html) o una URL completa https://…</p></div>
+            <div class="field"><span class="lbl" style="color:var(--plum-deep)">Autores</span><div class="pick-games" id="pa">${autores.map((a) => `<label><input type="checkbox" value="${esc(a.id)}" ${j.autores.includes(a.id) ? "checked" : ""}> ${esc(a.avatar || "👤")} ${esc(a.nombre)}</label>`).join("")}</div>
+              <button class="button button-light button-sm" type="button" id="quickA" style="justify-self:start;margin-top:6px">➕ Autor nuevo</button></div>
+            <div class="form-grid two">
+              <div class="field"><label>Tema</label><input class="control" name="tema" list="dlTemas" value="${esc(j.tema)}"><datalist id="dlTemas">${TEMAS.map((t) => `<option value="${esc(t)}">`).join("")}</datalist></div>
+              <div class="field"><label>Nivel</label><select class="control" name="nivel">${["Básico", "Intermedio", "Avanzado"].map((n) => `<option${j.nivel === n ? " selected" : ""}>${n}</option>`).join("")}</select></div>
+              <div class="field"><label>Género (ej. Escape room · terror)</label><input class="control" name="genero" value="${esc(j.genero)}"></div>
+              <div class="field"><label>Jugadores (ej. 1, 2, 2–4 · en línea)</label><input class="control" name="jugadores" value="${esc(j.jugadores)}"></div>
+              <div class="field"><label>Duración aproximada (min)</label><input class="control" name="duracion" type="number" min="1" value="${esc(j.duracion)}"></div>
+              <div class="field"><label>Orden en la biblioteca</label><input class="control" name="orden" type="number" min="1" value="${esc(j.orden)}"></div>
+            </div>
+            <div class="field"><span class="lbl" style="color:var(--plum-deep)">Conectivos / operadores que practica</span><div class="sym-toggle" id="syms">${SIMS.map((s) => `<button type="button" data-s="${esc(s)}" aria-pressed="${j.conceptos.includes(s)}">${esc(s)}</button>`).join("")}</div></div>
+            <div class="field"><label>Resumen (1–2 frases)</label><textarea class="control" name="resumen" style="min-height:70px">${esc(j.resumen)}</textarea></div>
+            <div class="field"><label>Dinámica (una por renglón)</label><textarea class="control" name="dinamica">${esc((j.dinamica || []).join("\n"))}</textarea></div>
+            <div class="form-grid two"><div class="field"><label>Controles</label><textarea class="control" name="controles" style="min-height:70px">${esc(j.controles)}</textarea></div>
+              <div class="field"><label>Lo que se aprende</label><textarea class="control" name="aprendes" style="min-height:70px">${esc(j.aprendes)}</textarea></div></div>
+            <div class="field"><label>Enlaces del proceso (uno por renglón: texto | url)</label><textarea class="control" name="enlaces" style="min-height:70px">${esc((j.enlaces || []).map((e) => (e.texto || "") + " | " + e.url).join("\n"))}</textarea></div>
+            <div class="field"><label>Documentos (rutas, uno por renglón)</label><textarea class="control" name="docs" style="min-height:60px">${esc((j.docs || []).join("\n"))}</textarea></div>
+            <div class="field"><label>Bitácora de prompts (opcional)</label><textarea class="control" name="bitacora">${esc(j.bitacora)}</textarea></div>
+            <div class="field"><label>Versión</label><input class="control" name="version" value="${esc(j.version || "1.0")}"></div>
+          </div></div>
+          <div style="display:flex;gap:10px;justify-content:flex-end;margin-top:18px;flex-wrap:wrap"><button class="button button-light" type="button" data-x>Cancelar</button><button class="button button-primary" type="submit" id="saveJ">Guardar juego</button></div>
+        </form>`;
+      d.showModal();
+      const f = $("#fj");
+      const leer = () => {
+        const g = (n) => f.elements[n];
+        const o = Object.assign({}, j, {
+          titulo: g("titulo").value.trim(), id: (g("id").value.trim() || A.slug(g("titulo").value)), archivo: g("archivo").value.trim(), emoji: g("emoji").value.trim() || "🎮",
+          color1: g("color1").value, color2: g("color2").value, portada: g("portada").value.trim(), visible: g("visible").checked, destacado: g("destacado").checked, requiereInternet: g("requiereInternet").checked,
+          tema: g("tema").value.trim(), nivel: g("nivel").value, genero: g("genero").value.trim(), jugadores: g("jugadores").value.trim(), duracion: Number(g("duracion").value || 0), orden: Number(g("orden").value || 0),
+          resumen: g("resumen").value.trim(), dinamica: g("dinamica").value.split("\n").map((s) => s.trim()).filter(Boolean), controles: g("controles").value.trim(), aprendes: g("aprendes").value.trim(),
+          enlaces: g("enlaces").value.split("\n").map((l) => l.trim()).filter(Boolean).map((l) => { const p = l.split("|"); return p.length > 1 ? { texto: p[0].trim(), url: p.slice(1).join("|").trim() } : { texto: "", url: l }; }),
+          docs: g("docs").value.split("\n").map((s) => s.trim()).filter(Boolean), bitacora: g("bitacora").value.trim(), version: g("version").value.trim(),
+          autores: $$("#pa input:checked").map((x) => x.value), conceptos: $$("#syms [aria-pressed=true]").map((x) => x.dataset.s)
+        });
+        return o;
+      };
+      const prev = () => { const o = leer(); $("#prev").innerHTML = A.cartucho(Object.assign({ conceptos: [] }, o), { href: false }); $("#edHead").style.setProperty("--g", `linear-gradient(120deg,${o.color1},${o.color2})`); };
+      f.addEventListener("input", prev); prev();
+      $$("#syms [data-s]").forEach((b) => b.onclick = () => { b.setAttribute("aria-pressed", b.getAttribute("aria-pressed") !== "true"); prev(); });
+      $$("[data-x]", d).forEach((b) => b.onclick = () => d.close());
+      $("#quickA").onclick = () => {
+        const n = prompt("Nombre completo del autor nuevo:"); if (!n || n.trim().length < 3) return;
+        const id = unico(A.slug(n), CAT.autorPorId);
+        const a = { id, nombre: n.trim(), avatar: "🎮", color: "#7425a5", rol: "Estudiante", carrera: "", semestre: "", bio: "", enlace: "", foto: "", visible: true };
+        CAT.autores.push(a); CAT.autorPorId.set(id, a); j.__nuevosAutores = (j.__nuevosAutores || []).concat(a);
+        const l = document.createElement("label"); l.innerHTML = `<input type="checkbox" value="${esc(id)}" checked> 🎮 ${esc(a.nombre)}`; $("#pa").prepend(l);
+      };
+      f.onsubmit = (e) => {
+        e.preventDefault(); const o = leer();
+        if (!o.titulo || !o.archivo) return A.toast("Faltan datos", "El título y el archivo son obligatorios.", "⚠️");
+        if (nuevo) { o.id = unico(A.slug(o.id), CAT.juegoPorId); }
+        const extra = o.__nuevosAutores || []; delete o.__nuevosAutores;
+        conBoton($("#saveJ"), "Guardando…", async () => { await guardar({ juegos: [o], autores: extra }, nuevo ? "Juego agregado" : "Juego actualizado"); d.close(); });
+      };
+      const del = $("#del"); if (del) del.onclick = () => { if (!confirm("¿Eliminar «" + j.titulo + "» del catálogo? Los archivos del juego siguen en el repositorio; si solo quieres esconderlo, desmarca «Visible».")) return; conBoton(del, "Eliminando…", async () => { await guardar({ borrar: { juegos: [j.id], autores: [] } }, "Juego eliminado del catálogo"); d.close(); }); };
+    }
+    const unico = (base, mapa) => { base = base || "item"; let id = base, i = 2; while (mapa.has(id)) id = base + "-" + i++; return id; };
+
+    /* ---- Autores ---- */
+    function tAutores() {
+      const t = $("#tab");
+      t.innerHTML = `<div class="adm-bar"><div class="search" style="flex:1;max-width:420px"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg><input class="control" id="q" type="search" placeholder="Buscar autor…"></div>
+        <button class="button button-primary" type="button" id="nuevo">➕ Nuevo autor</button></div>
+        <table class="adm-table"><thead><tr><th></th><th>Autor</th><th class="hide-m">Juegos</th><th>Visible</th><th></th></tr></thead><tbody id="tb"></tbody></table>
+        ${CAT.juegos.some((j) => !j.autores.length) ? `<div class="notice dark-notice" style="margin-top:16px">⚠️ Juegos sin autor: ${CAT.juegos.filter((j) => !j.autores.length).map((j) => `<b>${esc(j.titulo)}</b>`).join(", ")}. Edita un autor y márcalos en su lista de juegos.</div>` : ""}`;
+      const filas = () => {
+        const q = A.norm($("#q").value);
+        $("#tb").innerHTML = CAT.autores.slice().sort((a, b) => a.nombre.localeCompare(b.nombre, "es")).filter((a) => !q || A.norm(a.nombre).includes(q)).map((a) => { const js = CAT.juegos.filter((j) => j.autores.includes(a.id)); return `<tr>
+          <td style="width:64px">${A.avatar(a).replace('class="avatar ', 'style="width:44px;height:44px;font-size:22px;box-shadow:none" class="avatar ')}</td>
+          <td><b>${esc(a.nombre)}</b><small>${esc([a.rol, a.carrera, a.semestre].filter(Boolean).join(" · "))}${a.usuarioId ? " · cuenta vinculada" : ""}</small></td>
+          <td class="hide-m">${js.map((j) => `<span class="pill">${esc(j.emoji)} ${esc(j.titulo)}</span>`).join("") || '<small>—</small>'}</td>
+          <td><button class="switch" role="switch" aria-checked="${a.visible}" data-vis="${esc(a.id)}" aria-label="Visible"></button></td>
+          <td><button class="button button-light button-sm" type="button" data-ed="${esc(a.id)}">Editar</button></td></tr>`; }).join("");
+        $$("[data-ed]").forEach((b) => b.onclick = () => editorAutor(CAT.autorPorId.get(b.dataset.ed)));
+        $$("[data-vis]").forEach((b) => b.onclick = () => { const a = CAT.autorPorId.get(b.dataset.vis); guardar({ autores: [Object.assign({}, a, { visible: !a.visible })] }, a.visible ? "Autor oculto" : "Autor visible"); });
+      };
+      $("#q").oninput = filas; filas();
+      $("#nuevo").onclick = () => editorAutor(null);
+    }
+    const EMOJIS = ["🐆", "🦊", "🐱", "🐼", "🦉", "🐸", "🐙", "🦄", "🐲", "🤖", "👾", "🧙", "🦸", "🐹", "🐧", "🎲", "🎮", "🧠", "🔥", "⚡"];
+    function editorAutor(a0, desdeSolicitud) {
+      const nuevo = !a0 || !CAT.autorPorId.has(a0.id);
+      const a = Object.assign({ id: "", nombre: "", rol: "Estudiante", carrera: "", semestre: "", bio: "", avatar: "🎮", color: "#7425a5", foto: "", enlace: "", visible: true }, a0 ? JSON.parse(JSON.stringify(a0)) : {});
+      const mios = new Set(desdeSolicitud ? desdeSolicitud.juegos || [] : CAT.juegos.filter((j) => j.autores.includes(a.id)).map((j) => j.id));
+      const d = $("#dlg"); d.classList.add("wide");
+      d.innerHTML = `<div class="modal-head" style="--g:linear-gradient(120deg,${esc(a.color)},#f27b35)"><h3>${nuevo ? "Nuevo autor" : "Editar: " + esc(a.nombre)}</h3><p>${desdeSolicitud ? "Revisa y ajusta los datos antes de aprobar." : "Asocia a la persona con los juegos que creó."}</p><button class="modal-close" type="button" data-x aria-label="Cerrar">×</button></div>
+        <form class="modal-body" id="fa"><div class="ed-grid">
+          <div class="ed-side" style="justify-items:center;text-align:center"><div id="prevA"></div>
+            <div class="field" style="width:100%"><label>Color</label><input type="color" name="color" value="${esc(a.color)}" style="width:100%;height:44px;border:1px solid #e1d5ea;border-radius:12px;padding:3px"></div>
+            <div class="field" style="width:100%"><label>Foto (URL o ruta, opcional)</label><input class="control" name="foto" value="${esc(a.foto)}"></div>
+            <label style="display:flex;gap:8px;align-items:center;font-weight:700"><input type="checkbox" name="visible" ${a.visible ? "checked" : ""}> Visible en el sitio</label>
+            ${nuevo || desdeSolicitud ? "" : `<button class="button button-danger button-sm" type="button" id="del">Eliminar autor</button>`}
+          </div>
+          <div class="ed-scroll form-grid">
+            <div class="form-grid two"><div class="field"><label>Nombre completo</label><input class="control" name="nombre" required value="${esc(a.nombre)}"></div>
+              <div class="field"><label>Rol</label><select class="control" name="rol">${ROLES.map((r) => `<option${a.rol === r ? " selected" : ""}>${r}</option>`).join("")}</select></div>
+              <div class="field"><label>Carrera</label><input class="control" name="carrera" value="${esc(a.carrera)}"></div>
+              <div class="field"><label>Semestre / grupo</label><input class="control" name="semestre" value="${esc(a.semestre)}"></div></div>
+            <div class="field"><span class="lbl" style="color:var(--plum-deep)">Avatar</span><div class="emoji-pick" id="eav">${EMOJIS.concat(EMOJIS.includes(a.avatar) ? [] : [a.avatar]).map((e) => `<button type="button" data-av="${esc(e)}" aria-pressed="${a.avatar === e}">${esc(e)}</button>`).join("")}</div></div>
+            <div class="field"><label>Biografía</label><textarea class="control" name="bio">${esc(a.bio)}</textarea></div>
+            <div class="field"><label>Enlace (portafolio)</label><input class="control" name="enlace" value="${esc(a.enlace)}" placeholder="https://"></div>
+            <div class="field"><span class="lbl" style="color:var(--plum-deep)">Juegos que creó</span><div class="pick-games" id="pj">${CAT.juegos.slice().sort((x, y) => x.titulo.localeCompare(y.titulo, "es")).map((j) => `<label><input type="checkbox" value="${esc(j.id)}" ${mios.has(j.id) ? "checked" : ""}> ${esc(j.emoji)} ${esc(j.titulo)}</label>`).join("")}</div></div>
+          </div></div>
+          <div style="display:flex;gap:10px;justify-content:flex-end;margin-top:18px;flex-wrap:wrap"><button class="button button-light" type="button" data-x>Cancelar</button><button class="button button-primary" type="submit" id="saveA">${desdeSolicitud ? "Aprobar y publicar" : "Guardar autor"}</button></div>
+        </form>`;
+      d.showModal();
+      const f = $("#fa"); let av = a.avatar;
+      const prev = () => { $("#prevA").innerHTML = A.avatar({ avatar: av, color: f.elements.color.value, foto: f.elements.foto.value.trim() }, "xl"); };
+      f.addEventListener("input", prev); prev();
+      $$("#eav [data-av]").forEach((b) => b.onclick = () => { av = b.dataset.av; $$("#eav [data-av]").forEach((x) => x.setAttribute("aria-pressed", x === b)); prev(); });
+      $$("[data-x]", d).forEach((b) => b.onclick = () => d.close());
+      return new Promise((resolve) => {
+        d.addEventListener("close", () => resolve(false), { once: true });
+        f.onsubmit = (e) => {
+          e.preventDefault(); const g = (n) => f.elements[n];
+          const o = Object.assign({}, a, { nombre: g("nombre").value.trim(), rol: g("rol").value, carrera: g("carrera").value.trim(), semestre: g("semestre").value.trim(), bio: g("bio").value.trim(), enlace: g("enlace").value.trim(), foto: g("foto").value.trim(), color: g("color").value, visible: g("visible").checked, avatar: av });
+          if (o.nombre.length < 3) return A.toast("Falta el nombre", "", "⚠️");
+          if (nuevo) o.id = unico(A.slug(o.nombre), CAT.autorPorId);
+          const sel = new Set($$("#pj input:checked").map((x) => x.value));
+          const cambiados = CAT.juegos.filter((j) => sel.has(j.id) !== j.autores.includes(o.id)).map((j) => Object.assign({}, j, { autores: sel.has(j.id) ? j.autores.concat(o.id) : j.autores.filter((x) => x !== o.id) }));
+          conBoton($("#saveA"), "Guardando…", async () => { await guardar({ autores: [o], juegos: cambiados }, nuevo ? "Autor creado" : "Autor actualizado"); resolve(o); d.close(); });
+        };
+        const del = $("#del"); if (del) del.onclick = () => {
+          if (!confirm("¿Eliminar el perfil de «" + a.nombre + "»? Sus juegos se quedan, pero sin este autor.")) return;
+          const cambiados = CAT.juegos.filter((j) => j.autores.includes(a.id)).map((j) => Object.assign({}, j, { autores: j.autores.filter((x) => x !== a.id) }));
+          conBoton(del, "Eliminando…", async () => { await guardar({ juegos: cambiados, borrar: { juegos: [], autores: [a.id] } }, "Autor eliminado"); d.close(); });
+        };
+      });
+    }
+
+    /* ---- Solicitudes ---- */
+    function tSolicitudes() {
+      const t = $("#tab"); const l = (DATOS.solicitudes || []).slice().sort((a, b) => (a.estado === "pendiente" ? -1 : 1) - (b.estado === "pendiente" ? -1 : 1) || String(b.fecha).localeCompare(String(a.fecha)));
+      if (!l.length) { t.innerHTML = '<div class="empty"><b>📭</b>No hay solicitudes de perfil de autor todavía. Los estudiantes las envían desde «Soy autor» en el sitio.</div>'; return; }
+      t.innerHTML = l.map((s) => `<div class="req-card" style="${s.estado !== "pendiente" ? "opacity:.6" : ""}">
+        ${A.avatar({ avatar: s.avatar, color: "#7425a5" })}
+        <div><h3>${esc(s.nombre)} <span class="pill${s.estado === "pendiente" ? " warn" : ""}">${esc(s.estado)}</span></h3>
+          <p><small>${esc(s.correo || "")} · ${esc([s.carrera, s.semestre].filter(Boolean).join(" · "))} · ${A.fmtFecha(s.fecha)}</small></p>
+          ${s.bio ? `<p>“${esc(s.bio)}”</p>` : ""}
+          <p><b>Dice haber creado:</b> ${(s.juegos || []).map((id) => `<span class="pill">${esc((CAT.juegoPorId.get(id) || { titulo: id }).titulo)}</span>`).join("") || "—"}</p>
+          ${(s.juegos || []).some((id) => (CAT.juegoPorId.get(id) || { autores: [] }).autores.length) ? `<p><small>⚠️ Algunos de esos juegos ya tienen autor: ${(s.juegos || []).filter((id) => (CAT.juegoPorId.get(id) || { autores: [] }).autores.length).map((id) => esc(CAT.juegoPorId.get(id).titulo) + " (" + CAT.juegoPorId.get(id).autores.map(nombreAutor).map(esc).join(", ") + ")").join("; ")}. Si es la misma persona, vincúlala al perfil existente.</small></p>` : ""}
+          ${s.juegoNuevo ? `<p><b>Juego nuevo:</b> ${esc(s.juegoNuevo.titulo)} ${s.juegoNuevo.url ? `· <a href="${esc(s.juegoNuevo.url)}" target="_blank" rel="noopener">abrir enlace</a>` : ""}<br><small>${esc(s.juegoNuevo.descripcion || "")}</small></p>` : ""}
+          ${s.enlace ? `<p><a href="${esc(s.enlace)}" target="_blank" rel="noopener">Portafolio</a></p>` : ""}
+        </div>
+        ${s.estado === "pendiente" ? `<div class="req-actions">
+          <button class="button button-primary button-sm" type="button" data-ok="${esc(s.id)}">✅ Aprobar como autor nuevo</button>
+          <select class="control" data-merge="${esc(s.id)}" style="min-height:40px;font-size:13px;background:#fff;color:var(--ink)"><option value="">…o vincular a un perfil existente</option>${CAT.autores.slice().sort((a, b) => a.nombre.localeCompare(b.nombre, "es")).map((a) => `<option value="${esc(a.id)}">${esc(a.nombre)}</option>`).join("")}</select>
+          <button class="button button-light button-sm" type="button" data-no="${esc(s.id)}">Rechazar</button></div>` : "<div></div>"}
+      </div>`).join("");
+      const sol = (id) => DATOS.solicitudes.find((x) => x.id === id);
+      $$("[data-ok]").forEach((b) => b.onclick = () => aprobar(sol(b.dataset.ok), null));
+      $$("[data-merge]").forEach((s) => s.onchange = () => { if (s.value) aprobar(sol(s.dataset.merge), CAT.autorPorId.get(s.value)); });
+      $$("[data-no]").forEach((b) => b.onclick = () => { if (confirm("¿Rechazar esta solicitud?")) resolver(sol(b.dataset.no), "rechazada"); });
+    }
+    async function aprobar(s, existente) {
+      const base = existente ? Object.assign({}, existente, { carrera: existente.carrera || s.carrera, semestre: existente.semestre || s.semestre, bio: existente.bio || s.bio, enlace: existente.enlace || s.enlace, avatar: existente.avatar || s.avatar })
+        : { nombre: s.nombre, carrera: s.carrera, semestre: s.semestre, bio: s.bio, enlace: s.enlace, avatar: s.avatar || "🎮", color: "#7425a5", rol: "Estudiante", visible: true };
+      base.usuarioId = s.usuarioId || base.usuarioId || "";
+      const juegosSel = (s.juegos || []).concat(existente ? CAT.juegos.filter((j) => j.autores.includes(existente.id)).map((j) => j.id) : []);
+      const o = await editorAutor(base, { juegos: juegosSel });
+      if (!o) return;
+      if (s.juegoNuevo && s.juegoNuevo.titulo) {
+        const id = unico(A.slug(s.juegoNuevo.titulo), CAT.juegoPorId);
+        const borrador = { id, titulo: s.juegoNuevo.titulo, autores: [o.id], tema: TEMAS[0], genero: "", nivel: "Básico", jugadores: "1", conceptos: [], duracion: 10, emoji: "🆕", color1: "#4a176d", color2: "#f6c646", resumen: s.juegoNuevo.descripcion || "", dinamica: [], controles: "", aprendes: "", archivo: s.juegoNuevo.url || "juegos/" + id + "/index.html", portada: "", docs: [], bitacora: "", enlaces: [], destacado: false, visible: false, orden: CAT.juegos.length + 1, version: "1.0", requiereInternet: /^https?:/.test(s.juegoNuevo.url || "") };
+        await guardar({ juegos: [borrador] }, "Juego nuevo creado como borrador (oculto)");
+      }
+      await resolver(s, "aprobada", o.id);
+    }
+    async function resolver(s, estado, autorId) {
+      try {
+        if (A.DEMO) { const l = A.store.get("demo_solicitudes", []); const x = l.find((y) => y.id === s.id); if (x) { x.estado = estado; x.autorId = autorId || ""; } A.store.set("demo_solicitudes", l); DATOS.solicitudes = l; }
+        else { const r = await A.api.enviar({ accion: "admin", op: "resolverSolicitud", firma: FIRMA, id: s.id, estado, autorId: autorId || "" }); if (!r.ok) throw new Error(r.error || "No se pudo actualizar la solicitud."); s.estado = estado; }
+        A.toast(estado === "aprobada" ? "Solicitud aprobada" : "Solicitud rechazada", "", estado === "aprobada" ? "🎉" : "🗂️"); pintar();
+      } catch (e) { A.toast("Error", e.message, "⚠️"); }
+    }
+
+    /* ---- Estadísticas ---- */
+    function tStats() {
+      const t = $("#tab"); const st = CAT.juegos.map((j) => ({ j, s: j.stats || {} }));
+      const tot = st.reduce((a, x) => a + (x.s.partidas || 0), 0), min = st.reduce((a, x) => a + (x.s.minutos || 0), 0);
+      const top = st.slice().sort((a, b) => (b.s.partidas || 0) - (a.s.partidas || 0)).slice(0, 15); const max = Math.max(1, ...top.map((x) => x.s.partidas || 0));
+      const val = st.filter((x) => x.s.votos).sort((a, b) => b.s.valoracion - a.s.valoracion).slice(0, 10);
+      const temas = {}; st.forEach((x) => (temas[x.j.tema] = (temas[x.j.tema] || 0) + (x.s.partidas || 0))); const mt = Math.max(1, ...Object.values(temas));
+      const dias = DATOS.porDia || []; const md = Math.max(1, ...dias.map((d) => d.partidas || 0));
+      t.innerHTML = `<div class="hero-stats" style="margin:0 0 24px">
+          <div class="stat"><strong>${CAT.juegos.filter((j) => j.visible).length}</strong><small>Juegos visibles</small></div>
+          <div class="stat"><strong>${CAT.autores.length}</strong><small>Autores</small></div>
+          <div class="stat"><strong>${DATOS.usuarios || 0}</strong><small>Jugadores</small></div>
+          <div class="stat"><strong>${tot.toLocaleString("es-MX")}</strong><small>Partidas</small></div>
+          <div class="stat"><strong>${Math.round(min).toLocaleString("es-MX")}</strong><small>Minutos jugados</small></div>
+        </div>
+        ${A.DEMO ? '<div class="notice dark-notice" style="margin-bottom:18px">🧪 En modo demo las cifras salen solo de las cuentas creadas en este navegador.</div>' : ""}
+        <div class="two-col">
+          <div class="panel"><h3><span class="ic">🎮</span>Juegos más jugados</h3><div class="bars">${top.map((x) => `<div class="bar-row"><span>${esc(x.j.emoji)} ${esc(x.j.titulo)}</span><span class="tr"><i style="--w:${Math.round(((x.s.partidas || 0) / max) * 100)}%"></i></span><b>${x.s.partidas || 0}</b></div>`).join("")}</div></div>
+          <div>
+            <div class="panel"><h3><span class="ic">🗺️</span>Partidas por tema</h3><div class="bars">${Object.entries(temas).sort((a, b) => b[1] - a[1]).map(([k, v]) => `<div class="bar-row"><span>${esc(k)}</span><span class="tr"><i style="--w:${Math.round((v / mt) * 100)}%"></i></span><b>${v}</b></div>`).join("")}</div></div>
+            <div class="panel"><h3><span class="ic">⭐</span>Mejor valorados</h3>${val.length ? `<div class="bars">${val.map((x) => `<div class="bar-row"><span>${esc(x.j.titulo)}</span><span class="tr"><i style="--w:${Math.round((x.s.valoracion / 5) * 100)}%"></i></span><b>★${x.s.valoracion.toFixed(1)}</b></div>`).join("")}</div>` : '<p class="hint">Aún no hay valoraciones.</p>'}</div>
+            ${dias.length ? `<div class="panel"><h3><span class="ic">📅</span>Partidas por día (últimos 14)</h3><div class="bars">${dias.map((d) => `<div class="bar-row"><span>${esc(d.dia)}</span><span class="tr"><i style="--w:${Math.round(((d.partidas || 0) / md) * 100)}%"></i></span><b>${d.partidas || 0}</b></div>`).join("")}</div></div>` : ""}
+          </div>
+        </div>`;
+    }
+
+    /* ---- Exportar ---- */
+    function tExportar() {
+      $("#tab").innerHTML = `<div class="two-col">
+        <div class="panel"><h3><span class="ic">💾</span>Catálogo para el repositorio</h3>
+          <p>Descarga <code>catalogo.js</code> con todos los cambios aplicados y súbelo a <code>assets/catalogo.js</code> en GitHub. Así el sitio conserva tus ediciones aunque la hoja falle o cambies de cuenta.</p>
+          <button class="button button-primary" type="button" id="expJs">Descargar catalogo.js</button></div>
+        <div class="panel"><h3><span class="ic">🧾</span>Respaldo en JSON</h3>
+          <p>Un respaldo legible de juegos y autores. Puedes volver a cargarlo aquí para restaurar o mover tus cambios a otra hoja.</p>
+          <div style="display:flex;gap:10px;flex-wrap:wrap"><button class="button button-plum" type="button" id="expJson">Descargar respaldo</button><label class="button button-light" style="cursor:pointer">Cargar respaldo<input type="file" id="imp" accept=".json,application/json" hidden></label></div></div>
+        ${A.DEMO ? `<div class="panel"><h3><span class="ic">🧹</span>Modo demo</h3><p>Borra los cambios hechos en este navegador y vuelve al catálogo original del repositorio.</p><button class="button button-danger" type="button" id="reset">Restablecer catálogo</button></div>` : ""}
+        <div class="panel"><h3><span class="ic">📘</span>Agregar un juego nuevo</h3><ol class="dyn"><li>Sube su archivo HTML a <code>juegos/nombre-del-juego/index.html</code> en GitHub.</li><li>Aquí, en Juegos → «Nuevo juego», escribe esa ruta en «Archivo».</li><li>Llena la ficha, elige autores y guarda. Aparece al instante.</li></ol></div>
+      </div>`;
+      const limpio = () => ({ version: 1, generado: new Date().toISOString().slice(0, 10), plataforma: (window.ARCADE_CATALOGO || {}).plataforma, temas: (window.ARCADE_CATALOGO || {}).temas, niveles: (window.ARCADE_CATALOGO || {}).niveles,
+        autores: CAT.autores.map((a) => { const o = Object.assign({}, a); delete o.actualizado; return o; }), juegos: CAT.juegos.map((j) => { const o = Object.assign({}, j); delete o.stats; delete o.actualizado; return o; }) });
+      const bajar = (nombre, txt, tipo) => { const b = new Blob([txt], { type: tipo }); const a = document.createElement("a"); a.href = URL.createObjectURL(b); a.download = nombre; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 2000); };
+      $("#expJs").onclick = () => bajar("catalogo.js", "/* Catálogo semilla de Arcade Lógico UVP (exportado desde el panel). */\nwindow.ARCADE_CATALOGO = " + JSON.stringify(limpio(), null, 1) + ";\n", "text/javascript");
+      $("#expJson").onclick = () => bajar("arcade-respaldo-" + new Date().toISOString().slice(0, 10) + ".json", JSON.stringify(limpio(), null, 1), "application/json");
+      $("#imp").onchange = async (e) => {
+        const f = e.target.files[0]; if (!f) return;
+        try { const o = JSON.parse(await f.text()); if (!Array.isArray(o.juegos) || !Array.isArray(o.autores)) throw new Error("El archivo no parece un respaldo del arcade.");
+          if (!confirm(`Se cargarán ${o.juegos.length} juegos y ${o.autores.length} autores, reemplazando los que tengan el mismo identificador. ¿Continuar?`)) return;
+          await guardar({ juegos: o.juegos, autores: o.autores }, "Respaldo cargado"); } catch (err) { A.toast("No se pudo cargar", err.message, "⚠️"); }
+      };
+      const r = $("#reset"); if (r) r.onclick = async () => { if (!confirm("¿Borrar todos los cambios del modo demo?")) return; A.store.del("demo_cambios"); CAT = await A.cargarCatalogo({ fresco: true }); A.toast("Catálogo restablecido", "", "🧹"); pintar(); };
+    }
+
+    if (FIRMA) cargar(); else pantallaClave();
+  })();
+  </script>
+</body>
+</html>

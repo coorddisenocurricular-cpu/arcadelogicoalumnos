@@ -1,0 +1,102 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<title>Gato de conjuntos</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500&family=Space+Grotesk:wght@500;700&display=swap">
+<style>
+/* Layout: una columna centrada, tablero 3x3 arriba, panel de pregunta debajo */
+:root{--bg:#f6f7f9;--fg:#1b2230;--muted:#5d677a;--card:#ffffff;--line:#d9dee7;--x:#0f766e;--xbg:#d9f1ee;--o:#b4403a;--obg:#f8e1df;--accent:#2f4fd8;--accent-fg:#fff;
+--display:'Space Grotesk',system-ui,sans-serif;--body:'Inter',system-ui,sans-serif}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#10141c;--fg:#e8ecf4;--muted:#99a3b7;--card:#181e2a;--line:#2b3446;--x:#5fd3c6;--xbg:#12332f;--o:#f0908a;--obg:#3a1d1b;--accent:#8ea2ff;--accent-fg:#10141c;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#10141c;--fg:#e8ecf4;--muted:#99a3b7;--card:#181e2a;--line:#2b3446;--x:#5fd3c6;--xbg:#12332f;--o:#f0908a;--obg:#3a1d1b;--accent:#8ea2ff;--accent-fg:#10141c;color-scheme:dark}
+body{background:var(--bg);color:var(--fg);font-family:var(--body);font-size:16px;line-height:1.5;padding-block:24px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+main{max-width:460px;margin:0 auto;display:flex;flex-direction:column;gap:16px}
+h1{font-family:var(--display);font-weight:700;font-size:1.75rem;margin:0;text-wrap:balance;line-height:1.15}
+.sub{color:var(--muted);margin:4px 0 0;font-size:.95rem}
+.bar{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+.score{display:flex;gap:8px;font-variant-numeric:tabular-nums;font-size:.9rem}
+.pill{padding:4px 10px;border-radius:999px;background:var(--card);border:1px solid var(--line)}
+.status{min-height:1.5em;font-weight:500;margin:0}
+.board{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.cell{min-height:92px;padding:6px;border:1px solid var(--line);border-radius:10px;background:var(--card);color:var(--fg);font:inherit;font-size:.9rem;line-height:1.25;cursor:pointer;overflow-wrap:anywhere}
+.cell:hover{border-color:var(--accent)}
+.cell:focus-visible,button:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.cell.sel{border-color:var(--accent);border-width:2px}
+.cell.X,.cell.O{font-family:var(--display);font-size:2.4rem;font-weight:700;cursor:default}
+.cell.X{background:var(--xbg);color:var(--x);border-color:var(--x)}
+.cell.O{background:var(--obg);color:var(--o);border-color:var(--o)}
+.cell.win{outline:3px solid var(--accent)}
+.panel{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:16px;display:flex;flex-direction:column;gap:8px}
+.panel p{margin:0}
+.ask{font-weight:500}
+.opt{width:100%;min-height:48px;text-align:left;padding:10px 14px;font:inherit;border-radius:8px;border:1px solid var(--line);background:var(--bg);color:var(--fg);cursor:pointer}
+.opt:hover{border-color:var(--accent)}
+.main{min-height:48px;border:0;border-radius:8px;background:var(--accent);color:var(--accent-fg);font:inherit;font-weight:500;cursor:pointer}
+.ghost{min-height:44px;border:1px solid var(--line);border-radius:8px;background:transparent;color:var(--fg);font:inherit;cursor:pointer}
+.hint{color:var(--muted);font-size:.9rem}
+</style>
+<main>
+<div>
+<h1>Gato de conjuntos</h1>
+<p class="sub">Gana cada casilla respondiendo la regla correcta. Tres en línea y ganas.</p>
+</div>
+<div class="bar">
+<p class="status" id="st" aria-live="polite">Toca una casilla para empezar</p>
+<div class="score"><span class="pill">Tú <b id="sx">0</b></span><span class="pill">Rival <b id="so">0</b></span></div>
+</div>
+<div class="board" id="bd"></div>
+<div class="panel" id="pn"><p class="hint">Cada casilla tiene una expresión de conjuntos. Si eliges bien qué se cumple, la casilla es tuya (X). Si fallas, se la queda el rival (O).</p></div>
+<button class="ghost" id="rs">Nueva partida</button>
+</main>
+<script>
+var Q=[
+["a ∈ A∩B","a ∈ A y a ∈ B","a ∈ A o a ∈ B","a ∉ A y a ∉ B"],
+["a ∈ A∪B","a ∈ A o a ∈ B","a ∈ A y a ∈ B","a ∉ A o a ∉ B"],
+["A ⊄ B","Existe b con b ∈ A y b ∉ B","Todo elemento de A está en B","A ∩ B = ∅"],
+["a ∉ A∩B","a ∉ A o a ∉ B","a ∉ A y a ∉ B","a ∈ A o a ∈ B"],
+["a ∉ A∪B","a ∉ A y a ∉ B","a ∉ A o a ∉ B","a ∈ A y a ∉ B"],
+["A ⊆ B","a ∉ A o a ∈ B","a ∈ A y a ∉ B","a ∈ A y a ∈ B"],
+["Si A ⊆ B y a ∈ A, entonces","a ∈ B","a ∉ B","a ∉ A"],
+["Con A={1,2,3} y B={3,4}, A∩B =","{3}","{1,2,3,4}","{1,2,4}"],
+["Con A={1,2,3} y B={3,4}, A∪B =","{1,2,3,4}","{3}","{1,2,4}"]
+];
+var W=[[0,1,2],[3,4,5],[6,7,8],[0,3,6],[1,4,7],[2,5,8],[0,4,8],[2,4,6]];
+var S,over,cur,sx=0,so=0,line=null;
+function $(i){return document.getElementById(i)}
+function init(){S=Array(9).fill(null);over=false;cur=-1;line=null;
+$('st').textContent='Toca una casilla para empezar';
+$('pn').innerHTML='<p class="hint">Cada casilla tiene una expresión de conjuntos. Si eliges bien qué se cumple, la casilla es tuya (X). Si fallas, se la queda el rival (O).</p>';draw()}
+function draw(){
+var b=$('bd');b.innerHTML='';
+S.forEach(function(v,k){
+var e=document.createElement('button');e.className='cell'+(v?' '+v:'')+(k===cur?' sel':'')+(line&&line.indexOf(k)>-1?' win':'');
+e.textContent=v||Q[k][0];
+e.setAttribute('aria-label',v?('Casilla '+(k+1)+', '+(v==='X'?'tuya':'del rival')):('Casilla '+(k+1)+': '+Q[k][0]));
+e.onclick=function(){if(!v&&!over)ask(k)};
+b.appendChild(e)})
+$('sx').textContent=sx;$('so').textContent=so;
+}
+function ask(k){
+cur=k;draw();
+var o=Q[k].slice(1).map(function(t,i){return{t:t,c:i===0,r:Math.random()}}).sort(function(a,b){return a.r-b.r});
+var p=$('pn');p.innerHTML='';
+var q=document.createElement('p');q.className='ask';q.textContent='Si '+(k<6?'se cumple ':'')+Q[k][0]+(k<6?', ¿qué sigue?':'…');
+if(k>=7)q.textContent=Q[k][0];
+p.appendChild(q);
+o.forEach(function(x){var e=document.createElement('button');e.className='opt';e.textContent=x.t;
+e.onclick=function(){S[k]=x.c?'X':'O';cur=-1;p.innerHTML='';fin(x.c,Q[k][1])};p.appendChild(e)})
+}
+function win(m){for(var i=0;i<W.length;i++){var w=W[i];if(S[w[0]]===m&&S[w[1]]===m&&S[w[2]]===m)return w}return null}
+function fin(ok,right){
+var s=$('st'),w;
+if(w=win('X')){over=true;line=w;sx++;s.textContent='¡Ganaste! Tres en línea'}
+else if(w=win('O')){over=true;line=w;so++;s.textContent='Ganó el rival. Intenta otra vez'}
+else if(S.every(function(x){return x})){over=true;s.textContent='Empate'}
+else s.textContent=ok?'Correcto, la casilla es tuya':'Incorrecto. La respuesta era: '+right;
+if(over)$('pn').innerHTML='<p class="hint">Partida terminada. Pulsa «Nueva partida» para jugar de nuevo.</p>';
+draw();
+}
+$('rs').onclick=init;
+init();
+</script>
+
+</body></html>

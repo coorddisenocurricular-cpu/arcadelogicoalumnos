@@ -1,0 +1,157 @@
+<!DOCTYPE html>
+<html lang="es"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>El Mundo de los Conectores</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+:root{--ink:#2b2350;--card:#fffdf5;--ok:#27ae60;--bad:#e8454b;--gold:#ffc83d;--vio:#6a4df0;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box}html,body{margin:0;min-height:100%}
+body{font-family:'Fredoka','Trebuchet MS',system-ui,sans-serif;color:var(--ink);background:linear-gradient(#7b5cff,#3d2bb5);min-height:100vh;overflow-x:hidden;transition:background .6s}
+#bg{position:fixed;inset:0;pointer-events:none;overflow:hidden}
+.dec{position:absolute;font-size:38px;opacity:.55;animation:fl 5s ease-in-out infinite alternate}
+@keyframes fl{to{transform:translateY(-22px) rotate(8deg)}}
+@keyframes bn{0%,100%{transform:translateY(0)}50%{transform:translateY(-14px)}}
+@keyframes pop{0%{transform:scale(.6);opacity:0}70%{transform:scale(1.08)}100%{transform:scale(1);opacity:1}}
+#app{position:relative;z-index:1;max-width:480px;margin:0 auto;padding:14px}
+.hud{display:flex;justify-content:space-between;align-items:center;color:#fff;font-weight:700;font-size:1.15rem;margin-bottom:6px}
+.rs{background:rgba(255,255,255,.25);border:0;color:#fff;border-radius:12px;padding:6px 10px;font:inherit;font-size:1rem}
+.bar{height:16px;background:rgba(0,0,0,.25);border-radius:10px;overflow:hidden;margin-bottom:12px}
+.bar i{display:block;height:100%;background:linear-gradient(90deg,#ffd84a,#ff9f1c);border-radius:10px;transition:width .5s}
+.card{background:var(--card);border-radius:24px;padding:16px;box-shadow:0 6px 0 rgba(0,0,0,.2);margin-bottom:12px;animation:pop .35s both}
+.hero{font-size:76px;text-align:center;animation:bn 1.4s ease-in-out infinite;line-height:1.1}
+h1,h2,h3{margin:.3em 0}h1{font-size:2rem;text-align:center;color:#fff;text-shadow:0 3px 0 rgba(0,0,0,.25)}
+h1 small{display:block;font-size:1.05rem;color:#ffe7a0}
+h2{font-size:1.5rem;text-align:center}h3{font-size:1.15rem}
+p{line-height:1.45;margin:.4em 0}
+.btn{display:block;width:100%;min-height:58px;border:0;border-radius:18px;font:inherit;font-weight:700;font-size:1.2rem;color:#fff;cursor:pointer;box-shadow:0 5px 0 rgba(0,0,0,.25);margin:10px 0;-webkit-tap-highlight-color:transparent}
+.btn:active{transform:translateY(4px);box-shadow:0 1px 0 rgba(0,0,0,.25)}
+.btn:disabled{opacity:.45}
+.go{background:linear-gradient(#ff9f1c,#ff6b1c)}.v{background:var(--ok)}.f{background:var(--bad)}.op{background:var(--vio)}
+.vf,.pk{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.pk .btn{font-size:1.05rem}
+.pr{padding:8px 10px;border-radius:12px;background:#efeaff;margin:6px 0}
+.tag{display:inline-block;min-width:28px;text-align:center;border-radius:8px;color:#fff;font-weight:700;padding:0 6px}
+.tag.t{background:var(--ok)}.tag.f{background:var(--bad)}
+.fm{background:#ffe9a8;border-radius:8px;padding:1px 8px;font-weight:700;white-space:nowrap}
+.tt{width:100%;border-collapse:separate;border-spacing:0 6px;text-align:center;font-size:1.05rem}
+.tt th{font-size:.95rem}.tt td{padding:4px}
+.mini{width:52px;height:46px;border-radius:12px;border:3px solid #cfc7f5;background:#fff;font:inherit;font-weight:700;font-size:1.15rem;margin:0 3px;color:var(--ink)}
+.mini.sel{background:var(--vio);color:#fff;border-color:var(--vio)}
+.okc .mini.sel{background:var(--ok);border-color:var(--ok)}.bad .mini.sel{background:var(--bad);border-color:var(--bad)}
+.fix{display:block;font-size:.8rem;color:var(--bad);font-weight:700}
+.fb{border-radius:22px;padding:14px;margin-top:6px;animation:pop .3s both;color:#fff;box-shadow:0 5px 0 rgba(0,0,0,.2)}
+.fb.ok{background:var(--ok)}.fb.no{background:#c93a4a}
+.fb .btn{background:#fff;color:var(--ink)}
+.lock{pointer-events:none;opacity:.8}
+ul{padding-left:20px;margin:6px 0}li{margin:5px 0}
+.big{font-size:3.2rem;text-align:center}
+</style></head>
+<body><div id="bg"></div><div id="app"></div>
+<script>
+const AND=(p,q)=>p&&q,OR=(p,q)=>p||q,IMP=(p,q)=>!p||q,IFF=(p,q)=>p===q,NOT=p=>!p;
+const E=(P,Q,l,f)=>({t:'e',P,Q,l,f}),K=(txt,l,f,want)=>({t:'k',txt,l,f,want}),T=(l,f,n)=>({t:'t',l,f,n:n||2});
+const LV=[
+{n:'El Bosque de la Conjunción',s:'AND ∧',ic:'🌲',bg:'linear-gradient(#6ee7a0,#1c8a5a)',dec:['🌳','🍄','🦋','🌿','🌲'],
+rule:'p ∧ q («p y q») solo es VERDADERA cuando p y q son verdaderas al mismo tiempo.',
+intro:'Un hechizo cerró el sendero del bosque. Los árboles solo se apartan si se cumplen las DOS condiciones a la vez. ¡Ayuda a Lógico a abrir el camino!',
+ch:[E(['Tienes la llave dorada',1],['El puente está iluminado',1],'p ∧ q',AND),
+K('¿En qué combinación se abre la puerta del bosque? (p ∧ q es VERDADERA)','p ∧ q',AND,true),
+E(['Recogiste la espada',1],['Recogiste el escudo',0],'p ∧ q',AND),
+E(['Hay luna llena',0],['Los búhos cantan',0],'p ∧ q',AND),
+T('p ∧ q',AND)]},
+{n:'El Reino de la Disyunción',s:'OR ∨',ic:'👑',bg:'linear-gradient(#ff9ad5,#7a3fd1)',dec:['👑','✨','🏰','🎈','💎'],
+rule:'p ∨ q («p o q») es VERDADERA si al menos una es verdadera. Solo es FALSA cuando ambas son falsas.',
+intro:'La reina del reino pide que cumplas AL MENOS una de dos pruebas. ¡Descubre cuándo basta con una sola!',
+ch:[E(['Tienes una antorcha',1],['Tienes una linterna',0],'p ∨ q',OR),
+K('¿En qué combinación el reino NO te deja pasar? (p ∨ q es FALSA)','p ∨ q',OR,false),
+E(['Sabes nadar',0],['Tienes un bote',0],'p ∨ q',OR),
+E(['Tienes la corona',1],['Tienes el cetro',1],'p ∨ q',OR),
+T('p ∨ q',OR)]},
+{n:'La Cueva de la Negación',s:'NOT ¬',ic:'🦇',bg:'linear-gradient(#4b5fd6,#14173f)',dec:['🦇','💎','🕯️','🌙','🔮'],
+rule:'¬p («no p») invierte el valor: si p es V, ¬p es F; si p es F, ¬p es V.',
+intro:'En la cueva todo es al revés: lo verdadero se vuelve falso y lo falso, verdadero. ¡Aprende a invertir valores para no perderte!',
+ch:[E(['El dragón está dormido',1],null,'¬p',NOT),
+T('¬p',NOT,1),
+K('¿En qué combinación ¬(p ∨ q) es VERDADERA?','¬(p ∨ q)',(p,q)=>!(p||q),true),
+E(['La cueva está vacía',0],null,'¬¬p',p=>!!p),
+E(['Hay murciélagos',1],['Hay luz',1],'¬(p ∧ q)',(p,q)=>!(p&&q))]},
+{n:'El Puente Condicional',s:'SI… ENTONCES →',ic:'🌉',bg:'linear-gradient(#ffd36e,#ff6b4a)',dec:['🌉','☁️','🦅','🌅','⛵'],
+rule:'p → q solo es FALSA cuando p es V y q es F (una promesa rota). En los demás casos es VERDADERA.',
+intro:'El puente dice: «SI cumples la condición, ENTONCES te dejo pasar». ¡Descubre cuándo la promesa se rompe!',
+ch:[E(['Llueve',1],['El puente se moja',0],'p → q',IMP),
+K('¿En qué combinación la promesa se ROMPE? (p → q es FALSA)','p → q',IMP,false),
+E(['Tienes alas',0],['Puedes volar',1],'p → q',IMP),
+T('p → q',IMP),
+E(['Tocas el tambor',0],['Se abre el portón',0],'p → q',IMP)]},
+{n:'El Castillo de la Equivalencia',s:'SI Y SOLO SI ↔',ic:'🏰',bg:'linear-gradient(#5ee0d0,#1d6fa5)',dec:['🏰','🪞','🌊','🐚','⚖️'],
+rule:'p ↔ q es VERDADERA solo cuando p y q tienen el MISMO valor de verdad (VV o FF).',
+intro:'Las puertas del castillo son espejos gemelos: solo se abren si ambos lados valen LO MISMO. ¡Busca los pares iguales!',
+ch:[E(['La puerta está abierta',1],['El guardia duerme',1],'p ↔ q',IFF),
+E(['Es de día',1],['Hay estrellas',0],'p ↔ q',IFF),
+E(['El foso está seco',0],['El puente baja',0],'p ↔ q',IFF),
+T('p ↔ q',IFF),
+E(['Suena la campana',0],['Se abre la reja',1],'p ↔ q',IFF)]},
+{n:'El Trono de la Lógica',s:'¡DESAFÍO FINAL!',ic:'🐉',bg:'linear-gradient(#3a2a6b,#120a2e)',dec:['🐉','⭐','🔥','👑','⚡'],
+rule:'Combina todos los conectores. Resuelve de adentro hacia afuera: primero paréntesis, luego ¬, después ∧, ∨ y por último → y ↔.',
+intro:'¡El Dragón del Caos guarda el trono! Para derrotarlo debes combinar TODOS los conectores: ∧, ∨, ¬, → y ↔. ¡Tú puedes, Lógico!',
+ch:[T('(p ∧ ¬q) ∨ (¬p ∧ q)',(p,q)=>(p&&!q)||(!p&&q)),
+E(['El rey es justo',1],['El reino es feliz',0],'¬(p ∨ q) ↔ (¬p ∧ ¬q)',(p,q)=>!(p||q)===(!p&&!q)),
+K('¿En qué combinación (p → q) ∧ p es VERDADERA?','(p → q) ∧ p',(p,q)=>IMP(p,q)&&p,true),
+E(['La magia es fuerte',0],['El hechizo se rompe',1],'(p ↔ q) → ¬p',(p,q)=>IMP(IFF(p,q),!p)),
+T('(p → q) ↔ (¬q → ¬p)',(p,q)=>IFF(IMP(p,q),IMP(!q,!p)))]}
+];
+const TOT=LV.reduce((a,l)=>a+l.ch.length,0),$=s=>document.querySelector(s),V=b=>b?'V':'F';
+const COMBOS=[[1,1],[1,0],[0,1],[0,0]];
+let S,tb;
+const val=(c,r)=>!!c.f(...r.map(Boolean));
+const screen=h=>{$('#app').innerHTML=h;window.scrollTo(0,0)};
+function bg(l){document.body.style.background=l.bg;$('#bg').innerHTML=l.dec.map((e,i)=>`<span class="dec" style="left:${(i*23+6)%88}%;top:${(i*37+10)%85}%;animation-delay:${i*.7}s">${e}</span>`).join('')}
+function hud(){return `<div class="hud"><span>${'❤️'.repeat(S.lives)+'🖤'.repeat(3-S.lives)}</span><span>🪙 ${S.coins}</span><span>⭐ ${S.score}</span><button class="rs" onclick="start()">↺</button></div><div class="bar"><i style="width:${S.done/TOT*100}%"></i></div>`}
+function start(){S={li:0,ci:0,lives:3,coins:0,score:0,done:0,sel:false};bg(LV[0]);
+screen(`<div class="hero" style="margin-top:14px">🦊</div><h1>EL MUNDO DE LOS CONECTORES<small>La aventura de la lógica</small></h1>
+<div class="card"><h3>📖 Instrucciones</h3><ul>
+<li>Ayuda a <b>Lógico</b> a recorrer <b>5 mundos</b> y vencer al Dragón del Caos.</li>
+<li>V = <b>Verdadero</b>, F = <b>Falso</b>. En cada reto debes responder para poder continuar.</li>
+<li>✅ Acierto: <b>+10 🪙</b> y puntos.</li>
+<li>❌ Error: pierdes <b>1 ❤️</b> y te explicamos la respuesta. ¡Tienes 3 vidas!</li>
+<li>En las <b>tablas de verdad</b> elige V o F en cada fila: VV, VF, FV, FF.</li>
+<li>Si lo logras ganarás el título de <b>«Maestro de la lógica»</b> 🏆</li></ul></div>
+<button class="btn go" onclick="intro()">¡Comenzar aventura! ▶</button>`)}
+function intro(){const l=LV[S.li];bg(l);S.ci=0;
+screen(hud()+`<div class="card"><div class="big">${l.ic}</div><h2>Nivel ${S.li<5?S.li+1:'final'}: ${l.n}</h2><p style="text-align:center"><b>${l.s}</b></p><div class="hero" style="font-size:56px">🦊</div><p>${l.intro}</p><div class="pr">💡 <b>Regla:</b> ${l.rule}</div></div><button class="btn go" onclick="play()">¡Entrar! ▶</button>`)}
+function play(){const l=LV[S.li],c=l.ch[S.ci];S.sel=false;let b='';
+if(c.t=='e'){const [P,Q]=[c.P,c.Q];
+b=`<div class="card"><div class="pr"><b>p:</b> «${P[0]}» <span class="tag ${P[1]?'t':'f'}">${V(P[1])}</span></div>${Q?`<div class="pr"><b>q:</b> «${Q[0]}» <span class="tag ${Q[1]?'t':'f'}">${V(Q[1])}</span></div>`:''}<h3>¿Qué valor de verdad tiene <span class="fm">${c.l}</span>?</h3></div>
+<div class="vf" id="in"><button class="btn v" onclick="aE(true)">V · Verdadero</button><button class="btn f" onclick="aE(false)">F · Falso</button></div>`}
+else if(c.t=='k'){b=`<div class="card"><h3>${c.txt}</h3><p>Expresión: <span class="fm">${c.l}</span></p></div><div class="pk" id="in">${COMBOS.map((r,i)=>`<button class="btn op" onclick="aK(${i})">p = ${V(r[0])}<br>q = ${V(r[1])}</button>`).join('')}</div>`}
+else{tb=new Array(c.n==1?2:4).fill(null);b=`<div class="card"><h3>Completa la tabla de verdad de <span class="fm">${c.l}</span></h3><div id="tt"></div></div><div id="in"><button class="btn go" id="chk" disabled onclick="aT()">Comprobar ✔</button></div>`}
+screen(hud()+`<div class="card" style="padding:8px 14px;display:flex;align-items:center;gap:10px"><span id="hero" style="font-size:36px">🦊</span><b>${l.ic} ${l.n} · Reto ${S.ci+1}/${l.ch.length}</b></div><div id="pl">${b}</div><div id="fb"></div>`);
+if(c.t=='t')drawT()}
+function drawT(chk){const c=LV[S.li].ch[S.ci],R=c.n==1?[[1],[0]]:COMBOS;
+$('#tt').innerHTML=`<table class="tt"><tr><th>p</th>${c.n==1?'':'<th>q</th>'}<th>${c.l}</th></tr>`+R.map((r,i)=>{const a=tb[i],ok=chk&&val(c,r)===a;
+return `<tr class="${chk?(ok?'okc':'bad'):''}">${r.map(x=>`<td><b>${V(x)}</b></td>`).join('')}<td><button class="mini ${a===true?'sel':''}" onclick="pk(${i},true)">V</button><button class="mini ${a===false?'sel':''}" onclick="pk(${i},false)">F</button>${chk&&!ok?`<span class="fix">Era ${V(val(c,r))}</span>`:''}</td></tr>`}).join('')+'</table>'}
+function pk(i,v){if(S.sel)return;tb[i]=v;drawT();$('#chk').disabled=tb.includes(null)}
+const ex=(c,p,q)=>c.Q?`Con p = ${V(p)} y q = ${V(q)}`:`Con p = ${V(p)}`;
+function aE(x){const c=LV[S.li].ch[S.ci],p=c.P[1],q=c.Q?c.Q[1]:0,r=!!c.f(!!p,!!q);
+fin(r===x,`${ex(c,p,q)}, «${c.l}» es <b>${V(r)}</b>.<br>${LV[S.li].rule}`)}
+function aK(i){const c=LV[S.li].ch[S.ci],r=COMBOS[i],ok=val(c,r)===c.want,good=COMBOS.filter(x=>val(c,x)===c.want).map(x=>V(x[0])+V(x[1])).join(' y ');
+fin(ok,`La combinación correcta es <b>${good}</b> (p, q).<br>${LV[S.li].rule}`)}
+function aT(){const c=LV[S.li].ch[S.ci],R=c.n==1?[[1],[0]]:COMBOS,col=R.map(r=>V(val(c,r))).join(', ');
+const ok=R.every((r,i)=>val(c,r)===tb[i]);S.sel=true;drawT(true);
+fin(ok,`Columna correcta de «${c.l}»: <b>${col}</b>.<br>${LV[S.li].rule}`)}
+function fin(ok,msg){if(S.sel&&!$('#tt'))return;S.sel=true;$('#in')&&$('#in').classList.add('lock');
+if(ok){S.coins+=10;S.score+=100}else S.lives--;S.done++;
+$('#hero').textContent=ok?'🥳':'😵';
+document.querySelector('.hud').outerHTML=hud().split('<div class="bar">')[0];$('.bar i').style.width=S.done/TOT*100+'%';
+$('#fb').innerHTML=`<div class="fb ${ok?'ok':'no'}"><h3>${ok?'¡Correcto! +10 🪙 · +100 ⭐':'¡Ay! Pierdes una vida 💔'}</h3><p>${msg}</p><button class="btn" onclick="next()">${S.lives<1?'Ver resultado':'Continuar'} ▶</button></div>`;
+$('#fb').scrollIntoView({behavior:'smooth',block:'end'})}
+function next(){if(S.lives<1)return over();const l=LV[S.li];S.ci++;
+if(S.ci<l.ch.length)return play();
+if(S.li==LV.length-1)return win();
+screen(hud()+`<div class="card" style="text-align:center"><div class="big">🎉</div><h2>¡Nivel superado!</h2><p>Venciste: <b>${l.n}</b></p><div class="hero">🦊</div><p>🪙 ${S.coins} monedas · ⭐ ${S.score} puntos</p></div><button class="btn go" onclick="S.li++;intro()">Siguiente mundo ▶</button>`)}
+function over(){screen(`<div class="card" style="text-align:center;margin-top:30px"><div class="big">💔</div><h2>¡Te quedaste sin vidas!</h2><div class="hero">😵</div><p>Llegaste a: <b>${LV[S.li].n}</b><br>🪙 ${S.coins} · ⭐ ${S.score}</p><p>Repasa la regla y vuelve a intentarlo. ¡La lógica se aprende practicando!</p></div><button class="btn go" onclick="start()">↺ Reiniciar juego</button>`)}
+function win(){screen(`<div class="card" style="text-align:center;margin-top:20px"><div class="big">🏆</div><h2>¡Derrotaste al Dragón del Caos!</h2><div class="hero">🦊👑</div><h1 style="color:#6a4df0;text-shadow:none">MAESTRO DE LA LÓGICA</h1><p>Dominaste ∧, ∨, ¬, → y ↔.<br>🪙 ${S.coins} monedas · ⭐ ${S.score} puntos · ❤️ ${S.lives} vidas</p></div><button class="btn go" onclick="start()">↺ Jugar de nuevo</button>`)}
+start();
+</script></body></html>

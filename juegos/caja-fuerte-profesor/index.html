@@ -1,0 +1,165 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>La caja fuerte del profesor</title>
+<style>
+:root{--bg:#0b3d91;--bg2:#1456c8;--panel:#0a2f70;--ink:#ffffff;--soft:#cfe0ff;--ok:#26c281;--bad:#e5484d;--gold:#ffc83d;--vf:#1fa971;--ff:#e5484d;color-scheme:dark;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{min-height:100vh;background:radial-gradient(circle at 20% 0%,var(--bg2),var(--bg) 60%);color:var(--ink);font-family:"Fredoka","Trebuchet MS","Segoe UI",sans-serif;font-size:18px;line-height:1.4}
+main{max-width:980px;margin:0 auto;padding:16px;display:grid;grid-template-columns:230px 1fr;gap:18px;align-items:start}
+@media(max-width:720px){main{grid-template-columns:1fr}}
+.prof{display:flex;flex-direction:column;align-items:center;gap:10px}
+.prof svg{width:170px;height:auto;filter:drop-shadow(0 6px 0 rgba(0,0,0,.25))}
+@media(max-width:720px){.prof{flex-direction:row}.prof svg{width:110px;flex:none}}
+.bubble{background:#fff;color:#12306b;border-radius:18px;padding:10px 14px;font-size:16px;position:relative;font-weight:500}
+.card{background:var(--panel);border-radius:22px;padding:18px;box-shadow:0 8px 0 rgba(0,0,0,.25)}
+.top{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:12px}
+.lives{font-size:26px;letter-spacing:2px}
+.score{background:#fff;color:#12306b;border-radius:999px;padding:4px 14px;font-weight:600}
+.code{display:flex;gap:8px}
+.slot{width:44px;height:54px;border-radius:10px;background:#061d47;border:3px solid var(--gold);display:grid;place-items:center;font-size:28px;font-weight:700;color:var(--gold)}
+h1{font-size:30px;margin:0 0 6px;line-height:1.1}
+h2{font-size:22px;margin:0 0 6px}
+p{margin:0 0 10px;color:var(--soft)}
+.vals{display:flex;gap:8px;flex-wrap:wrap;margin:8px 0 14px}
+.chip{background:#061d47;border:2px solid var(--soft);border-radius:12px;padding:4px 12px;font-weight:600}
+.gate{background:#061d47;border-radius:16px;padding:14px;margin-bottom:14px;text-align:center}
+.gate small{display:block;color:var(--soft);margin-bottom:4px}
+.expr{font-size:clamp(24px,6vw,38px);font-weight:700;letter-spacing:1px;overflow-x:auto;white-space:nowrap}
+.done{font-size:16px;color:var(--soft);margin:0 0 10px}
+.done b{color:var(--ink)}
+.ans{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+button{font:inherit;cursor:pointer;border:0;color:#fff}
+.btn{border-radius:16px;padding:22px 10px;font-size:26px;font-weight:700;box-shadow:0 6px 0 rgba(0,0,0,.35)}
+.btn:active{transform:translateY(4px);box-shadow:0 2px 0 rgba(0,0,0,.35)}
+.btn.v{background:var(--vf)}.btn.f{background:var(--ff)}
+.btn:focus-visible,.go:focus-visible{outline:4px solid var(--gold);outline-offset:3px}
+.go{background:var(--gold);color:#3a2a00;border-radius:14px;padding:12px 24px;font-size:20px;font-weight:700;box-shadow:0 5px 0 rgba(0,0,0,.35)}
+.fb{border-radius:14px;padding:12px 14px;margin-bottom:12px}
+.fb.ok{background:rgba(38,194,129,.2);border:2px solid var(--ok)}
+.fb.no{background:rgba(229,72,77,.2);border:2px solid var(--bad)}
+.fb b{display:block;font-size:20px}
+.safe{display:grid;place-items:center;margin:10px 0}
+.safe svg{width:190px}
+.door{transform-origin:left center;transition:transform 1.2s ease}
+.open .door{transform:perspective(500px) rotateY(-70deg)}
+@media(prefers-reduced-motion:reduce){.door{transition:none}}
+</style>
+</head>
+<body>
+<main>
+  <aside class="prof">
+    <svg viewBox="0 0 200 260" role="img" aria-label="Profesor con traje negro, lentes y mini chongo">
+      <circle cx="100" cy="30" r="15" fill="#2b1b12"/>
+      <path d="M52 78c0-34 20-52 48-52s48 18 48 52z" fill="#2b1b12"/>
+      <rect x="44" y="64" width="112" height="14" rx="7" fill="#2b1b12"/>
+      <ellipse cx="100" cy="100" rx="46" ry="50" fill="#f2c9a0"/>
+      <path d="M54 92c4-22 22-32 46-32s42 10 46 32c-14-12-30-16-46-16s-32 4-46 16z" fill="#2b1b12"/>
+      <circle cx="80" cy="102" r="14" fill="#fff" fill-opacity=".85" stroke="#111" stroke-width="4"/>
+      <circle cx="120" cy="102" r="14" fill="#fff" fill-opacity=".85" stroke="#111" stroke-width="4"/>
+      <path d="M94 102h12" stroke="#111" stroke-width="4"/>
+      <circle cx="80" cy="103" r="4" fill="#111"/><circle cx="120" cy="103" r="4" fill="#111"/>
+      <path d="M86 128q14 12 28 0" stroke="#7a3b2a" stroke-width="4" fill="none" stroke-linecap="round"/>
+      <path d="M28 260c0-60 20-100 72-100s72 40 72 100z" fill="#111"/>
+      <path d="M78 156l22 40 22-40z" fill="#fff"/>
+      <path d="M94 170l6 8 6-8-3 40-3 6-3-6z" fill="#e5484d"/>
+      <path d="M78 156l-14 40 36 30zM122 156l14 40-36 30z" fill="#1b1b1b"/>
+    </svg>
+    <div class="bubble" id="bubble">Soy el profesor. Mi caja fuerte tiene un código de 4 dígitos.</div>
+  </aside>
+
+  <section class="card" id="game" aria-live="polite"></section>
+</main>
+
+<script>
+const LEVELS=[
+ {t:"Pista 1 · El reloj de pared",vars:{p:true,q:false},digit:4,steps:[
+  ["p → q",false,"Condicional: V → F es lo único que lo vuelve falso."],
+  ["¬(p → q)",true,"La negación invierte el valor: ¬F = V."]]},
+ {t:"Pista 2 · El cuadro del despacho",vars:{p:true,q:true,r:false},digit:7,steps:[
+  ["q ∧ r",false,"La conjunción pide los dos verdaderos y r es F."],
+  ["p ∨ (q ∧ r)",true,"La disyunción se cumple con un solo V, y p lo es."],
+  ["(p ∨ (q ∧ r)) → r",false,"V → F: condicional falso. Esta compuerta quita vida."]]},
+ {t:"Pista 3 · El librero secreto",vars:{p:false,q:false,r:true},digit:2,steps:[
+  ["p → q",true,"F → F es verdadero: si el antecedente es falso, el condicional se cumple."],
+  ["¬r",false,"r es V, así que ¬r es F."],
+  ["(p → q) ↔ ¬r",false,"Bicondicional: solo es V si los dos lados valen igual. V y F difieren."],
+  ["¬((p → q) ↔ ¬r)",true,"¬F = V."]]},
+ {t:"Pista 4 · La caja fuerte",vars:{p:true,q:false,r:true},digit:9,steps:[
+  ["p ↔ q",false,"V y F son distintos: bicondicional falso."],
+  ["q → r",true,"F → V es verdadero."],
+  ["(p ↔ q) ∨ (q → r)",true,"F ∨ V: basta con un V."],
+  ["¬((p ↔ q) ∨ (q → r)) ∧ p",false,"¬V = F, y F ∧ V = F."]]}
+];
+const V=b=>b?"V":"F";
+let li,si,lives,score,code,done,answered;
+const $=s=>document.querySelector(s);
+const say=t=>$("#bubble").textContent=t;
+
+function start(){li=0;si=0;lives=3;score=0;code=[];done=[];answered=null;
+  $("#game").innerHTML=`<h1>La caja fuerte del profesor</h1>
+  <p>Para abrirla necesitas 4 dígitos. Cada pista se resuelve calculando varias compuertas lógicas, una por una. Si fallas una, pierdes un corazón.</p>
+  <p><b>Recuerda:</b> p ∧ q es V solo si ambos son V. p ∨ q es F solo si ambos son F. p → q es F solo con V → F. p ↔ q es V si ambos valen igual. ¬ invierte.</p>
+  <p>Tienes ❤️❤️❤️. ¿Listo, agente?</p><button class="go" id="s">Empezar</button>`;
+  $("#s").onclick=render; say("Soy el profesor. Mi caja fuerte tiene un código de 4 dígitos.");}
+
+function head(){
+  const slots=[0,1,2,3].map(i=>`<div class="slot">${code[i]!==undefined?code[i]:"?"}</div>`).join("");
+  return `<div class="top"><div class="lives" aria-label="${lives} vidas">${"❤️".repeat(lives)}${"🖤".repeat(3-lives)}</div>
+  <div class="code" aria-label="Código">${slots}</div><div class="score">${score} pts</div></div>`;}
+
+function render(){
+  const L=LEVELS[li],S=L.steps[si];answered=null;
+  const vars=Object.entries(L.vars).map(([k,v])=>`<span class="chip">${k} = ${V(v)}</span>`).join("");
+  const prev=done.map(d=>`<div class="done">${d[0]} = <b>${V(d[1])}</b></div>`).join("");
+  $("#game").innerHTML=head()+`<h2>${L.t}</h2><div class="vals">${vars}</div>${prev}
+  <div class="gate"><small>Compuerta ${si+1} de ${L.steps.length}: ¿cuál es su valor?</small><div class="expr">${S[0]}</div></div>
+  <div class="ans"><button class="btn v" data-a="1">▲ Verdadero</button><button class="btn f" data-a="0">◆ Falso</button></div>`;
+  document.querySelectorAll(".btn").forEach(b=>b.onclick=()=>answer(b.dataset.a==="1"));
+  say(si===0?"Observa los valores de las letras y resuelve la primera compuerta.":"Usa el resultado anterior para seguir.");}
+
+function answer(a){
+  if(answered!==null)return;
+  const L=LEVELS[li],S=L.steps[si],ok=a===S[1];answered=ok;
+  if(ok){score+=100;say("¡Correcto!");}else{lives--;say("Uy, perdiste un corazón.");}
+  done.push([S[0],S[1]]);
+  const last=si===L.steps.length-1,dead=lives===0;
+  let btn=dead?"Ver qué pasó":(last?"Revelar dígito":"Siguiente compuerta");
+  $("#game").innerHTML=head()+`<div class="gate"><small>Compuerta ${si+1}</small><div class="expr">${S[0]} = ${V(S[1])}</div></div>
+  <div class="fb ${ok?"ok":"no"}"><b>${ok?"¡Bien calculado! +100":"Era "+V(S[1])+". −1 corazón"}</b>${S[2]}</div>
+  <button class="go" id="n">${btn}</button>`;
+  $("#n").onclick=()=>dead?over():(last?reveal():(si++,render()));}
+
+function reveal(){
+  const L=LEVELS[li];code.push(L.digit);done=[];
+  const fin=li===LEVELS.length-1;
+  $("#game").innerHTML=head()+`<h2>¡Pista resuelta!</h2><p>El dígito ${li+1} es <b style="color:var(--gold);font-size:28px">${L.digit}</b></p>
+  <button class="go" id="n">${fin?"Probar el código":"Siguiente pista"}</button>`;
+  say(fin?"Ya casi... ¡prueba el código!":"Muy bien, agente. Hay más pistas.");
+  $("#n").onclick=()=>{if(fin)win();else{li++;si=0;render();}};}
+
+function safeSvg(open){return `<div class="safe ${open?"open":""}"><svg viewBox="0 0 200 180" aria-hidden="true">
+  <rect x="10" y="10" width="180" height="160" rx="14" fill="#223"/>
+  <rect x="24" y="24" width="152" height="132" rx="8" fill="${open?"#ffc83d":"#3a4a6b"}"/>
+  ${open?'<text x="100" y="105" font-size="56" text-anchor="middle">💎</text>':""}
+  <g class="door"><rect x="24" y="24" width="152" height="132" rx="8" fill="#8fa3c8" stroke="#223" stroke-width="4"/>
+  <circle cx="100" cy="90" r="30" fill="#5b6e94" stroke="#223" stroke-width="4"/><rect x="96" y="62" width="8" height="28" fill="#ffc83d"/></g></svg></div>`;}
+
+function win(){
+  say("¡Increíble! Eres un gran agente de la lógica.");
+  $("#game").innerHTML=head()+`<h1>¡Caja abierta!</h1>${safeSvg(false)}<p>Código ${code.join(" - ")} aceptado. Puntos: <b>${score}</b>.</p><button class="go" id="r">Jugar otra vez</button>`;
+  setTimeout(()=>{const s=$(".safe");if(s)s.classList.add("open");},300);
+  $("#r").onclick=start;}
+
+function over(){
+  say("Sin corazones... la alarma sonó.");
+  $("#game").innerHTML=head()+`<h1>¡Alarma activada!</h1>${safeSvg(false)}<p>Te quedaste sin vidas en la ${LEVELS[li].t.split(" · ")[0].toLowerCase()}. Repasa las leyes y vuelve a intentarlo.</p><button class="go" id="r">Reintentar</button>`;
+  $("#r").onclick=start;}
+
+start();
+</script>
+</body>
+</html>

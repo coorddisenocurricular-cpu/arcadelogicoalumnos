@@ -1,0 +1,231 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Cóctel Lógico</title>
+<style>
+:root{--bg1:#ffe9c7;--bg2:#ffc9a3;--card:rgba(255,255,255,.72);--txt:#1c1c1e;--sub:#6c6c70;--line:rgba(60,60,67,.18);--blue:#0a84ff;--green:#30d158;--red:#ff453a;--fill:rgba(118,118,128,.14);--tile:rgba(255,255,255,.35)}
+@media(prefers-color-scheme:dark){:root{--bg1:#2a1d14;--bg2:#4a2a1d;--card:rgba(44,44,46,.72);--txt:#f5f5f7;--sub:#a1a1a6;--line:rgba(235,235,245,.18);--fill:rgba(118,118,128,.28);--tile:rgba(255,255,255,.06)}}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;min-height:100%}
+body{font-family:-apple-system,BlinkMacSystemFont,"SF Pro Display","Segoe UI",Roboto,Helvetica,Arial,sans-serif;color:var(--txt);background:linear-gradient(160deg,var(--bg1),var(--bg2));background-attachment:fixed;overflow-x:hidden}
+#kitchen{position:fixed;inset:0;pointer-events:none;overflow:hidden;z-index:0}
+#kitchen::before{content:"";position:absolute;inset:0;background:repeating-linear-gradient(0deg,var(--tile) 0 2px,transparent 2px 70px),repeating-linear-gradient(90deg,var(--tile) 0 2px,transparent 2px 70px)}
+.fl{position:absolute;bottom:-12vh;opacity:.28;animation:up linear infinite}
+@keyframes up{0%{transform:translateY(0) rotate(0)}100%{transform:translateY(-120vh) rotate(360deg)}}
+.pot{position:absolute;left:4%;bottom:10px;font-size:54px;animation:wob 2.2s ease-in-out infinite;opacity:.8}
+@keyframes wob{0%,100%{transform:rotate(-4deg)}50%{transform:rotate(4deg) translateY(-3px)}}
+.steam{position:absolute;bottom:62px;left:calc(4% + 14px);width:18px;height:18px;border-radius:50%;background:rgba(255,255,255,.7);filter:blur(7px);animation:st 3.2s ease-out infinite}
+@keyframes st{0%{transform:translate(0,0) scale(.6);opacity:0}25%{opacity:.8}100%{transform:translate(22px,-150px) scale(2.4);opacity:0}}
+.pan{position:absolute;right:5%;bottom:10px;font-size:50px;transform-origin:90% 60%;animation:flip 3s ease-in-out infinite;opacity:.85}
+@keyframes flip{0%,60%,100%{transform:rotate(0)}15%{transform:rotate(-24deg)}30%{transform:rotate(8deg)}}
+.toss{position:absolute;right:calc(5% + 20px);bottom:56px;font-size:28px;animation:toss 3s ease-in infinite}
+@keyframes toss{0%,10%{transform:translate(0,0) rotate(0);opacity:0}16%{opacity:1}45%{transform:translate(-38px,-200px) rotate(360deg)}75%{transform:translate(-60px,0) rotate(720deg);opacity:1}80%,100%{opacity:0}}
+#app{position:relative;z-index:1;max-width:520px;margin:0 auto;padding:max(18px,env(safe-area-inset-top)) 16px max(110px,env(safe-area-inset-bottom))}
+.screen{display:none}.screen.on{display:block;animation:in .35s ease}
+@keyframes in{from{opacity:0;transform:translateY(14px) scale(.98)}to{opacity:1;transform:none}}
+h1{font-size:34px;letter-spacing:-.8px;margin:6px 0 2px}
+h2{font-size:24px;letter-spacing:-.5px;margin:4px 0 12px}
+.sub{color:var(--sub);font-size:15px;margin:0 0 16px}
+.card{background:var(--card);backdrop-filter:blur(24px) saturate(180%);-webkit-backdrop-filter:blur(24px) saturate(180%);border:1px solid var(--line);border-radius:22px;padding:16px;margin:12px 0;box-shadow:0 8px 30px rgba(0,0,0,.08)}
+.card h3{margin:0 0 10px;font-size:13px;text-transform:uppercase;letter-spacing:.6px;color:var(--sub);font-weight:600}
+.hdr{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:6px;font-size:14px}
+.pill{background:var(--fill);padding:6px 12px;border-radius:99px;font-weight:600}
+.score{color:var(--sub);font-weight:500}
+input[type=text]{width:100%;font:inherit;font-size:17px;padding:13px 14px;border-radius:14px;border:1px solid var(--line);background:var(--fill);color:var(--txt);margin-bottom:8px;outline:none}
+input[type=text]:focus{border-color:var(--blue)}
+.seg{display:flex;background:var(--fill);border-radius:11px;padding:2px;gap:2px}
+.seg button{flex:1;border:0;background:transparent;font:inherit;font-size:15px;font-weight:600;padding:9px 6px;border-radius:9px;color:var(--txt);cursor:pointer;transition:.2s}
+.seg button.on{background:#fff;color:#000;box-shadow:0 2px 6px rgba(0,0,0,.18)}
+@media(prefers-color-scheme:dark){.seg button.on{background:#636366;color:#fff}}
+.seg button.on.v{background:var(--green);color:#fff}.seg button.on.f{background:var(--red);color:#fff}
+.btn{display:block;width:100%;border:0;background:var(--blue);color:#fff;font:inherit;font-size:17px;font-weight:600;padding:15px;border-radius:16px;cursor:pointer;margin-top:10px;transition:transform .12s}
+.btn:active{transform:scale(.97)}.btn.gray{background:var(--fill);color:var(--blue)}.btn.red{background:var(--fill);color:var(--red)}
+.row{display:flex;gap:10px}.row .btn{margin-top:10px}
+.plate{width:min(300px,86%);aspect-ratio:1;margin:8px auto 14px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#fff,#ececec 60%,#d4d4d8);box-shadow:inset 0 0 0 10px #f7f7f9,inset 0 0 0 12px #dcdce0,0 14px 30px rgba(0,0,0,.25);display:flex;align-items:center;justify-content:center;gap:16px}
+.slot{text-align:center;color:#1c1c1e;animation:drop .6s cubic-bezier(.3,1.6,.5,1) both}
+.slot:nth-child(2){animation-delay:.15s}
+@keyframes drop{from{transform:translateY(-120px) scale(.5);opacity:0}to{transform:none;opacity:1}}
+.slot .e{font-size:58px;line-height:1;display:block}
+.slot b{display:inline-block;margin-top:4px;padding:3px 12px;border-radius:99px;color:#fff;font-size:13px}
+.v{--c:var(--green)}.f{--c:var(--red)}.slot b.v{background:var(--green)}.slot b.f{background:var(--red)}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.two label{font-size:13px;color:var(--sub);display:block;margin-bottom:6px}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{border:1px solid var(--line);background:var(--fill);color:var(--txt);font:inherit;font-size:15px;padding:8px 12px;border-radius:99px;cursor:pointer}
+.chip.on{background:var(--blue);color:#fff;border-color:var(--blue)}
+.bar{min-height:64px;display:flex;flex-wrap:wrap;gap:6px;align-items:center;font-size:22px}
+.bar .ph{color:var(--sub);font-size:15px}
+.t{background:var(--fill);border-radius:12px;padding:5px 9px;font-size:22px;animation:pop .25s cubic-bezier(.3,1.8,.5,1);display:inline-flex;flex-direction:column;align-items:center;line-height:1.1}
+.t small{font-size:11px;color:var(--sub);font-weight:600}
+@keyframes pop{from{transform:scale(.3)}to{transform:scale(1)}}
+.pal{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.pal button{border:1px solid var(--line);background:var(--card);color:var(--txt);border-radius:16px;padding:10px 2px;font:inherit;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:2px;transition:transform .1s}
+.pal button:active{transform:scale(.9)}
+.pal .e{font-size:30px;line-height:1}.pal small{font-size:11px;color:var(--sub);font-weight:600}
+.pal button.sym{font-size:22px;font-weight:600;justify-content:center}
+.err{background:rgba(255,69,58,.15);color:var(--red);border-radius:12px;padding:10px 12px;font-size:14px;font-weight:600;margin-top:10px;display:none}
+.err.on{display:block;animation:shake .4s}
+@keyframes shake{25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
+.target{display:flex;align-items:center;justify-content:center;gap:8px;font-weight:600;font-size:15px}
+.hero{text-align:center;font-size:64px;margin:4px 0}
+.mono{font-family:ui-monospace,SFMono-Regular,Menlo,monospace}
+table{width:100%;border-collapse:collapse;text-align:center;font-size:16px}
+td,th{padding:8px 4px;border-bottom:1px solid var(--line)}th{color:var(--sub);font-size:13px}
+tr.hl td{background:rgba(10,132,255,.15);font-weight:700}
+.V{color:var(--green);font-weight:700}.F{color:var(--red);font-weight:700}
+.steps div{display:flex;justify-content:space-between;padding:7px 0;border-bottom:1px solid var(--line)}
+.steps div:last-child{border:0}
+#toast{position:fixed;left:50%;bottom:max(24px,env(safe-area-inset-bottom));transform:translate(-50%,120px);background:rgba(30,30,32,.92);color:#fff;padding:12px 18px;border-radius:99px;font-size:14px;z-index:20;transition:.35s;max-width:90%;text-align:center}
+#toast.on{transform:translate(-50%,0)}
+#sheet{position:fixed;inset:0;z-index:30;background:rgba(0,0,0,.35);display:none;align-items:flex-end;justify-content:center}
+#sheet.on{display:flex}
+#sheet .in{background:var(--bg1);color:var(--txt);width:100%;max-width:520px;max-height:88vh;overflow:auto;border-radius:26px 26px 0 0;padding:22px 20px 34px;animation:up2 .35s ease}
+@keyframes up2{from{transform:translateY(100%)}}
+#sheet li{margin:8px 0;line-height:1.4}
+.rain{position:fixed;top:-40px;z-index:15;font-size:30px;animation:rain 2.6s ease-in forwards;pointer-events:none}
+@keyframes rain{to{transform:translateY(112vh) rotate(540deg)}}
+.link{background:none;border:0;color:var(--blue);font:inherit;font-size:15px;cursor:pointer;padding:8px}
+@media(prefers-reduced-motion:reduce){.fl,.pot,.steam,.pan,.toss,.slot,.rain{animation:none!important}}
+</style>
+</head>
+<body>
+<div id="kitchen"><div class="steam"></div><div class="steam" style="animation-delay:1.1s"></div><div class="steam" style="animation-delay:2.1s"></div><div class="pot">🍲</div><div class="pan">🍳</div><div class="toss">🍓</div></div>
+<div id="toast"></div>
+<div id="sheet"><div class="in"><h2>Cómo se juega</h2>
+<ol><li><b>El Chef</b> pone dos ingredientes en el plato: 🍎 <b>p</b> y 🍌 <b>q</b>, cada uno <b>verdadero</b> o <b>falso</b>. También decide a qué debe saber el cóctel (V o F) y, si quiere, exige un ingrediente.</li>
+<li><b>El Catador</b> escribe una fórmula con las frutas: 🍓 o (∨), 🍍 y (∧), 🍇 si… entonces (→), 🥭 si y solo si (↔), 🥝 no (¬).</li>
+<li>Se <b>verifica</b> la fórmula con los valores del plato. Si da lo que pidió el Chef, punto para el Catador (+1 extra si usa 3 conectores distintos). Si no, punto para el Chef.</li>
+<li>Los roles se alternan cada ronda.</li></ol>
+<p class="sub">Precedencia: ¬ primero, luego ∧, ∨, → y al final ↔. Con duda, usa paréntesis.</p>
+<button class="btn" data-act="closerules">Entendido</button></div></div>
+<main id="app">
+
+<section class="screen on" id="home">
+<div style="text-align:center;font-size:70px;margin-top:10px">🍹</div>
+<h1 style="text-align:center">Cóctel Lógico</h1>
+<p class="sub" style="text-align:center">Prepara fórmulas con frutas. Dos jugadores, un plato, cero ambigüedad.</p>
+<div class="card"><h3>Jugadores</h3><input type="text" id="n0" placeholder="Jugador 1" maxlength="14"><input type="text" id="n1" placeholder="Jugador 2" maxlength="14"></div>
+<div class="card"><h3>Rondas</h3><div class="seg" id="rseg"></div></div>
+<div class="card"><h3>Ingredientes</h3><div class="chips" id="menu"></div></div>
+<button class="btn" data-act="start">Empezar a cocinar</button>
+<button class="link" data-act="rules" style="width:100%">¿Cómo se juega?</button>
+</section>
+
+<section class="screen" id="chef"></section>
+<section class="screen" id="taster"></section>
+<section class="screen" id="result"></section>
+<section class="screen" id="final"></section>
+</main>
+<script>
+const F={p:{e:'🍎',s:'p',n:'manzana'},q:{e:'🍌',s:'q',n:'plátano'},or:{e:'🍓',s:'∨',w:'o'},and:{e:'🍍',s:'∧',w:'y'},imp:{e:'🍇',s:'→',w:'si…entonces'},iff:{e:'🥭',s:'↔',w:'si y solo si'},not:{e:'🥝',s:'¬',w:'no'}};
+const CONN=['or','and','imp','iff','not'];
+const $=s=>document.querySelector(s);
+const esc=s=>s.replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const S={names:['Jugador 1','Jugador 2'],rounds:5,round:1,scores:[0,0],plate:{p:true,q:false,target:true,req:null},tokens:[],res:null};
+const chefI=()=>(S.round-1)%2, tastI=()=>1-chefI();
+const nm=i=>esc(S.names[i]);
+function show(id){document.querySelectorAll('.screen').forEach(e=>e.classList.toggle('on',e.id===id));scrollTo(0,0)}
+function toast(t){const e=$('#toast');e.textContent=t;e.classList.add('on');clearTimeout(toast.t);toast.t=setTimeout(()=>e.classList.remove('on'),2200)}
+const VF=b=>b?'V':'F';
+const seg=(act,k,cur,labels)=>`<div class="seg">${labels.map(([v,l,c])=>`<button class="${cur===v?'on '+c:''}" data-act="${act}" data-k="${k}" data-v="${v}">${l}</button>`).join('')}</div>`;
+const VFL=[[true,'Verdadero','v'],[false,'Falso','f']];
+function hdr(){return `<div class="hdr"><span class="pill">Ronda ${S.round}/${S.rounds}</span><span class="score">${nm(0)} ${S.scores[0]} · ${nm(1)} ${S.scores[1]}</span></div>`}
+function plateHTML(){const P=S.plate;return `<div class="plate"><div class="slot"><span class="e">🍎</span><b class="${P.p?'v':'f'}">p = ${VF(P.p)}</b></div><div class="slot"><span class="e">🍌</span><b class="${P.q?'v':'f'}">q = ${VF(P.q)}</b></div></div>`}
+
+/* ---------- Inicio ---------- */
+$('#rseg').innerHTML=[3,5,7].map(n=>`<button class="${n===5?'on':''}" data-act="rounds" data-v="${n}">${n} rondas</button>`).join('');
+$('#menu').innerHTML=Object.values(F).map(f=>`<span class="chip">${f.e} ${f.w||'letra '+f.s}</span>`).join('');
+
+/* ---------- Chef ---------- */
+function renderChef(){const P=S.plate;
+$('#chef').innerHTML=`${hdr()}<h2>👨‍🍳 Chef ${nm(chefI())}</h2><p class="sub">Pon los dos ingredientes en el plato y decide a qué debe saber el cóctel.</p>
+${plateHTML()}
+<div class="card"><h3>Valor de los ingredientes</h3><div class="two"><div><label>🍎 manzana (p)</label>${seg('set','p',P.p,VFL)}</div><div><label>🍌 plátano (q)</label>${seg('set','q',P.q,VFL)}</div></div></div>
+<div class="card"><h3>El cóctel debe saber a…</h3>${seg('set','target',P.target,VFL)}</div>
+<div class="card"><h3>Ingrediente obligatorio (opcional)</h3><div class="chips"><button class="chip ${!P.req?'on':''}" data-act="req" data-v="">Ninguno</button>${CONN.map(k=>`<button class="chip ${P.req===k?'on':''}" data-act="req" data-v="${k}">${F[k].e} ${F[k].w}</button>`).join('')}</div></div>
+<div class="row"><button class="btn gray" data-act="dice">🎲 Sorpresa</button><button class="btn" data-act="serve">Servir el plato</button></div>`}
+
+/* ---------- Catador ---------- */
+function renderTaster(){const P=S.plate;
+$('#taster').innerHTML=`${hdr()}<h2>🍽️ Catador ${nm(tastI())}</h2>
+${plateHTML()}
+<div class="card target"><span>Tu fórmula debe valer</span><span class="${P.target?'V':'F'}" style="font-size:20px">${P.target?'VERDADERO':'FALSO'}</span>${P.req?`<span>· usa ${F[P.req].e}</span>`:''}</div>
+<div class="card"><h3>Tu fórmula</h3><div class="bar" id="bar"></div><div class="err" id="err"></div></div>
+<div class="card"><div class="pal">
+${['p','q','not','and','or','imp','iff'].map(k=>`<button data-act="tok" data-v="${k}"><span class="e">${F[k].e}</span><small>${F[k].s} ${F[k].w||''}</small></button>`).join('')}
+<button class="sym" data-act="tok" data-v="(">(</button><button class="sym" data-act="tok" data-v=")">)</button><button class="sym" data-act="back">⌫</button><button class="sym" data-act="clear">🗑</button></div></div>
+<button class="btn" data-act="submit">Servir y verificar</button><button class="btn red" data-act="giveup">Me rindo</button>`;updateBar()}
+function tokHTML(k){return F[k]?`<span class="t">${F[k].e}<small>${F[k].s}</small></span>`:`<span class="t"><b>${k}</b></span>`}
+function updateBar(){$('#bar').innerHTML=S.tokens.length?S.tokens.map(tokHTML).join(''):'<span class="ph">Toca las frutas para armar la fórmula…</span>'}
+function err(t){const e=$('#err');e.textContent=t;e.classList.remove('on');void e.offsetWidth;e.classList.add('on')}
+
+/* ---------- Parser y evaluación ---------- */
+function parse(tk){let i=0;const fail=m=>{throw new Error(m)};
+const peek=()=>tk[i];
+function iff(){let a=imp();while(peek()==='iff'){i++;a={t:'b',op:'iff',a,b:imp()}}return a}
+function imp(){let a=or();if(peek()==='imp'){i++;return {t:'b',op:'imp',a,b:imp()}}return a}
+function or(){let a=and();while(peek()==='or'){i++;a={t:'b',op:'or',a,b:and()}}return a}
+function and(){let a=not();while(peek()==='and'){i++;a={t:'b',op:'and',a,b:not()}}return a}
+function not(){if(peek()==='not'){i++;return {t:'n',a:not()}}return atom()}
+function atom(){const k=peek();if(k==='p'||k==='q'){i++;return {t:'v',k}}
+if(k==='('){i++;const a=iff();if(peek()!==')')fail('Falta cerrar un paréntesis ")".');i++;return a}
+if(k===undefined)fail('La fórmula está incompleta: falta una fruta-letra al final.');
+if(k===')')fail('Hay un paréntesis ")" que no abre nada.');
+fail(`Después de ${F[k].e} (${F[k].w}) debe ir una letra, un "no" o un paréntesis.`)}
+if(!tk.length)fail('Tu plato está vacío.');
+const r=iff();if(i<tk.length){const k=tk[i];fail(k===')'?'Hay un paréntesis ")" de más.':'Dos letras seguidas no se pueden unir: falta un conector entre ellas.')}return r}
+const ev=(n,E)=>n.t==='v'?E[n.k]:n.t==='n'?!ev(n.a,E):(a=>{const b=ev(n.b,E);return n.op==='and'?a&&b:n.op==='or'?a||b:n.op==='imp'?(!a||b):a===b})(ev(n.a,E));
+const str=n=>n.t==='v'?n.k:n.t==='n'?'¬'+str(n.a):'('+str(n.a)+' '+F[n.op].s+' '+str(n.b)+')';
+const strip=s=>s[0]==='('&&s[s.length-1]===')'&&/^\((.*)\)$/.test(s)&&balanced(s.slice(1,-1))?s.slice(1,-1):s;
+function balanced(s){let d=0;for(const c of s){if(c==='(')d++;if(c===')'){d--;if(d<0)return false}}return d===0}
+function steps(n,E,o=[],seen=new Set()){if(n.t==='v')return o;if(n.t==='n')steps(n.a,E,o,seen);else{steps(n.a,E,o,seen);steps(n.b,E,o,seen)}const s=strip(str(n));if(!seen.has(s)){seen.add(s);o.push([s,ev(n,E)])}return o}
+
+/* ---------- Resultado ---------- */
+function submit(){const P=S.plate;let tree;
+try{tree=parse(S.tokens)}catch(e){return err(e.message)}
+if(P.req&&!S.tokens.includes(P.req))return err(`El Chef exige usar ${F[P.req].e} (${F[P.req].w}).`);
+const E={p:P.p,q:P.q},val=ev(tree,E),ok=val===P.target;
+const kinds=new Set(S.tokens.filter(t=>CONN.includes(t))).size,bonus=ok&&kinds>=3;
+S.res={tree,E,val,ok,bonus,give:false};finish()}
+function finish(){const r=S.res,P=S.plate;
+if(r.ok)S.scores[tastI()]+=r.bonus?2:1;else S.scores[chefI()]+=1;
+let table='';if(r.tree){table=`<div class="card"><h3>Tabla de verdad de tu fórmula</h3><table><tr><th>p</th><th>q</th><th>${esc(strip(str(r.tree)))}</th></tr>${[[true,true],[true,false],[false,true],[false,false]].map(([a,b])=>`<tr class="${a===P.p&&b===P.q?'hl':''}"><td class="${VF(a)}">${VF(a)}</td><td class="${VF(b)}">${VF(b)}</td><td class="${VF(ev(r.tree,{p:a,q:b}))}">${VF(ev(r.tree,{p:a,q:b}))}</td></tr>`).join('')}</table></div>`}
+const st=r.tree?`<div class="card"><h3>Paso a paso (p = ${VF(P.p)}, q = ${VF(P.q)})</h3><div class="steps">${steps(r.tree,r.E).map(([s,v])=>`<div><span class="mono">${esc(s)}</span><span class="${VF(v)}">${VF(v)}</span></div>`).join('')||'<div><span>Solo una letra</span><span class="'+VF(r.val)+'">'+VF(r.val)+'</span></div>'}</div></div>`:'';
+const last=S.round>=S.rounds;
+$('#result').innerHTML=`${hdr()}<div class="hero">${r.give?'🏳️':r.ok?'🎉':'🫠'}</div>
+<h2 style="text-align:center">${r.give?`${nm(tastI())} se rindió`:r.ok?'¡Cóctel perfecto!':'El cóctel salió mal'}</h2>
+<p class="sub" style="text-align:center">${r.give?`Punto para el Chef ${nm(chefI())}.`:`Tu fórmula valió <b class="${VF(r.val)}">${r.val?'VERDADERO':'FALSO'}</b> y el Chef pedía <b class="${VF(P.target)}">${P.target?'VERDADERO':'FALSO'}</b>. ${r.ok?`+${r.bonus?2:1} para ${nm(tastI())}${r.bonus?' (¡bonus por 3 conectores distintos!)':''}.`:`Punto para ${nm(chefI())}.`}`}</p>
+${r.tree?`<div class="card"><h3>Así la leyó el juego (con todos los paréntesis)</h3><div class="mono" style="font-size:20px">${esc(strip(str(r.tree)))}</div></div>`:''}${st}${table}
+<button class="btn" data-act="${last?'end':'next'}">${last?'Ver resultado final':'Siguiente ronda'}</button>`;
+show('result');if(r.ok)rain()}
+function rain(){for(let i=0;i<22;i++){const s=document.createElement('span');s.className='rain';s.textContent=['🍎','🍌','🍓','🍍','🍇','🥭','🥝'][i%7];s.style.left=Math.random()*95+'vw';s.style.animationDelay=Math.random()*.8+'s';document.body.appendChild(s);setTimeout(()=>s.remove(),3600)}}
+function end(){const[a,b]=S.scores,w=a===b?null:a>b?0:1;
+$('#final').innerHTML=`<div class="hero">${w===null?'🤝':'🏆'}</div><h1 style="text-align:center">${w===null?'¡Empate!':nm(w)+' gana'}</h1><p class="sub" style="text-align:center">Los dos dominan el menú lógico.</p>
+<div class="card"><div class="steps"><div><span>${nm(0)}</span><b>${a}</b></div><div><span>${nm(1)}</span><b>${b}</b></div></div></div>
+<button class="btn" data-act="again">Jugar de nuevo</button>`;show('final');if(w!==null)rain()}
+
+/* ---------- Eventos ---------- */
+document.addEventListener('click',e=>{const b=e.target.closest('[data-act]');if(!b)return;const a=b.dataset.act,v=b.dataset.v,k=b.dataset.k,P=S.plate;
+switch(a){
+case'rules':$('#sheet').classList.add('on');break;
+case'closerules':$('#sheet').classList.remove('on');break;
+case'rounds':S.rounds=+v;document.querySelectorAll('#rseg button').forEach(x=>x.classList.toggle('on',x===b));break;
+case'start':S.names=[$('#n0').value.trim()||'Jugador 1',$('#n1').value.trim()||'Jugador 2'];S.round=1;S.scores=[0,0];newRound();break;
+case'set':P[k]=(b.dataset.v==='true');renderChef();break;
+case'req':P.req=v||null;renderChef();break;
+case'dice':P.p=Math.random()<.5;P.q=Math.random()<.5;P.target=Math.random()<.5;renderChef();break;
+case'serve':S.tokens=[];renderTaster();show('taster');break;
+case'tok':S.tokens.push(v);updateBar();$('#err').classList.remove('on');break;
+case'back':S.tokens.pop();updateBar();break;
+case'clear':S.tokens=[];updateBar();break;
+case'submit':submit();break;
+case'giveup':S.res={ok:false,give:true,tree:null};finish();break;
+case'next':S.round++;newRound();break;
+case'end':end();break;
+case'again':show('home');break}});
+function newRound(){S.plate={p:true,q:false,target:true,req:null};renderChef();show('chef')}
+</script>
+</body>
+</html>

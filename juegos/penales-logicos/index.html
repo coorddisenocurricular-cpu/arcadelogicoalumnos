@@ -1,0 +1,388 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Penales Lógicos</title>
+<style>
+  :root {
+    --grass1: #2e8b3e;
+    --grass2: #279035;
+    --blue: #1a3fc4;
+    --red: #d62828;
+    --ink: #1d1d1f;
+    --card: #ffffff;
+    --bg: #eef3f7;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    font-family: "Segoe UI", Arial, sans-serif;
+    background: var(--bg);
+    color: var(--ink);
+    display: flex;
+    justify-content: center;
+    padding: 16px;
+  }
+  .game { width: 100%; max-width: 720px; }
+  h1 { text-align: center; margin: 4px 0 12px; font-size: 1.6rem; }
+  h1 span { color: var(--red); }
+
+  /* Marcador */
+  .scoreboard {
+    display: flex; justify-content: space-between; align-items: center;
+    background: #13213c; color: #fff; border-radius: 12px;
+    padding: 10px 16px; margin-bottom: 12px; flex-wrap: wrap; gap: 8px;
+  }
+  .score { font-size: 1.3rem; font-weight: 700; }
+  .dots { display: flex; gap: 6px; }
+  .dot { width: 16px; height: 16px; border-radius: 50%; background: #55607a; }
+  .dot.goal { background: #39d353; }
+  .dot.miss { background: var(--red); }
+
+  /* Cancha */
+  .pitch {
+    position: relative; height: 320px; border-radius: 12px; overflow: hidden;
+    background: repeating-linear-gradient(180deg, var(--grass1) 0 40px, var(--grass2) 40px 80px);
+    border: 4px solid #fff;
+  }
+  .goal {
+    position: absolute; top: 20px; left: 20%; width: 60%; height: 110px;
+    border: 6px solid #fff; border-bottom: none;
+    background:
+      repeating-linear-gradient(0deg, rgba(255,255,255,.35) 0 2px, transparent 2px 14px),
+      repeating-linear-gradient(90deg, rgba(255,255,255,.35) 0 2px, transparent 2px 14px),
+      rgba(0,0,0,.15);
+  }
+  .box {
+    position: absolute; top: 130px; left: 12%; width: 76%; height: 90px;
+    border: 3px solid rgba(255,255,255,.8); border-top: none;
+  }
+  .spot {
+    position: absolute; bottom: 52px; left: 50%; width: 8px; height: 8px;
+    background: #fff; border-radius: 50%; transform: translateX(-50%);
+  }
+  .keeper {
+    position: absolute; top: 62px; left: 50%; width: 44px; height: 62px;
+    transform: translateX(-50%); transition: left .5s ease-out, transform .5s ease-out;
+    z-index: 2;
+  }
+  .keeper .head {
+    width: 22px; height: 22px; border-radius: 50%; background: #f1c27d;
+    margin: 0 auto; border: 2px solid #8a5a2b;
+  }
+  .keeper .body {
+    width: 44px; height: 40px; background: #ff9f1c; border-radius: 10px 10px 4px 4px;
+    border: 2px solid #b36b00; color: #13213c; font-weight: 800; text-align: center; line-height: 36px;
+  }
+  .ball {
+    position: absolute; left: 50%; bottom: 30px; font-size: 34px; line-height: 1;
+    transform: translateX(-50%); z-index: 3;
+    transition: left .55s ease-out, bottom .55s ease-out, transform .55s ease-out;
+  }
+  .banner {
+    position: absolute; inset: 0; display: flex; align-items: center; justify-content: center;
+    font-size: 3rem; font-weight: 900; color: #fff; text-shadow: 0 4px 12px rgba(0,0,0,.5);
+    opacity: 0; transform: scale(.6); transition: all .35s ease-out; pointer-events: none; z-index: 5;
+  }
+  .banner.show { opacity: 1; transform: scale(1); }
+
+  /* Panel */
+  .panel {
+    background: var(--card); border-radius: 12px; padding: 16px; margin-top: 12px;
+    box-shadow: 0 2px 10px rgba(0,0,0,.08);
+  }
+  .values { display: flex; justify-content: center; gap: 24px; font-size: 1.3rem; flex-wrap: wrap; }
+  .values b { color: var(--red); }
+  .val { color: var(--blue); font-weight: 800; }
+  .meaning { text-align: center; color: #555; font-size: .92rem; margin: 6px 0 10px; }
+  .expr {
+    text-align: center; font-size: 2rem; font-weight: 800; color: var(--red); margin: 8px 0 14px;
+  }
+  .question { text-align: center; margin-bottom: 10px; }
+  .buttons { display: flex; justify-content: center; gap: 16px; }
+  button {
+    font-size: 1.2rem; font-weight: 800; border: none; border-radius: 10px; padding: 12px 28px;
+    cursor: pointer; transition: transform .1s, opacity .2s;
+  }
+  button:active { transform: scale(.96); }
+  button:disabled { opacity: .4; cursor: default; }
+  .btn-v { background: var(--blue); color: #fff; }
+  .btn-f { background: var(--red); color: #fff; }
+  .btn-next { background: #13213c; color: #fff; display: none; margin: 12px auto 0; }
+  .feedback { text-align: center; min-height: 48px; margin-top: 12px; font-size: 1.05rem; }
+  .feedback.ok { color: #1f8a3a; }
+  .feedback.bad { color: var(--red); }
+
+  /* Tabla de verdad */
+  .hint { display: flex; justify-content: center; align-items: center; gap: 8px; margin-top: 10px; font-size: .95rem; }
+  table { border-collapse: collapse; margin: 10px auto 0; display: none; }
+  table.show { display: table; }
+  th, td { border: 2px solid #222; padding: 6px 16px; text-align: center; font-size: 1.15rem; font-weight: 800; }
+  th { color: var(--red); }
+  td { color: var(--blue); }
+  tr.current td { background: #fff3b0; }
+
+  /* Pantalla final */
+  .overlay {
+    position: fixed; inset: 0; background: rgba(10,20,40,.75); display: none;
+    align-items: center; justify-content: center; z-index: 10; padding: 16px;
+  }
+  .overlay.show { display: flex; }
+  .end-card { background: #fff; border-radius: 16px; padding: 28px; text-align: center; max-width: 380px; width: 100%; }
+  .end-card h2 { margin-top: 0; }
+  .big { font-size: 3rem; font-weight: 900; color: var(--blue); }
+  .keys { text-align: center; color: #777; font-size: .85rem; margin-top: 8px; }
+</style>
+</head>
+<body>
+<div class="game">
+  <h1>⚽ Penales <span>Lógicos</span></h1>
+
+  <div class="scoreboard">
+    <div class="score">Goles: <span id="goals">0</span> / <span id="total">10</span></div>
+    <div class="dots" id="dots"></div>
+  </div>
+
+  <div class="pitch" id="pitch">
+    <div class="goal"></div>
+    <div class="box"></div>
+    <div class="spot"></div>
+    <div class="keeper" id="keeper">
+      <div class="head"></div>
+      <div class="body">PO</div>
+    </div>
+    <div class="ball" id="ball">⚽</div>
+    <div class="banner" id="banner"></div>
+  </div>
+
+  <div class="panel">
+    <div class="values">
+      <div><b>p</b> = <span class="val" id="pVal">V</span></div>
+      <div><b>q</b> = <span class="val" id="qVal">V</span></div>
+    </div>
+    <div class="meaning" id="meaning"></div>
+    <div class="expr" id="expr">¬(p ∧ q)</div>
+    <div class="question">¿La expresión es <b>V</b> (verdadera) o <b>F</b> (falsa)? ¡Responde bien para anotar!</div>
+    <div class="buttons">
+      <button class="btn-v" id="btnV">V</button>
+      <button class="btn-f" id="btnF">F</button>
+    </div>
+    <div class="feedback" id="feedback"></div>
+    <button class="btn-next" id="btnNext">Siguiente tiro ➜</button>
+
+    <div class="hint">
+      <input type="checkbox" id="showTable">
+      <label for="showTable">Mostrar tabla de verdad (pista)</label>
+    </div>
+    <table id="table"></table>
+    <div class="keys">Teclado: presiona V o F para tirar, Enter para el siguiente tiro</div>
+  </div>
+</div>
+
+<div class="overlay" id="overlay">
+  <div class="end-card">
+    <h2>¡Final del partido! 🏆</h2>
+    <div class="big" id="finalScore">0/10</div>
+    <p id="finalMsg"></p>
+    <button class="btn-v" id="btnRestart">Jugar de nuevo</button>
+  </div>
+</div>
+
+<script>
+  const TOTAL = 10;
+  const T = b => (b ? "V" : "F");
+
+  // Operadores lógicos del juego
+  const ops = [
+    { label: "p ∧ q", f: (p, q) => p && q,
+      rule: "∧ (y) es V solo cuando p y q son V." },
+    { label: "p ∨ q", f: (p, q) => p || q,
+      rule: "∨ (o) es V cuando al menos una, p o q, es V." },
+    { label: "¬(p ∧ q)", innerLabel: "p ∧ q", inner: (p, q) => p && q, f: (p, q) => !(p && q),
+      rule: "¬ (no) invierte el valor de lo que está dentro del paréntesis." },
+    { label: "¬(p ∨ q)", innerLabel: "p ∨ q", inner: (p, q) => p || q, f: (p, q) => !(p || q),
+      rule: "¬ (no) invierte el valor de lo que está dentro del paréntesis." },
+    { label: "p → q", f: (p, q) => !p || q,
+      rule: "→ (si… entonces) es F solo cuando p es V y q es F." },
+    { label: "p ↔ q", f: (p, q) => p === q,
+      rule: "↔ (si y solo si) es V cuando p y q tienen el mismo valor." }
+  ];
+
+  const meaningsP = ["p: El delantero está en posición", "p: El pase fue preciso", "p: El delantero tira con la derecha"];
+  const meaningsQ = ["q: El portero está distraído", "q: El defensa se resbaló", "q: El tiro va a la esquina"];
+
+  let shot = 0, goals = 0, p, q, op, answered = false, results = [];
+
+  const $ = id => document.getElementById(id);
+  const ball = $("ball"), keeper = $("keeper"), banner = $("banner");
+
+  function pickOp() {
+    // La dificultad aumenta: primero ∧/∨, luego negaciones, luego todos
+    const pool = shot < 3 ? ops.slice(0, 2) : shot < 7 ? ops.slice(0, 4) : ops;
+    return pool[Math.floor(Math.random() * pool.length)];
+  }
+
+  function renderDots() {
+    $("dots").innerHTML = "";
+    for (let i = 0; i < TOTAL; i++) {
+      const d = document.createElement("div");
+      d.className = "dot" + (results[i] === true ? " goal" : results[i] === false ? " miss" : "");
+      $("dots").appendChild(d);
+    }
+    $("goals").textContent = goals;
+    $("total").textContent = TOTAL;
+  }
+
+  function renderTable() {
+    const rows = [[true, true], [true, false], [false, true], [false, false]];
+    let html = "<tr><th>p</th><th>q</th>";
+    if (op.inner) html += `<th>(${op.innerLabel})</th>`;
+    html += `<th>${op.label}</th></tr>`;
+    rows.forEach(([rp, rq]) => {
+      const cur = rp === p && rq === q;
+      html += `<tr class="${cur ? "current" : ""}"><td>${T(rp)}</td><td>${T(rq)}</td>`;
+      if (op.inner) html += `<td>${T(op.inner(rp, rq))}</td>`;
+      html += `<td>${cur && !answered ? "?" : T(op.f(rp, rq))}</td></tr>`;
+    });
+    $("table").innerHTML = html;
+  }
+
+  function resetPositions() {
+    ball.style.transition = "none";
+    keeper.style.transition = "none";
+    ball.style.left = "50%";
+    ball.style.bottom = "30px";
+    ball.style.transform = "translateX(-50%)";
+    keeper.style.left = "50%";
+    keeper.style.transform = "translateX(-50%)";
+    banner.classList.remove("show");
+    void ball.offsetWidth;
+    ball.style.transition = "";
+    keeper.style.transition = "";
+  }
+
+  function newShot() {
+    answered = false;
+    p = Math.random() < 0.5;
+    q = Math.random() < 0.5;
+    op = pickOp();
+    $("pVal").textContent = T(p);
+    $("qVal").textContent = T(q);
+    $("meaning").textContent =
+      meaningsP[Math.floor(Math.random() * meaningsP.length)] + " · " +
+      meaningsQ[Math.floor(Math.random() * meaningsQ.length)];
+    $("expr").textContent = op.label;
+    $("feedback").textContent = "";
+    $("feedback").className = "feedback";
+    $("btnV").disabled = false;
+    $("btnF").disabled = false;
+    $("btnNext").style.display = "none";
+    resetPositions();
+    renderTable();
+    renderDots();
+  }
+
+  function explain() {
+    const result = op.f(p, q);
+    if (op.inner) {
+      return `p = ${T(p)}, q = ${T(q)} → (${op.innerLabel}) = ${T(op.inner(p, q))}, entonces ${op.label} = ${T(result)}. ${op.rule}`;
+    }
+    return `p = ${T(p)}, q = ${T(q)} → ${op.label} = ${T(result)}. ${op.rule}`;
+  }
+
+  function animateShot(scored) {
+    const side = Math.random() < 0.5 ? "left" : "right";
+    const target = side === "left" ? 30 : 70;
+    const other = side === "left" ? 70 : 30;
+    const spin = side === "left" ? -720 : 720;
+
+    if (scored) {
+      // El portero se lanza al lado equivocado y el balón entra
+      keeper.style.left = other + "%";
+      keeper.style.transform = `translateX(-50%) rotate(${side === "left" ? 70 : -70}deg)`;
+      ball.style.left = target + "%";
+      ball.style.bottom = "225px";
+      ball.style.transform = `translateX(-50%) rotate(${spin}deg) scale(.75)`;
+    } else {
+      // El portero adivina y ataja
+      keeper.style.left = target + "%";
+      keeper.style.transform = `translateX(-50%) rotate(${side === "left" ? -70 : 70}deg)`;
+      ball.style.left = target + "%";
+      ball.style.bottom = "200px";
+      ball.style.transform = `translateX(-50%) rotate(${spin}deg) scale(.8)`;
+      setTimeout(() => {
+        ball.style.left = (side === "left" ? 15 : 85) + "%";
+        ball.style.bottom = "110px";
+      }, 560);
+    }
+
+    setTimeout(() => {
+      banner.textContent = scored ? "¡GOOOL!" : "¡ATAJADA!";
+      banner.style.color = scored ? "#fff" : "#ffd6d6";
+      banner.classList.add("show");
+    }, 450);
+  }
+
+  function answer(choice) {
+    if (answered) return;
+    answered = true;
+    const correct = choice === op.f(p, q);
+    results[shot] = correct;
+    shot++;
+    if (correct) goals++;
+
+    $("btnV").disabled = true;
+    $("btnF").disabled = true;
+    animateShot(correct);
+
+    const fb = $("feedback");
+    fb.className = "feedback " + (correct ? "ok" : "bad");
+    fb.textContent = (correct ? "✅ ¡Correcto! " : "❌ Incorrecto. ") + explain();
+
+    renderTable();
+    renderDots();
+
+    const next = $("btnNext");
+    next.textContent = shot >= TOTAL ? "Ver resultado final 🏁" : "Siguiente tiro ➜";
+    next.style.display = "block";
+  }
+
+  function next() {
+    if (!answered) return;
+    if (shot >= TOTAL) {
+      $("finalScore").textContent = `${goals}/${TOTAL}`;
+      $("finalMsg").textContent =
+        goals === TOTAL ? "¡Perfecto! Eres una leyenda de la lógica. 🥇" :
+        goals >= 7 ? "¡Gran partido! Dominas las tablas de verdad. 💪" :
+        goals >= 4 ? "Buen partido. Repasa la tabla de verdad y vuelve a intentarlo." :
+        "Partido difícil. Activa la tabla de pista y practica.";
+      $("overlay").classList.add("show");
+    } else {
+      newShot();
+    }
+  }
+
+  function restart() {
+    shot = 0; goals = 0; results = [];
+    $("overlay").classList.remove("show");
+    newShot();
+  }
+
+  $("btnV").onclick = () => answer(true);
+  $("btnF").onclick = () => answer(false);
+  $("btnNext").onclick = next;
+  $("btnRestart").onclick = restart;
+  $("showTable").onchange = e => $("table").classList.toggle("show", e.target.checked);
+
+  document.addEventListener("keydown", e => {
+    const k = e.key.toLowerCase();
+    if (k === "v") answer(true);
+    else if (k === "f") answer(false);
+    else if (k === "enter") next();
+  });
+
+  newShot();
+</script>
+</body>
+</html>
